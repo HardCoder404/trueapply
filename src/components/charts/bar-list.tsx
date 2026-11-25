@@ -16,7 +16,7 @@ export function BarList({
         <li key={row.label}>
           <div className="flex items-baseline justify-between gap-4 text-sm">
             <span className="min-w-0 truncate">{row.label}</span>
-            <span className="shrink-0 font-mono tabular-nums">
+            <span className="shrink-0 tabular-nums">
               {row.value}
               {unit}
               {row.detail && (
@@ -26,7 +26,7 @@ export function BarList({
           </div>
           <div className="mt-1.5 h-1.5 rounded-full bg-muted" aria-hidden>
             <div
-              className="h-1.5 rounded-full bg-foreground"
+              className="h-1.5 rounded-full bg-primary"
               style={{ width: `${Math.min(100, (row.value / top) * 100)}%` }}
             />
           </div>

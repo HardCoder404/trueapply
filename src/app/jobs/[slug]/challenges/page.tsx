@@ -37,7 +37,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
 
   if (account.role !== "seeker") {
     return (
-      <p className="rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+      <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
         Challenges are for job seekers. You are signed in as a recruiter.
       </p>
     );
@@ -63,10 +63,10 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {job.company.name} · {job.title}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
             Prove it, then apply.
           </h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
@@ -74,13 +74,13 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
             adds a verified score to your portfolio.
           </p>
         </div>
-        <p className="font-mono text-xs text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {scored} / {challenges.length} scored
         </p>
       </div>
 
       {(scored > 0 || application) && (
-        <div className="mt-8 flex flex-wrap items-center gap-3 rounded-xl bg-card p-5 ring-1 ring-foreground/10">
+        <div className="mt-8 flex flex-wrap items-center gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft">
           {application ? (
             <>
               <StageBadge stage={application.status} />
@@ -108,7 +108,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
       )}
 
       {challenges.length ? (
-        <div className="mt-8 grid gap-px overflow-hidden rounded-xl bg-border">
+        <div className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-border">
           {challenges.map((challenge) => (
             <ChallengeCard
               key={challenge.id}
@@ -118,7 +118,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
           ))}
         </div>
       ) : (
-        <p className="mt-8 rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
           The company has not generated challenges for this role yet. Check back soon.
         </p>
       )}

@@ -19,11 +19,11 @@ export function EvaluationSummary({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-      <div className="flex flex-col items-start justify-center rounded-xl bg-card p-6 ring-1 ring-foreground/10 lg:w-56">
-        <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+      <div className="flex flex-col items-start justify-center rounded-3xl border border-border bg-card p-6 shadow-soft lg:w-56">
+        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Skill score
         </span>
-        <span className="mt-2 text-6xl font-semibold tracking-tight tabular-nums">
+        <span className="mt-2 text-6xl font-bold tracking-tight tabular-nums">
           {score}
         </span>
         <span className="text-sm text-muted-foreground">out of 100</span>
@@ -37,7 +37,7 @@ export function EvaluationSummary({
               <li key={key} className="space-y-1.5">
                 <div className="flex items-baseline justify-between text-sm">
                   <span>{label}</span>
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {value} / {max}
                   </span>
                 </div>
@@ -46,7 +46,7 @@ export function EvaluationSummary({
                   aria-hidden
                 >
                   <div
-                    className="h-full bg-foreground"
+                    className="h-full bg-brand"
                     style={{ width: `${(value / max) * 100}%` }}
                   />
                 </div>
@@ -70,16 +70,13 @@ function Notes({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <div>
-      <h3 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+      <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         {title}
       </h3>
       <ul className="mt-2 space-y-1.5 text-sm">
         {items.map((item) => (
           <li key={item} className="flex gap-2">
-            <span
-              aria-hidden
-              className="mt-2 size-1 shrink-0 rounded-full bg-foreground"
-            />
+            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
             {item}
           </li>
         ))}

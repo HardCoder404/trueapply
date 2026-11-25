@@ -50,10 +50,10 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Matches
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             {matches.length
               ? `${matches.length} proven candidate${matches.length === 1 ? "" : "s"} for this role.`
               : "Find candidates who already proved it."}
@@ -74,7 +74,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
             {matches.length ? "Refresh ranking" : "Rank candidates"}
           </Button>
           {computedAt && (
-            <p className="mt-2 text-right font-mono text-[11px] text-muted-foreground uppercase">
+            <p className="mt-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               Ranked {formatDate(computedAt)}
             </p>
           )}
@@ -82,7 +82,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
       </div>
 
       {matches.length === 0 ? (
-        <p className="mt-8 rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
           Press Rank candidates. It compares every discoverable seeker with graded skills
           against this role and explains the top fits.
         </p>
@@ -91,15 +91,15 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
           {matches.map((match, index) => {
             const status = inviteBy.get(match.userId);
             return (
-              <li key={match.id} className="rounded-xl ring-1 ring-foreground/10">
+              <li key={match.id} className="rounded-2xl border border-border">
                 <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
-                  <span className="font-mono text-sm text-muted-foreground tabular-nums">
+                  <span className="text-sm text-muted-foreground tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div className="min-w-0 flex-1 space-y-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <div>
-                        <h2 className="font-semibold tracking-tight">
+                        <h2 className="font-bold tracking-tight">
                           <Link
                             href={`/recruiter/talent/${match.userId}?job=${job.id}`}
                             className="tap-target underline-offset-4 hover:underline"
@@ -120,7 +120,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                             .join(" · ")}
                         </p>
                       </div>
-                      <p className="font-mono text-2xl font-semibold tabular-nums">
+                      <p className="text-2xl font-semibold tabular-nums">
                         {match.score}
                         <span className="text-sm font-normal text-muted-foreground">
                           {" "}
@@ -140,9 +140,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                         <li key={skill.skill}>
                           <Badge className="gap-1.5 font-normal">
                             {skill.skill}
-                            <span className="font-mono tabular-nums opacity-70">
-                              {skill.score}
-                            </span>
+                            <span className="tabular-nums opacity-70">{skill.score}</span>
                           </Badge>
                         </li>
                       ))}
@@ -150,7 +148,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                   </div>
                   <div className="basis-full sm:basis-auto">
                     {status ? (
-                      <Badge variant="outline" className="h-9 px-3 font-mono">
+                      <Badge variant="outline" className="h-9 px-3 tabular-nums">
                         {status === "pending"
                           ? "Invited"
                           : status === "accepted"

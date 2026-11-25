@@ -117,7 +117,7 @@ export function SeekerSettingsForm({
         />
       </Field>
 
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-3xl border border-border bg-card p-4 shadow-soft">
         <input
           type="checkbox"
           name="discoverable"

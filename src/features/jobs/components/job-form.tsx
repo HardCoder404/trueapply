@@ -103,7 +103,7 @@ export function JobForm({ job }: { job?: Job }) {
             maxLength={80}
           />
         </Field>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-lg border border-border px-3 text-sm has-checked:border-foreground">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-xl border border-border px-3 text-sm has-checked:border-foreground">
           <input
             type="checkbox"
             name="remote"
@@ -149,7 +149,7 @@ export function JobForm({ job }: { job?: Job }) {
       </Field>
 
       {state?.message && (
-        <p role="alert" className="rounded-lg border border-border px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
           {state.message}
         </p>
       )}

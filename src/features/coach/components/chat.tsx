@@ -156,7 +156,7 @@ export function Chat({
     <div className="flex min-h-[60vh] flex-col">
       <div className="flex-1 space-y-6">
         {empty && (
-          <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
             <p className="font-medium">Ask about roles, pay, or what to learn.</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Every answer is pulled from live postings and your verified scores, not from
@@ -168,7 +168,7 @@ export function Chat({
                   <button
                     type="button"
                     onClick={() => void send(starter)}
-                    className="w-full rounded-lg border border-border px-3 py-2.5 text-left text-sm transition-colors hover:border-foreground"
+                    className="w-full rounded-xl border border-border px-3 py-2.5 text-left text-sm transition-colors hover:border-foreground"
                   >
                     {starter}
                   </button>
@@ -186,7 +186,7 @@ export function Chat({
           <div className="space-y-3">
             {streaming.status && (
               <p
-                className="font-mono text-xs text-muted-foreground uppercase motion-safe:animate-pulse"
+                className="text-xs font-semibold tracking-wider text-muted-foreground uppercase motion-safe:animate-pulse"
                 aria-live="polite"
               >
                 {streaming.status}…
@@ -206,7 +206,7 @@ export function Chat({
         )}
 
         {error && (
-          <p role="alert" className="rounded-lg border border-border px-3 py-2 text-sm">
+          <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
             {error}
           </p>
         )}
@@ -214,7 +214,7 @@ export function Chat({
       </div>
 
       <form onSubmit={onSubmit} className="sticky bottom-0 mt-8 bg-background pt-3 pb-2">
-        <div className="flex items-end gap-2 rounded-xl bg-card p-2 ring-1 ring-foreground/15 focus-within:ring-foreground/40">
+        <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-soft focus-within:border-ring">
           <label htmlFor="coach-input" className="sr-only">
             Message the coach
           </label>
@@ -259,7 +259,7 @@ function Message({ message }: { message: ChatMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-xl bg-foreground px-4 py-2.5 text-[15px] leading-relaxed text-background">
+        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-[15px] leading-relaxed text-white">
           {message.content}
         </p>
       </div>

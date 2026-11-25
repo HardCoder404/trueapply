@@ -56,7 +56,7 @@ export function InviteForm({
           name="jobId"
           value={jobId}
           onChange={(event) => pickJob(event.target.value)}
-          className="h-11 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+          className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
         >
           {jobs.map((option) => (
             <option key={option.id} value={option.id}>

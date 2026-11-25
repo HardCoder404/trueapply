@@ -73,10 +73,10 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
         </Link>
 
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Anonymous profile
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             {candidate.label}
           </h1>
           <p className="mt-2 text-muted-foreground">
@@ -89,9 +89,9 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
           </p>
         </div>
 
-        <dl className="grid grid-cols-2 gap-5 rounded-xl bg-card p-5 text-sm ring-1 ring-foreground/10 sm:p-6">
+        <dl className="grid grid-cols-2 gap-5 rounded-3xl border border-border bg-card p-5 text-sm shadow-soft sm:p-6">
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Average verified
             </dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">
@@ -99,7 +99,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Challenges graded
             </dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">
@@ -107,7 +107,9 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
             </dd>
           </div>
           <div className="col-span-2">
-            <dt className="font-mono text-xs text-muted-foreground uppercase">Wants</dt>
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Wants
+            </dt>
             <dd className="mt-1 font-medium">
               {candidate.preferredRoles.length
                 ? candidate.preferredRoles.join(", ")
@@ -117,7 +119,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
         </dl>
 
         <section>
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Skills
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -125,7 +127,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
               <li key={skill.skill}>
                 <Badge className="h-7 gap-1.5 px-3 font-normal">
                   {skill.skill}
-                  <span className="font-mono tabular-nums opacity-70">{skill.score}</span>
+                  <span className="tabular-nums opacity-70">{skill.score}</span>
                 </Badge>
               </li>
             ))}
@@ -148,17 +150,17 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
 
         {sent.length > 0 && (
           <section>
-            <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Your invitations to this candidate
             </h2>
-            <ul className="mt-4 divide-y rounded-xl ring-1 ring-foreground/10">
+            <ul className="mt-4 divide-y rounded-2xl border border-border">
               {sent.map((invite) => (
                 <li
                   key={invite.id}
                   className="flex items-center justify-between gap-4 p-4 text-sm"
                 >
                   <span className="min-w-0 truncate">{invite.job.title}</span>
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground uppercase">
+                  <span className="shrink-0 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     {inviteStatus[invite.status]} · {formatDate(invite.createdAt)}
                   </span>
                 </li>
@@ -168,8 +170,8 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
         )}
       </div>
 
-      <section className="h-fit rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-        <h2 className="text-lg font-semibold tracking-tight">Invite to interview</h2>
+      <section className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+        <h2 className="text-lg font-bold tracking-tight">Invite to interview</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           They see the role, your range and your reasons before deciding.
         </p>

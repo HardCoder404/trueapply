@@ -57,10 +57,10 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               {job.status}
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
               {job.title}
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -75,7 +75,7 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
           <Button asChild className="h-11 px-5 text-sm">
             <Link href={`/recruiter/jobs/${job.id}/applicants`}>
               Applicants
-              <span className="ml-1.5 font-mono text-xs opacity-70">
+              <span className="ml-1.5 text-xs tabular-nums opacity-70">
                 {applicantCount}
               </span>
             </Link>
@@ -117,7 +117,7 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
         </div>
 
         <section>
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Description
           </h2>
           <div className="mt-4 text-[15px] leading-relaxed whitespace-pre-line">
@@ -127,7 +127,7 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
 
         <section>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Challenges · {submissionCount} attempt{submissionCount === 1 ? "" : "s"}
             </h2>
             <div className="flex items-center gap-2">
@@ -156,10 +156,10 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
             </div>
           </div>
           {challenges.length ? (
-            <ol className="mt-4 divide-y rounded-xl ring-1 ring-foreground/10">
+            <ol className="mt-4 divide-y rounded-2xl border border-border">
               {challenges.map((challenge) => (
                 <li key={challenge.id} className="space-y-1 p-4">
-                  <p className="font-mono text-xs text-muted-foreground uppercase">
+                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     {challenge.skill} · {challenge.difficulty} ·{" "}
                     {challenge.timeLimitMinutes} min
                     {challenge.language && ` · ${challenge.language}`}
@@ -180,7 +180,7 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
         </section>
 
         <section>
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Skills
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -195,12 +195,12 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
         </section>
       </div>
 
-      <aside className="h-fit rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+      <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Reality Score
           </h2>
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">
+          <span className="text-3xl font-bold tracking-tight tabular-nums">
             {job.realityScore ?? "—"}
             <span className="text-base text-muted-foreground"> / 100</span>
           </span>

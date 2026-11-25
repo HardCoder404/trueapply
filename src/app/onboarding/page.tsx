@@ -46,8 +46,8 @@ function FormSkeleton() {
     <div aria-hidden className="space-y-3 motion-safe:animate-pulse">
       <div className="h-4 w-40 rounded bg-muted" />
       <div className="grid grid-cols-2 gap-2">
-        <div className="h-14 rounded-lg bg-muted" />
-        <div className="h-14 rounded-lg bg-muted" />
+        <div className="h-14 rounded-xl bg-muted" />
+        <div className="h-14 rounded-xl bg-muted" />
       </div>
     </div>
   );
@@ -61,10 +61,10 @@ export default function OnboardingPage() {
       </div>
 
       <section className="mx-auto w-full max-w-xl px-5 py-10 sm:px-8 sm:py-16">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Almost there
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
           Set up your account.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

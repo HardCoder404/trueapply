@@ -59,10 +59,10 @@ export default function ConversationPage({ params }: ConversationPageProps) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Career coach
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Advice with receipts.
         </h1>
       </div>

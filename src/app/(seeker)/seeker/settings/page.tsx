@@ -21,10 +21,10 @@ export default function SeekerSettingsPage() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Settings
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Your profile.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

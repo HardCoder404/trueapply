@@ -37,7 +37,7 @@ async function Analytics() {
 
   if (!data) {
     return (
-      <div className="rounded-xl p-10 text-center ring-1 ring-foreground/10">
+      <div className="rounded-2xl border border-border p-10 text-center">
         <p className="font-medium">Post a role to start measuring.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Response time, conversion and candidate quality appear here per role.
@@ -56,7 +56,7 @@ async function Analytics() {
       <section aria-labelledby="totals-heading">
         <h2
           id="totals-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
           Across {totals.roles} role{totals.roles === 1 ? "" : "s"}
         </h2>
@@ -102,10 +102,10 @@ async function Analytics() {
         aria-labelledby="funnel-heading"
         className="grid gap-4 lg:grid-cols-[1fr_1.4fr]"
       >
-        <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
           <h2
             id="funnel-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Pipeline conversion
           </h2>
@@ -128,16 +128,16 @@ async function Analytics() {
           </p>
         </div>
 
-        <div className="min-w-0 rounded-xl ring-1 ring-foreground/10">
+        <div className="min-w-0 rounded-2xl border border-border">
           <div className="border-b p-5 sm:p-6">
-            <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Per role
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left font-mono text-[11px] text-muted-foreground uppercase">
+                <tr className="border-b text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   <th className="px-5 py-3 font-normal">Role</th>
                   <th className="px-3 py-3 font-normal">Applicants</th>
                   <th className="px-3 py-3 font-normal">Waiting</th>
@@ -157,17 +157,15 @@ async function Analytics() {
                       >
                         {job.title}
                       </Link>
-                      <span className="font-mono text-[11px] text-muted-foreground uppercase">
+                      <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                         {statusLabels[job.status]}
                       </span>
                     </td>
-                    <td className="px-3 py-3 font-mono tabular-nums">{job.applicants}</td>
-                    <td className="px-3 py-3 font-mono tabular-nums">{job.waiting}</td>
-                    <td className="px-3 py-3 font-mono tabular-nums">{job.interviews}</td>
-                    <td className="px-3 py-3 font-mono tabular-nums">
-                      {job.meanScore ?? "—"}
-                    </td>
-                    <td className="px-3 py-3 font-mono tabular-nums">
+                    <td className="px-3 py-3 tabular-nums">{job.applicants}</td>
+                    <td className="px-3 py-3 tabular-nums">{job.waiting}</td>
+                    <td className="px-3 py-3 tabular-nums">{job.interviews}</td>
+                    <td className="px-3 py-3 tabular-nums">{job.meanScore ?? "—"}</td>
+                    <td className="px-3 py-3 tabular-nums">
                       {job.responseRate == null ? "—" : `${job.responseRate}%`}
                     </td>
                     <td className="px-5 py-3">
@@ -188,10 +186,10 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Analytics
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           How your hiring actually runs.
         </h1>
       </div>

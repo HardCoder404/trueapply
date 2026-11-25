@@ -33,7 +33,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
   if (!account) redirect("/onboarding");
   if (account.role !== "seeker") {
     return (
-      <p className="rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+      <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
         Only job seekers can apply.
       </p>
     );
@@ -54,18 +54,18 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
         {job.title}
       </Link>
 
-      <p className="mt-6 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+      <p className="mt-6 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         {job.company.name} · {job.title}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
         {existing ? "You have applied." : "Apply with your score."}
       </h1>
 
       {existing ? (
-        <div className="mt-8 rounded-xl p-6 ring-1 ring-foreground/10">
+        <div className="mt-8 rounded-2xl border border-border p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <StageBadge stage={existing.status} />
-            <span className="font-mono text-sm tabular-nums">
+            <span className="text-sm tabular-nums">
               Skill score {existing.skillScore ?? "—"}
             </span>
           </div>
@@ -74,7 +74,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
           </Button>
         </div>
       ) : challenges.length === 0 ? (
-        <div className="mt-8 rounded-xl p-6 ring-1 ring-foreground/10">
+        <div className="mt-8 rounded-2xl border border-border p-6">
           <p className="font-medium">Complete a challenge first.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Applications here carry a verified score, so at least one graded challenge for
@@ -86,12 +86,12 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
         </div>
       ) : (
         <>
-          <div className="mt-8 rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+          <div className="mt-8 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+              <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Your verified score
               </h2>
-              <span className="text-3xl font-semibold tracking-tight tabular-nums">
+              <span className="text-3xl font-bold tracking-tight tabular-nums">
                 {score}
                 <span className="text-base text-muted-foreground"> / 100</span>
               </span>
@@ -108,7 +108,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
                       {challenge.skill}
                     </span>
                   </span>
-                  <span className="font-mono tabular-nums">{challenge.score}</span>
+                  <span className="tabular-nums">{challenge.score}</span>
                 </li>
               ))}
             </ul>

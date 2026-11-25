@@ -19,7 +19,7 @@ export function CandidateCard({
     <article className="relative flex flex-col gap-4 bg-background p-5 transition-colors hover:bg-card sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="font-semibold tracking-tight">
+          <h3 className="font-bold tracking-tight">
             <Link href={href} className="after:absolute after:inset-0">
               {candidate.label}
             </Link>
@@ -37,10 +37,8 @@ export function CandidateCard({
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className="font-mono text-2xl font-semibold tabular-nums">
-            {candidate.average}
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground uppercase">
+          <span className="text-2xl font-semibold tabular-nums">{candidate.average}</span>
+          <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
             avg verified
           </span>
         </div>
@@ -51,7 +49,7 @@ export function CandidateCard({
           <li key={skill.skill}>
             <Badge className="gap-1.5 font-normal">
               {skill.skill}
-              <span className="font-mono tabular-nums opacity-70">{skill.score}</span>
+              <span className="tabular-nums opacity-70">{skill.score}</span>
             </Badge>
           </li>
         ))}
@@ -64,7 +62,7 @@ export function CandidateCard({
         ))}
       </ul>
 
-      <p className="flex flex-wrap gap-x-4 font-mono text-xs text-muted-foreground uppercase">
+      <p className="flex flex-wrap gap-x-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
         <span>
           {candidate.graded} challenge{candidate.graded === 1 ? "" : "s"} graded
         </span>

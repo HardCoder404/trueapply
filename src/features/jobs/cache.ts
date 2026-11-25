@@ -6,7 +6,8 @@ import { eq } from "drizzle-orm";
 
 import { companyResponseStats } from "@/features/applications/queries";
 
-import { listOpenJobs } from "./queries";
+import { countByCategory } from "./categories";
+import { listOpenJobSummaries, listOpenJobs } from "./queries";
 import type { JobFilters } from "./schemas";
 
 export const jobTag = (slug: string) => `job:${slug}`;
@@ -52,6 +53,29 @@ export async function getCachedBoard(filters: JobFilters) {
     ...new Set(board.jobs.map((job) => job.companyId)),
   ]);
   return { ...board, responses: Object.fromEntries(responses) };
+}
+
+// Everything the landing page shows from the database: the three strongest
+// open roles, their companies' response records and the category counts.
+export async function getCachedLanding() {
+  "use cache";
+  cacheTag(boardTag);
+  cacheLife("minutes");
+
+  const [board, summaries] = await Promise.all([
+    listOpenJobs({}),
+    listOpenJobSummaries(),
+  ]);
+  const featured = board.jobs.slice(0, 3);
+  const responses = await companyResponseStats([
+    ...new Set(featured.map((job) => job.companyId)),
+  ]);
+  return {
+    featured,
+    responses: Object.fromEntries(responses),
+    counts: countByCategory(summaries),
+    total: board.total,
+  };
 }
 
 export function revalidateBoard() {

@@ -38,10 +38,10 @@ async function SeekerDashboard() {
   return (
     <div className="space-y-10">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Welcome
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Hi, {firstName}.
         </h1>
         {profile?.headline && (
@@ -78,12 +78,12 @@ async function SeekerDashboard() {
 
         <section
           aria-labelledby="skills-heading"
-          className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6"
+          className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
         >
           <div className="flex items-baseline justify-between gap-4">
             <h2
               id="skills-heading"
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
             >
               Skills
             </h2>
@@ -108,7 +108,7 @@ async function SeekerDashboard() {
           <div className="flex items-baseline justify-between gap-4">
             <h2
               id="applications-heading"
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
             >
               Applications
             </h2>
@@ -119,7 +119,7 @@ async function SeekerDashboard() {
               Track all
             </Link>
           </div>
-          <ul className="mt-4 divide-y rounded-xl ring-1 ring-foreground/10">
+          <ul className="mt-4 divide-y rounded-2xl border border-border">
             {applications.slice(0, 4).map((application) => (
               <li
                 key={application.id}
@@ -142,11 +142,11 @@ async function SeekerDashboard() {
         <section aria-labelledby="recent-heading">
           <h2
             id="recent-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Recent challenges
           </h2>
-          <ul className="mt-4 divide-y rounded-xl ring-1 ring-foreground/10">
+          <ul className="mt-4 divide-y rounded-2xl border border-border">
             {recent.map((submission) => (
               <li
                 key={submission.id}
@@ -169,7 +169,7 @@ async function SeekerDashboard() {
                     {submission.challenge.job.title} · {submission.challenge.skill}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-sm tabular-nums">
+                <span className="shrink-0 text-sm tabular-nums">
                   {submission.status === "evaluated"
                     ? `${submission.score} / 100`
                     : submission.status}

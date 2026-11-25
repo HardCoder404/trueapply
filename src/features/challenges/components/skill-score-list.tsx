@@ -22,7 +22,7 @@ export function SkillScoreList({
         <li key={score.id}>
           <Badge className="h-7 gap-1.5 px-3 font-normal">
             {score.skill}
-            <span className="font-mono tabular-nums opacity-70">{score.score}</span>
+            <span className="tabular-nums opacity-70">{score.score}</span>
           </Badge>
         </li>
       ))}

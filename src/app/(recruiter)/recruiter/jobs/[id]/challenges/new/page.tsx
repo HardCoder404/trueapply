@@ -35,10 +35,10 @@ async function NewBrief({ params }: Pick<NewBriefPageProps, "params">) {
         {job.title}
       </Link>
       <div className="mt-6">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Challenge brief
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Post a real problem.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

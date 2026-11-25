@@ -24,7 +24,7 @@ async function Insights() {
 
   if (!data.percentiles.length && !applications.total) {
     return (
-      <div className="rounded-xl p-10 text-center ring-1 ring-foreground/10">
+      <div className="rounded-2xl border border-border p-10 text-center">
         <p className="font-medium">Nothing to measure yet.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Take one graded challenge and this page fills with your standing, your progress
@@ -42,7 +42,7 @@ async function Insights() {
       <section aria-labelledby="apps-heading">
         <h2
           id="apps-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
           Applications
         </h2>
@@ -73,15 +73,15 @@ async function Insights() {
         <section aria-labelledby="standing-heading">
           <h2
             id="standing-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Where you stand
           </h2>
-          <ul className="mt-4 grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-2 lg:grid-cols-3">
             {data.percentiles.map((p) => (
               <li key={p.skill} className="bg-background p-5">
                 <p className="font-medium">{p.skill}</p>
-                <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">
                   top {p.topPercent}%
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ async function Insights() {
         <section aria-labelledby="progress-heading">
           <h2
             id="progress-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Progress per skill
           </h2>
@@ -108,11 +108,11 @@ async function Insights() {
             {data.history.map((row) => (
               <div
                 key={row.skill}
-                className="rounded-xl bg-card p-5 ring-1 ring-foreground/10"
+                className="rounded-3xl border border-border bg-card p-5 shadow-soft"
               >
                 <div className="flex items-baseline justify-between gap-4">
                   <p className="font-medium">{row.skill}</p>
-                  <p className="font-mono text-xs text-muted-foreground uppercase">
+                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     {row.points.length} graded
                   </p>
                 </div>
@@ -132,11 +132,11 @@ async function Insights() {
         <section aria-labelledby="demand-heading">
           <h2
             id="demand-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Market demand for your verified skills
           </h2>
-          <div className="mt-4 rounded-xl bg-card p-5 ring-1 ring-foreground/10">
+          <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
             <BarList
               rows={data.demand.map((d) => ({
                 label: d.skill,
@@ -160,10 +160,10 @@ export default function InsightsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Insights
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Your numbers, in context.
         </h1>
       </div>

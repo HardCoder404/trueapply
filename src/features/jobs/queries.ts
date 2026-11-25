@@ -56,6 +56,14 @@ export async function listOpenJobs(filters: JobFilters) {
   return { jobs: rows, total, page, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+// Title and skills of every open role, for the landing-page category counts.
+export async function listOpenJobSummaries() {
+  return getDb()
+    .select({ title: jobs.title, skills: jobs.skills })
+    .from(jobs)
+    .where(and(...openJobConditions()));
+}
+
 export const getOpenJobBySlug = cache(async (slug: string) => {
   const job = await getDb().query.jobs.findFirst({
     where: and(eq(jobs.slug, slug), ...openJobConditions()),

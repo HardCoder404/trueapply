@@ -10,25 +10,24 @@ type AppHeaderProps = {
 
 export function AppHeader({ area, links = [] }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <div className="flex shrink-0 items-center gap-3">
           <Wordmark />
-          <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
-          <span className="hidden font-mono text-xs tracking-wide text-muted-foreground uppercase sm:inline">
+          <span className="hidden rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground sm:inline">
             {area}
           </span>
         </div>
-        <div className="flex min-w-0 items-center gap-3 pl-4 sm:gap-5">
+        <div className="flex min-w-0 items-center gap-2 pl-4 sm:gap-4">
           <nav
             aria-label="Workspace"
-            className="flex min-w-0 [scrollbar-width:none] items-center gap-4 overflow-x-auto sm:gap-5 [&::-webkit-scrollbar]:hidden"
+            className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
           >
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex h-11 shrink-0 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="flex h-11 shrink-0 items-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 {link.label}
               </Link>

@@ -32,14 +32,14 @@ export function ConversationList() {
               <Link
                 href={`/seeker/coach/${conversation.id}`}
                 className={cn(
-                  "min-w-0 flex-1 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-card",
+                  "min-w-0 flex-1 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-card",
                   conversation.id === activeId
                     ? "bg-card font-medium"
                     : "text-muted-foreground",
                 )}
               >
                 <span className="block truncate">{conversation.title}</span>
-                <span className="block font-mono text-[11px] text-muted-foreground">
+                <span className="block text-[11px] text-muted-foreground tabular-nums">
                   {formatDate(conversation.updatedAt)}
                 </span>
               </Link>

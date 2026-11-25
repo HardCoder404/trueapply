@@ -41,13 +41,13 @@ async function Talent({ searchParams }: Pick<TalentPageProps, "searchParams">) {
     <>
       <TalentFiltersForm filters={filters} />
       {items.length === 0 ? (
-        <p className="rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
           No candidates match. Only seekers with at least one graded challenge appear
           here, so loosen the score or skill filter.
         </p>
       ) : (
         <>
-          <ul className="grid gap-px overflow-hidden rounded-xl bg-border md:grid-cols-2">
+          <ul className="grid gap-px overflow-hidden rounded-2xl bg-border md:grid-cols-2">
             {items.map((candidate) => (
               <li key={candidate.id} className="flex">
                 <div className="flex-1">
@@ -82,10 +82,10 @@ export default function TalentPage({ searchParams }: TalentPageProps) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Talent pool
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Proven candidates, names hidden.
         </h1>
         <p className="mt-3 max-w-xl text-muted-foreground">

@@ -30,7 +30,7 @@ async function CompanyJobs() {
 
   if (!jobs.length) {
     return (
-      <div className="rounded-xl p-10 text-center ring-1 ring-foreground/10">
+      <div className="rounded-2xl border border-border p-10 text-center">
         <p className="font-medium">You have not posted a role yet.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Every posting is scored before it goes live, so candidates can trust it.
@@ -43,14 +43,14 @@ async function CompanyJobs() {
   }
 
   return (
-    <ul className="grid gap-px overflow-hidden rounded-xl bg-border">
+    <ul className="grid gap-px overflow-hidden rounded-2xl bg-border">
       {jobs.map((job) => (
         <li
           key={job.id}
           className="relative flex flex-wrap items-center justify-between gap-4 bg-background p-5 hover:bg-card"
         >
           <div className="min-w-0">
-            <h2 className="truncate font-semibold tracking-tight">
+            <h2 className="truncate font-bold tracking-tight">
               <Link
                 href={`/recruiter/jobs/${job.id}`}
                 className="after:absolute after:inset-0"
@@ -64,7 +64,7 @@ async function CompanyJobs() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-muted-foreground uppercase">
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               {statusLabels[job.status]}
             </span>
             <RealityBadge score={job.realityScore} />
@@ -80,10 +80,10 @@ export default function RecruiterJobsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Roles
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             Your postings
           </h1>
         </div>

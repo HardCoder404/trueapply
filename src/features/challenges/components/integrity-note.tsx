@@ -20,7 +20,7 @@ export function IntegrityNote({
 
   if (compact) {
     return flagged ? (
-      <span className="rounded-full border border-dashed px-2 py-0.5 font-mono text-[11px] text-muted-foreground uppercase">
+      <span className="rounded-full border border-dashed px-2 py-0.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
         Check
       </span>
     ) : null;
@@ -29,17 +29,19 @@ export function IntegrityNote({
   return (
     <dl className="grid grid-cols-3 gap-4 text-sm">
       <div>
-        <dt className="font-mono text-xs text-muted-foreground uppercase">Active time</dt>
+        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          Active time
+        </dt>
         <dd className="mt-1 font-medium">{minutes(integrity.activeSeconds)}</dd>
       </div>
       <div>
-        <dt className="font-mono text-xs text-muted-foreground uppercase">
+        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Left the tab
         </dt>
         <dd className="mt-1 font-medium">{integrity.tabSwitches}×</dd>
       </div>
       <div>
-        <dt className="font-mono text-xs text-muted-foreground uppercase">
+        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Paste attempts
         </dt>
         <dd className="mt-1 font-medium">{integrity.pasteAttempts}</dd>

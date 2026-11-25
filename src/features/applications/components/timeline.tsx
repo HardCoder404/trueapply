@@ -12,7 +12,7 @@ export function Timeline({ events }: { events: Event[] }) {
         <li key={event.id} className="flex gap-3">
           <span
             aria-hidden
-            className={`mt-1.5 size-2 shrink-0 rounded-full ${index === events.length - 1 ? "bg-foreground" : "bg-muted-foreground/50"}`}
+            className={`mt-1.5 size-2 shrink-0 rounded-full ${index === events.length - 1 ? "bg-primary" : "bg-muted-foreground/50"}`}
           />
           <div className="min-w-0">
             <p className="text-sm">

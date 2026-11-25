@@ -1,4 +1,5 @@
 import { Show, UserButton } from "@clerk/nextjs";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -8,23 +9,28 @@ import { Wordmark } from "./wordmark";
 
 const navLinks = [
   { href: "/jobs", label: "Jobs" },
+  { href: "/#categories", label: "Categories" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#for-recruiters", label: "For recruiters" },
+  { href: "/register?role=recruiter", label: "For Employers" },
 ];
 
 function AuthButtons() {
   return (
     <>
       <Show when="signed-out">
-        <Button asChild variant="ghost" className="h-11 px-3 md:h-9">
-          <Link href="/login">Sign in</Link>
+        <Button
+          asChild
+          variant="ghost"
+          className="hidden h-11 px-4 text-[15px] sm:inline-flex"
+        >
+          <Link href="/login">Log In</Link>
         </Button>
-        <Button asChild className="h-11 px-4 md:h-9 md:px-3.5">
-          <Link href="/register">Get started</Link>
+        <Button asChild variant="dark" className="h-11 px-6 text-[15px]">
+          <Link href="/register">Sign Up</Link>
         </Button>
       </Show>
       <Show when="signed-in">
-        <Button asChild variant="ghost" className="h-11 px-3 md:h-9">
+        <Button asChild variant="ghost" className="h-11 px-4 text-[15px]">
           <Link href="/dashboard">Dashboard</Link>
         </Button>
         <UserButton />
@@ -33,18 +39,55 @@ function AuthButtons() {
   );
 }
 
+function MobileMenu() {
+  return (
+    <details className="relative md:hidden">
+      <summary
+        aria-label="Open menu"
+        className="grid size-11 cursor-pointer list-none place-items-center rounded-full transition-colors hover:bg-secondary"
+      >
+        <Menu className="size-5" />
+      </summary>
+      <nav
+        aria-label="Primary"
+        className="absolute top-full right-0 z-50 mt-2 w-60 rounded-3xl border border-border bg-card p-2 shadow-lift"
+      >
+        {navLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-secondary"
+          >
+            {link.label}
+          </Link>
+        ))}
+        <Suspense fallback={null}>
+          <Show when="signed-out">
+            <Link
+              href="/login"
+              className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-secondary sm:hidden"
+            >
+              Log In
+            </Link>
+          </Show>
+        </Suspense>
+      </nav>
+    </details>
+  );
+}
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-20">
         <Wordmark />
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="tap-target text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="tap-target text-[15px] font-medium text-foreground/85 transition-colors hover:text-foreground"
             >
               {link.label}
             </Link>
@@ -52,9 +95,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Suspense fallback={<span className="h-9 w-28" aria-hidden />}>
+          <Suspense fallback={<span className="h-11 w-28" aria-hidden />}>
             <AuthButtons />
           </Suspense>
+          <MobileMenu />
         </div>
       </div>
     </header>

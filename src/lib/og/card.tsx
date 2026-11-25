@@ -12,7 +12,9 @@ type OgCardProps = {
   stat?: { label: string; value: string };
 };
 
-// Black and white Open Graph card shared by every public page.
+const gradient = "linear-gradient(92deg, #4f7cff 0%, #b06bf7 100%)";
+
+// White Open Graph card with the brand gradient, shared by every public page.
 export function ogCard({ eyebrow, title, lines = [], stat }: OgCardProps) {
   return new ImageResponse(
     <div
@@ -23,25 +25,49 @@ export function ogCard({ eyebrow, title, lines = [], stat }: OgCardProps) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "#000",
-        color: "#fafafa",
+        background: "#ffffff",
+        color: "#0d0d14",
         fontFamily: "sans-serif",
+        position: "relative",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", width: 28, height: 28 }}>
-          <div style={{ width: 14, height: 14, background: "#fafafa" }} />
-          <div style={{ width: 14, height: 14, background: "#3f3f3f" }} />
-          <div style={{ width: 14, height: 14, background: "#3f3f3f" }} />
-          <div style={{ width: 14, height: 14, background: "#fafafa" }} />
-        </div>
-        <span style={{ fontSize: 28, fontWeight: 700 }}>{siteConfig.name}</span>
+      <div
+        style={{
+          position: "absolute",
+          top: -260,
+          right: -200,
+          width: 720,
+          height: 720,
+          borderRadius: 9999,
+          background:
+            "radial-gradient(circle at center, rgba(176,107,247,0.32) 0%, rgba(111,140,255,0.18) 45%, rgba(255,255,255,0) 72%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          bottom: -300,
+          left: -220,
+          width: 680,
+          height: 680,
+          borderRadius: 9999,
+          background:
+            "radial-gradient(circle at center, rgba(255,154,213,0.3) 0%, rgba(255,179,107,0.14) 45%, rgba(255,255,255,0) 72%)",
+        }}
+      />
+
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>
+          .{siteConfig.name}
+        </span>
         <span
           style={{
-            fontSize: 22,
-            color: "#737373",
-            letterSpacing: 2,
-            textTransform: "uppercase",
+            fontSize: 20,
+            fontWeight: 600,
+            color: "#5a4ad9",
+            background: "#efecff",
+            padding: "8px 18px",
+            borderRadius: 999,
           }}
         >
           {eyebrow}
@@ -60,7 +86,7 @@ export function ogCard({ eyebrow, title, lines = [], stat }: OgCardProps) {
           style={{
             display: "flex",
             flexDirection: "column",
-            maxWidth: stat ? 760 : 1000,
+            maxWidth: stat ? 740 : 1000,
           }}
         >
           <div
@@ -74,7 +100,7 @@ export function ogCard({ eyebrow, title, lines = [], stat }: OgCardProps) {
             {title}
           </div>
           {lines.map((line) => (
-            <div key={line} style={{ marginTop: 18, fontSize: 30, color: "#a3a3a3" }}>
+            <div key={line} style={{ marginTop: 18, fontSize: 30, color: "#5f6075" }}>
               {line}
             </div>
           ))}
@@ -83,30 +109,51 @@ export function ogCard({ eyebrow, title, lines = [], stat }: OgCardProps) {
           <div
             style={{
               display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-end",
-              border: "2px solid #262626",
-              borderRadius: 24,
-              padding: "28px 36px",
+              padding: 3,
+              borderRadius: 30,
+              background: gradient,
             }}
           >
-            <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1 }}>
-              {stat.value}
-            </div>
             <div
               style={{
-                marginTop: 10,
-                fontSize: 22,
-                color: "#a3a3a3",
-                letterSpacing: 2,
-                textTransform: "uppercase",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-end",
+                background: "#ffffff",
+                borderRadius: 27,
+                padding: "28px 36px",
               }}
             >
-              {stat.label}
+              <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1 }}>
+                {stat.value}
+              </div>
+              <div
+                style={{
+                  marginTop: 10,
+                  fontSize: 22,
+                  fontWeight: 600,
+                  color: "#5f6075",
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                }}
+              >
+                {stat.label}
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 14,
+          background: gradient,
+        }}
+      />
     </div>,
     ogSize,
   );

@@ -124,7 +124,7 @@ async function JobActions({ job }: { job: JobWithCompany }) {
 function ActionsFallback() {
   return (
     <div aria-hidden className="motion-safe:animate-pulse">
-      <div className="h-11 w-44 rounded-lg bg-muted" />
+      <div className="h-11 w-44 rounded-xl bg-muted" />
       <div className="mt-2 h-4 w-72 max-w-full rounded bg-muted" />
     </div>
   );
@@ -140,7 +140,7 @@ function JobSkeleton() {
         <div className="h-4 w-16 rounded bg-muted" />
         <div className="mt-8 h-10 w-3/4 rounded bg-muted" />
         <div className="mt-3 h-5 w-1/2 rounded bg-muted" />
-        <div className="mt-8 h-24 rounded-xl bg-card ring-1 ring-foreground/10" />
+        <div className="mt-8 h-24 rounded-3xl border border-border bg-card shadow-soft" />
         <div className="mt-10 h-3 w-24 rounded bg-muted" />
         <div className="mt-4 space-y-2">
           {Array.from({ length: 8 }, (_, i) => (
@@ -157,9 +157,9 @@ function JobSkeleton() {
             <div key={i} className="h-7 w-20 rounded-full bg-muted" />
           ))}
         </div>
-        <div className="mt-10 h-11 w-44 rounded-lg bg-muted" />
+        <div className="mt-10 h-11 w-44 rounded-xl bg-muted" />
       </div>
-      <div className="h-64 rounded-xl bg-card ring-1 ring-foreground/10" />
+      <div className="h-64 rounded-3xl border border-border bg-card shadow-soft" />
     </div>
   );
 }
@@ -194,7 +194,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
 
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               {job.title}
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -210,15 +210,17 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
           </div>
         </div>
 
-        <dl className="mt-8 grid grid-cols-2 gap-4 rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:grid-cols-3">
+        <dl className="mt-8 grid grid-cols-2 gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:grid-cols-3">
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">Salary</dt>
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Salary
+            </dt>
             <dd className="mt-1 font-medium">
               {formatSalaryRange(job.salaryMin, job.salaryMax)}
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Deadline
             </dt>
             <dd className="mt-1 font-medium">
@@ -229,7 +231,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Company domain
             </dt>
             <dd className="mt-1 font-medium">
@@ -239,7 +241,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </dl>
 
         <section className="mt-10">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             About the role
           </h2>
           <div className="mt-4 space-y-4 text-[15px] leading-relaxed whitespace-pre-line">
@@ -248,7 +250,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </section>
 
         <section className="mt-10">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Skills you will be challenged on
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -269,12 +271,12 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </div>
       </div>
 
-      <aside className="h-fit rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6 lg:sticky lg:top-20">
+      <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6 lg:sticky lg:top-20">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Reality Score
           </h2>
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">
+          <span className="text-3xl font-bold tracking-tight tabular-nums">
             {job.realityScore ?? "—"}
             <span className="text-base text-muted-foreground"> / 100</span>
           </span>

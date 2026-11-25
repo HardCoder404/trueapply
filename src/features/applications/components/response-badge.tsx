@@ -16,7 +16,7 @@ export function ResponseBadge({
     return (
       <Badge
         variant="outline"
-        className={`border-dashed font-mono text-muted-foreground ${className ?? ""}`}
+        className={`border-dashed text-muted-foreground tabular-nums ${className ?? ""}`}
       >
         Slow responder
       </Badge>
@@ -25,7 +25,7 @@ export function ResponseBadge({
   if (stats.responseRate == null) return null;
 
   return (
-    <Badge variant="outline" className={`font-mono ${className ?? ""}`}>
+    <Badge variant="outline" className={`tabular-nums ${className ?? ""}`}>
       Replies to {Math.round(stats.responseRate * 100)}% within{" "}
       {recruiterResponseWindowDays} days
     </Badge>

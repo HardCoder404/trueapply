@@ -91,7 +91,7 @@ export function BriefForm({
           id="language"
           name="language"
           defaultValue=""
-          className="h-11 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+          className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
         >
           <option value="">Written answer</option>
           {challengeLanguages.map((language) => (
@@ -129,7 +129,7 @@ export function BriefForm({
           name="starterCode"
           rows={5}
           maxLength={4000}
-          className="font-mono text-[13px]"
+          className="text-[13px] tabular-nums"
         />
       </Field>
 

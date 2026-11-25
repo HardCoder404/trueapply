@@ -102,9 +102,9 @@ export function SubmissionForm({
       <input type="hidden" name="challengeId" value={challengeId} />
       <input type="hidden" name="runOutput" value={runOutput} />
 
-      <div className="overflow-hidden rounded-xl ring-1 ring-foreground/15 focus-within:ring-foreground/40">
+      <div className="overflow-hidden rounded-2xl border border-border focus-within:border-ring">
         <div className="flex items-center justify-between border-b px-3 py-1.5">
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {language ?? "written answer"}
           </span>
           {canRun && (
@@ -156,7 +156,7 @@ export function SubmissionForm({
       )}
 
       {canRun && runOutput && (
-        <pre className="max-h-48 overflow-auto rounded-lg bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap ring-1 ring-foreground/10">
+        <pre className="max-h-48 overflow-auto rounded-xl border border-border bg-card p-3 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
           {runOutput}
         </pre>
       )}
@@ -165,7 +165,7 @@ export function SubmissionForm({
         <p className="text-sm text-muted-foreground">{state.errors.answer[0]}</p>
       )}
       {state?.message && (
-        <p role="alert" className="rounded-lg border border-border px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
           {state.message}
         </p>
       )}

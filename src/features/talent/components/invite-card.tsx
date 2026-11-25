@@ -22,11 +22,11 @@ export function InviteCard({ invite }: { invite: Invite }) {
 
   return (
     <li
-      className={`rounded-xl ring-1 ${pending ? "ring-foreground/40" : "ring-foreground/10"}`}
+      className={`rounded-3xl border bg-card shadow-soft ${pending ? "border-primary/50" : "border-border"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <h2 className="font-semibold tracking-tight">
+          <h2 className="font-bold tracking-tight">
             <Link
               href={`/jobs/${invite.job.slug}`}
               className="tap-target underline-offset-4 hover:underline"
@@ -42,7 +42,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
         </div>
         <div className="flex items-center gap-2">
           <RealityBadge score={invite.job.realityScore} />
-          <Badge variant={pending ? "default" : "outline"} className="font-mono">
+          <Badge variant={pending ? "default" : "outline"} className="tabular-nums">
             {statusCopy[invite.status]}
           </Badge>
         </div>
@@ -50,21 +50,21 @@ export function InviteCard({ invite }: { invite: Invite }) {
 
       <div className="grid gap-5 border-t p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
         <div className="sm:w-44">
-          <p className="font-mono text-xs text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Offered range
           </p>
-          <p className="mt-1 text-lg font-semibold tracking-tight">
+          <p className="mt-1 text-lg font-bold tracking-tight">
             {formatSalaryRange(invite.salaryMin, invite.salaryMax)}
           </p>
           {invite.matchScore != null && (
-            <p className="mt-2 font-mono text-xs text-muted-foreground uppercase">
+            <p className="mt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Match {invite.matchScore}/100
             </p>
           )}
         </div>
         <div className="min-w-0 space-y-4">
           <div>
-            <p className="font-mono text-xs text-muted-foreground uppercase">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Why they picked you
             </p>
             <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line">
@@ -91,7 +91,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
                 </Button>
               </form>
               <details className="group">
-                <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-lg border border-border px-4 text-sm transition-colors hover:border-foreground">
+                <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-xl border border-border px-4 text-sm transition-colors hover:border-foreground">
                   Decline
                 </summary>
                 <form action={respondToInvite} className="mt-3 flex flex-wrap gap-2">
@@ -104,7 +104,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
                     id={`reason-${invite.id}`}
                     name="declineReason"
                     defaultValue={declineReasons[0]}
-                    className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm"
+                    className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
                   >
                     {declineReasons.map((reason) => (
                       <option key={reason} value={reason}>

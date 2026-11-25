@@ -21,7 +21,7 @@ export function BulkBar() {
     <form
       id={bulkFormId}
       action={formAction}
-      className="sticky top-14 z-30 grid gap-2 rounded-xl bg-background/95 p-3 ring-1 ring-foreground/15 backdrop-blur sm:grid-cols-[auto_1fr_auto] sm:items-center"
+      className="sticky top-14 z-30 grid gap-2 rounded-2xl border border-border bg-background/95 p-3 backdrop-blur sm:grid-cols-[auto_1fr_auto] sm:items-center"
     >
       <label className="sr-only" htmlFor="bulk-stage-select">
         Move selected to
@@ -31,7 +31,7 @@ export function BulkBar() {
         name="stage"
         required
         defaultValue=""
-        className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm"
+        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="" disabled>
           Move selected to…

@@ -71,7 +71,7 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
         id="level"
         name="level"
         defaultValue={filters.level ?? ""}
-        className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm"
+        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="">Any experience</option>
         {experienceLevels.map((level) => (
@@ -87,7 +87,7 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
         id="stage"
         name="stage"
         defaultValue={filters.stage ?? ""}
-        className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm"
+        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="">Any stage</option>
         {applicationStages.map((stage) => (
@@ -128,15 +128,15 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Applicants
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             {rows.length} applicant{rows.length === 1 ? "" : "s"}, ranked by score.
           </h1>
         </div>
         {waiting > 0 && (
-          <p className="font-mono text-xs text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {waiting} waiting for a first response
           </p>
         )}
@@ -148,7 +148,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-8 rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
           No applicants match. Candidates apply after completing a challenge, so share the
           public page.
         </p>
@@ -162,10 +162,10 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
             return (
               <li
                 key={application.id}
-                className={`rounded-xl ring-1 ${stale ? "ring-foreground/40" : "ring-foreground/10"}`}
+                className={`rounded-3xl border bg-card shadow-soft ${stale ? "border-warning-foreground/40" : "border-border"}`}
               >
                 <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
-                  <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border has-checked:border-foreground">
+                  <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border has-checked:border-foreground">
                     <input
                       type="checkbox"
                       name="ids"
@@ -177,7 +177,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                   </label>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h2 className="font-semibold tracking-tight">
+                      <h2 className="font-bold tracking-tight">
                         {application.user.handle ? (
                           <Link
                             href={`/u/${application.user.handle}`}
@@ -191,7 +191,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                       </h2>
                       <StageBadge stage={application.status} />
                       {stale && (
-                        <span className="font-mono text-xs text-muted-foreground uppercase">
+                        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                           Waiting {daysSince(application.appliedAt)} days
                         </span>
                       )}
@@ -226,10 +226,10 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                     </p>
                   </div>
                   <div className="order-last flex basis-full items-baseline justify-between gap-4 border-t pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0 sm:text-right">
-                    <p className="font-mono text-xs text-muted-foreground uppercase">
+                    <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Skill score
                     </p>
-                    <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                    <p className="text-3xl font-bold tracking-tight tabular-nums">
                       {application.skillScore ?? "—"}
                     </p>
                     <Link

@@ -9,7 +9,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main
         id="main"
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14"
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14"
       >
         {children}
       </main>

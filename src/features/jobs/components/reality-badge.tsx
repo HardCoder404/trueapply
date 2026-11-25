@@ -15,7 +15,7 @@ export function RealityBadge({
     return (
       <Badge
         variant="outline"
-        className={cn("font-mono text-muted-foreground", className)}
+        className={cn("text-muted-foreground tabular-nums", className)}
       >
         Unscored
       </Badge>
@@ -26,7 +26,7 @@ export function RealityBadge({
     <Badge
       variant={verdict === "verified" ? "default" : "outline"}
       className={cn(
-        "gap-1.5 font-mono",
+        "gap-1.5 tabular-nums",
         verdict === "suspicious" && "border-dashed text-muted-foreground",
         className,
       )}

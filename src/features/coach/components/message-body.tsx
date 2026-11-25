@@ -75,7 +75,7 @@ export function MessageBody({ text }: { text: string }) {
           return (
             <div
               key={blockIndex}
-              className="overflow-x-auto rounded-lg ring-1 ring-foreground/10"
+              className="overflow-x-auto rounded-xl border border-border"
             >
               <table className="w-full text-sm">
                 <thead>
@@ -130,7 +130,7 @@ export function MessageBody({ text }: { text: string }) {
           return (
             <p
               key={blockIndex}
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
             >
               {heading[1]}
             </p>

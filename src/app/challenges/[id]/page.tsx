@@ -37,12 +37,12 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
     <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
       <div className="space-y-6">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             <Link href={`/jobs/${challenge.job.slug}`} className="hover:text-foreground">
               {challenge.job.company.name} · {challenge.job.title}
             </Link>
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
             {challenge.title}
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -60,7 +60,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
         </div>
 
         <div>
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Graded on
           </h2>
           <ul className="mt-2 space-y-1.5 text-sm">
@@ -68,7 +68,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
               <li key={item} className="flex gap-2">
                 <span
                   aria-hidden
-                  className="mt-2 size-1 shrink-0 rounded-full bg-foreground"
+                  className="mt-2 size-1 shrink-0 rounded-full bg-primary"
                 />
                 {item}
               </li>

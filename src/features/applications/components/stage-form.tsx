@@ -37,7 +37,7 @@ export function StageForm({
         name="stage"
         required
         defaultValue=""
-        className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm"
+        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="" disabled>
           Move to…

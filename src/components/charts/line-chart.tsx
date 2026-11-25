@@ -65,7 +65,7 @@ export function LineChart({
           />
         ))}
       </svg>
-      <figcaption className="mt-1 flex justify-between font-mono text-[11px] text-muted-foreground uppercase">
+      <figcaption className="mt-1 flex justify-between text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
         <span>
           {first?.label} · {first?.value}
         </span>

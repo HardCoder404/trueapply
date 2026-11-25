@@ -194,7 +194,7 @@ export function OnboardingForm({
           )}
 
           {state?.message && (
-            <p role="alert" className="rounded-lg border border-border px-3 py-2 text-sm">
+            <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
               {state.message}
             </p>
           )}

@@ -51,7 +51,7 @@ async function Admin() {
       <section aria-labelledby="totals-heading">
         <h2
           id="totals-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
           Totals
         </h2>
@@ -80,10 +80,10 @@ async function Admin() {
       </section>
 
       <section aria-labelledby="reality-heading" className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
           <h2
             id="reality-heading"
-            className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
           >
             Reality Score distribution
           </h2>
@@ -95,8 +95,8 @@ async function Admin() {
             />
           </div>
         </div>
-        <div className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Does the score predict behaviour?
           </h2>
           {s.behaviour.length ? (
@@ -123,11 +123,11 @@ async function Admin() {
       </section>
 
       <section aria-labelledby="health-heading" className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border">
           <div className="border-b p-5 sm:p-6">
             <h2
               id="health-heading"
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
             >
               System health
             </h2>
@@ -142,7 +142,7 @@ async function Admin() {
                   {label}
                   <span className="block text-xs text-muted-foreground">{detail}</span>
                 </span>
-                <Badge variant={ok ? "default" : "outline"} className="font-mono">
+                <Badge variant={ok ? "default" : "outline"} className="tabular-nums">
                   {ok ? "OK" : "Check"}
                 </Badge>
               </li>
@@ -158,9 +158,9 @@ async function Admin() {
             </li>
           </ul>
         </div>
-        <div className="rounded-xl ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border">
           <div className="border-b p-5 sm:p-6">
-            <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Cron runs
             </h2>
           </div>
@@ -173,12 +173,15 @@ async function Admin() {
                 >
                   <span>
                     {run.name}
-                    <span className="block font-mono text-xs break-all text-muted-foreground">
+                    <span className="block text-xs break-all text-muted-foreground tabular-nums">
                       {formatDate(run.ranAt)} · {run.durationMs} ms ·{" "}
                       {JSON.stringify(run.result).slice(0, 60)}
                     </span>
                   </span>
-                  <Badge variant={run.ok ? "default" : "outline"} className="font-mono">
+                  <Badge
+                    variant={run.ok ? "default" : "outline"}
+                    className="tabular-nums"
+                  >
                     {run.ok ? "OK" : "Failed"}
                   </Badge>
                 </li>
@@ -197,10 +200,10 @@ export default function AdminPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Admin
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Platform at a glance.
         </h1>
       </div>

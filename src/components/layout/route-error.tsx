@@ -20,25 +20,23 @@ export function RouteError({
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-20 text-center">
-      <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-        Something broke
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+      <p className="text-gradient-brand text-sm font-semibold">Something broke</p>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
         This page hit an error.
       </h1>
-      <p className="mt-3 text-sm text-muted-foreground">
+      <p className="mt-3 text-muted-foreground">
         Nothing you did was lost. Try again, or head back and come at it from there.
       </p>
       {error.digest && (
-        <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground tabular-nums">
           ref {error.digest}
         </p>
       )}
-      <div className="mt-6 flex justify-center gap-3">
-        <Button onClick={reset} className="h-11 px-5 text-sm">
+      <div className="mt-8 flex justify-center gap-3">
+        <Button onClick={reset} className="h-11 px-6">
           Try again
         </Button>
-        <Button asChild variant="outline" className="h-11 px-5 text-sm">
+        <Button asChild variant="outline" className="h-11 px-6">
           <Link href={home}>Go back</Link>
         </Button>
       </div>

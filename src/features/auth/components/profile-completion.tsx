@@ -8,16 +8,16 @@ export function ProfileCompletion({ completion }: { completion: Completion }) {
   return (
     <section
       aria-labelledby="completion-heading"
-      className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6"
+      className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-4">
         <h2
           id="completion-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
           Profile completion
         </h2>
-        <span className="text-2xl font-semibold tracking-tight tabular-nums">
+        <span className="text-2xl font-bold tracking-tight tabular-nums">
           {completion.percent}%
         </span>
       </div>
@@ -31,7 +31,7 @@ export function ProfileCompletion({ completion }: { completion: Completion }) {
         className="mt-4 h-1 w-full overflow-hidden rounded-full bg-muted"
       >
         <div
-          className="h-full bg-foreground transition-[width] duration-700"
+          className="h-full bg-brand transition-[width] duration-700"
           style={{ width: `${completion.percent}%` }}
         />
       </div>

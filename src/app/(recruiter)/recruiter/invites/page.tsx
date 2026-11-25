@@ -31,7 +31,7 @@ async function Invites() {
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl p-10 text-center ring-1 ring-foreground/10">
+      <div className="rounded-2xl border border-border p-10 text-center">
         <p className="font-medium">No invitations sent yet.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Browse the talent pool or open a role&apos;s matches to invite someone.
@@ -49,10 +49,10 @@ async function Invites() {
         const revealed = invite.status === "accepted";
         const profile = invite.user.seekerProfile;
         return (
-          <li key={invite.id} className="rounded-xl ring-1 ring-foreground/10">
+          <li key={invite.id} className="rounded-2xl border border-border">
             <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
               <div className="min-w-0">
-                <h2 className="font-semibold tracking-tight">
+                <h2 className="font-bold tracking-tight">
                   {revealed ? (
                     invite.user.handle ? (
                       <Link
@@ -86,10 +86,13 @@ async function Invites() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-muted-foreground uppercase">
+                <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   {formatDate(invite.respondedAt ?? invite.createdAt)}
                 </span>
-                <Badge variant={revealed ? "default" : "outline"} className="font-mono">
+                <Badge
+                  variant={revealed ? "default" : "outline"}
+                  className="tabular-nums"
+                >
                   {statusCopy[invite.status]}
                 </Badge>
               </div>
@@ -126,10 +129,10 @@ export default function RecruiterInvitesPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Invitations
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
             Who you reached out to.
           </h1>
         </div>

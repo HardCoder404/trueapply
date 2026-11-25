@@ -49,10 +49,10 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
       </Link>
 
       <div className="mt-6">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Submissions
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           {candidates.length} candidate{candidates.length === 1 ? "" : "s"} tried this
           role.
         </h1>
@@ -63,16 +63,16 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
       </div>
 
       {candidates.length === 0 ? (
-        <p className="mt-8 rounded-xl p-8 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
           No attempts yet. Share the public page to get candidates in.
         </p>
       ) : (
         <ul className="mt-8 space-y-6">
           {candidates.map(({ user, submissions }) => (
-            <li key={user.id} className="rounded-xl ring-1 ring-foreground/10">
+            <li key={user.id} className="rounded-2xl border border-border">
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b p-5">
                 <div className="min-w-0">
-                  <h2 className="font-semibold tracking-tight">
+                  <h2 className="font-bold tracking-tight">
                     {user.handle ? (
                       <Link
                         href={`/u/${user.handle}`}
@@ -91,7 +91,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                   )}
                 </div>
                 <div className="flex items-center gap-3">
-                  <p className="font-mono text-xs text-muted-foreground uppercase">
+                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     {submissions.filter((s) => s.status === "evaluated").length} /{" "}
                     {submissions.length} scored
                   </p>
@@ -122,7 +122,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         </span>
                         <span className="flex items-center gap-4">
                           <IntegrityNote integrity={submission.integrity} compact />
-                          <span className="font-mono text-sm tabular-nums">
+                          <span className="text-sm tabular-nums">
                             {submission.status === "evaluated"
                               ? `${submission.score} / 100`
                               : statusCopy[submission.status]}
@@ -151,20 +151,20 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
 
                         {submission.code && (
                           <div>
-                            <h3 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+                            <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                               Submission
                             </h3>
-                            <pre className="mt-2 max-h-[32rem] overflow-auto rounded-lg bg-background p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap ring-1 ring-foreground/10">
+                            <pre className="mt-2 max-h-[32rem] overflow-auto rounded-xl border border-border bg-background p-4 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
                               {submission.code}
                             </pre>
                           </div>
                         )}
                         {submission.runOutput && (
                           <div>
-                            <h3 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+                            <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                               Run output
                             </h3>
-                            <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-background p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap ring-1 ring-foreground/10">
+                            <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-border bg-background p-4 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
                               {submission.runOutput}
                             </pre>
                           </div>

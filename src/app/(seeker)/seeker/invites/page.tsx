@@ -22,7 +22,7 @@ async function Invites() {
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl p-10 text-center ring-1 ring-foreground/10">
+      <div className="rounded-2xl border border-border p-10 text-center">
         <p className="font-medium">No invitations yet.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {discoverable
@@ -51,10 +51,10 @@ export default function SeekerInvitesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Invitations
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           Companies that came to you.
         </h1>
         <p className="mt-3 max-w-xl text-muted-foreground">

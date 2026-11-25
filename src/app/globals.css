@@ -20,6 +20,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-ink: var(--ink);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -30,7 +35,7 @@
   --color-chart-5: var(--chart-5);
 
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
 
   --radius-sm: calc(var(--radius) * 0.6);
@@ -39,40 +44,59 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-4xl: calc(var(--radius) * 2.8);
 
-  --animate-grain: grain 8s steps(10) infinite;
+  --shadow-soft: 0 18px 50px -24px rgb(28 25 80 / 0.28);
+  --shadow-lift: 0 30px 70px -30px rgb(28 25 80 / 0.35);
+  --shadow-glow: 0 12px 32px -12px rgb(99 102 241 / 0.7);
 }
 
 /*
- * Single dark monochrome palette. The app is dark-only, so the tokens live on
- * :root and the `dark` class on <html> keeps shadcn's dark: utilities active.
+ * One light palette, straight from the JobNest reference: white surfaces,
+ * near-black type, a blue-to-purple gradient for primary actions and
+ * purple/pink/orange highlights inside headings.
  */
 :root {
-  --background: oklch(0 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.09 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.11 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.17 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.14 0 0);
-  --muted-foreground: oklch(0.62 0 0);
-  --accent: oklch(0.17 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.72 0 0);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.6 0 0);
-  --chart-1: oklch(0.95 0 0);
-  --chart-2: oklch(0.75 0 0);
-  --chart-3: oklch(0.55 0 0);
-  --chart-4: oklch(0.38 0 0);
-  --chart-5: oklch(0.24 0 0);
-  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #0d0d14;
+  --card: #ffffff;
+  --card-foreground: #0d0d14;
+  --popover: #ffffff;
+  --popover-foreground: #0d0d14;
+  --primary: #6c5ce7;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f7;
+  --secondary-foreground: #0d0d14;
+  --muted: #f4f4f8;
+  --muted-foreground: #5f6075;
+  --accent: #efecff;
+  --accent-foreground: #5a4ad9;
+  --destructive: #e5484d;
+  --success: #e4f8ec;
+  --success-foreground: #1b9a55;
+  --warning: #fff3d6;
+  --warning-foreground: #b45309;
+  --ink: #0d0d12;
+  --border: #e6e6ef;
+  --input: #e0e0ea;
+  --ring: #8b7cf6;
+  --chart-1: #5b7fff;
+  --chart-2: #a66cf5;
+  --chart-3: #f28cc2;
+  --chart-4: #fb923c;
+  --chart-5: #34d399;
+  --radius: 0.875rem;
+
+  --gradient-brand: linear-gradient(92deg, #4f7cff 0%, #b06bf7 100%);
+  --gradient-text: linear-gradient(
+    90deg,
+    #6f8cff 0%,
+    #c285ff 38%,
+    #ff8fcf 68%,
+    #ffb36b 100%
+  );
+  --gradient-hero: linear-gradient(90deg, #8f85ff 0%, #cf8cf0 55%, #ff98d2 100%);
+  --gradient-border: linear-gradient(135deg, #6f8cff 0%, #c77dff 50%, #ff9ad5 100%);
 }
 
 @layer base {
@@ -82,14 +106,14 @@
 
   html {
     @apply font-sans;
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
   }
 
@@ -99,8 +123,12 @@
   }
 
   ::selection {
-    background: var(--foreground);
-    color: var(--background);
+    background: #e4dcff;
+    color: #0d0d14;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -124,13 +152,84 @@
   text-wrap: balance;
 }
 
-@utility hairline {
-  box-shadow: inset 0 0 0 1px var(--border);
+/* Brand gradient as a fill (buttons, progress bars, avatars). */
+@utility bg-brand {
+  background-image: var(--gradient-brand);
 }
 
-@utility grid-paper {
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 6%) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 6%) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* Gradient words inside headings: blue → purple → pink → orange. */
+@utility text-gradient {
+  background-image: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The softer purple → pink used by the hero headline. */
+@utility text-gradient-hero {
+  background-image: var(--gradient-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Solid-looking brand text for outline buttons and links. */
+@utility text-gradient-brand {
+  background-image: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * A 1.5px gradient border drawn with a masked pseudo-element, so it works on
+ * any radius and any background without touching the element's own fill.
+ */
+@utility gradient-ring {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--gradient-border);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Near-black panel with the purple and orange glows from the reference. */
+@utility ink-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--ink);
+  color: #ffffff;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 38% at 88% 8%, rgb(255 122 60 / 0.38), transparent 62%),
+      radial-gradient(42% 42% at 8% 92%, rgb(112 72 255 / 0.55), transparent 62%),
+      radial-gradient(30% 30% at 70% 85%, rgb(150 70 255 / 0.25), transparent 65%);
+  }
+}
+
+/* Yellow highlight pill with a dashed outline (the "need more info" callout). */
+@utility highlight-pill {
+  background-color: #ffbe0b;
+  border: 2px dashed #0d0d14;
+  border-radius: 9999px;
+  color: #0d0d14;
 }

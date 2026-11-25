@@ -32,10 +32,10 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           {challenge.job.company.name} · {challenge.job.title} · {challenge.skill}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
           {challenge.title}
         </h1>
       </div>
@@ -49,7 +49,7 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           breakdown={submission.breakdown}
         />
       ) : submission.code ? (
-        <div className="rounded-xl p-6 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border p-6">
           <p className="font-medium">Grading did not complete.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Your answer is saved. The grader was unavailable for a moment, so run it
@@ -63,7 +63,7 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           </form>
         </div>
       ) : (
-        <div className="rounded-xl p-6 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border p-6">
           <p className="font-medium">This attempt was closed without a submission.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Each challenge allows one attempt.
@@ -72,11 +72,11 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
       )}
 
       {submission.code && (
-        <details className="group rounded-xl ring-1 ring-foreground/10">
-          <summary className="cursor-pointer px-5 py-4 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <details className="group rounded-2xl border border-border">
+          <summary className="cursor-pointer px-5 py-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Your submission
           </summary>
-          <pre className="overflow-auto border-t p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+          <pre className="overflow-auto border-t p-5 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
             {submission.code}
           </pre>
         </details>

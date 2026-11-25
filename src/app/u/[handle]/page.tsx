@@ -34,10 +34,10 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
   return (
     <article className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Skill portfolio
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           {portfolio.name}
         </h1>
         {profile?.headline && (
@@ -53,7 +53,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
         </p>
 
         <section className="mt-10">
-          <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Verified skills
           </h2>
           <div className="mt-4">
@@ -69,7 +69,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
 
         {profile?.bio && (
           <section className="mt-10">
-            <h2 className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               About
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line">
@@ -79,10 +79,10 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
         )}
       </div>
 
-      <aside className="h-fit rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+      <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
         <dl className="grid grid-cols-2 gap-5 text-sm">
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Verified skills
             </dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">
@@ -90,7 +90,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Challenges graded
             </dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">
@@ -98,7 +98,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
             </dd>
           </div>
           <div className="col-span-2">
-            <dt className="font-mono text-xs text-muted-foreground uppercase">
+            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Last verified
             </dt>
             <dd className="mt-1 font-medium">

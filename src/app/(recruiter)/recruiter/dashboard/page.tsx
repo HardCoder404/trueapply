@@ -28,10 +28,10 @@ async function RecruiterDashboard() {
   return (
     <div className="space-y-10">
       <div>
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Welcome
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
           {company?.name ?? account.name}
         </h1>
         <p className="mt-2 text-muted-foreground">
@@ -67,44 +67,46 @@ async function RecruiterDashboard() {
 
         <section
           aria-labelledby="company-heading"
-          className="rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6"
+          className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
         >
           <div className="flex items-baseline justify-between gap-4">
             <h2
               id="company-heading"
-              className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
+              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
             >
               Company
             </h2>
             {company?.verified ? (
-              <Badge className="font-mono">Verified domain</Badge>
+              <Badge className="tabular-nums">Verified domain</Badge>
             ) : (
-              <Badge variant="outline" className="font-mono">
+              <Badge variant="outline" className="tabular-nums">
                 Unverified
               </Badge>
             )}
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="font-mono text-xs text-muted-foreground uppercase">
+              <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Domain
               </dt>
               <dd className="mt-1 font-medium">{company?.domain ?? "—"}</dd>
             </div>
             <div>
-              <dt className="font-mono text-xs text-muted-foreground uppercase">Size</dt>
+              <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                Size
+              </dt>
               <dd className="mt-1 font-medium">
                 {company?.size ? `${company.size} people` : "—"}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-xs text-muted-foreground uppercase">
+              <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Industry
               </dt>
               <dd className="mt-1 font-medium">{company?.industry ?? "—"}</dd>
             </div>
             <div>
-              <dt className="font-mono text-xs text-muted-foreground uppercase">
+              <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Response rate
               </dt>
               <dd className="mt-1 font-medium">No applicants yet</dd>

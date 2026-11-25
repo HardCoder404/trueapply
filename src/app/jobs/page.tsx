@@ -7,6 +7,7 @@ import { JobCard } from "@/features/jobs/components/job-card";
 import { JobFiltersForm } from "@/features/jobs/components/job-filters";
 import { getCachedBoard } from "@/features/jobs/cache";
 import { jobFiltersSchema } from "@/features/jobs/schemas";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Open roles with a Reality Score",
@@ -27,25 +28,27 @@ async function JobResults({ searchParams }: Pick<JobsPageProps, "searchParams">)
     <>
       <JobFiltersForm filters={filters} />
 
-      <p
-        className="mt-6 font-mono text-xs text-muted-foreground uppercase"
-        aria-live="polite"
-      >
+      <p className="mt-12 text-sm font-semibold text-foreground/70" aria-live="polite">
         {total} open role{total === 1 ? "" : "s"}
       </p>
 
       {jobs.length ? (
-        <div className="mt-3 grid gap-px overflow-hidden rounded-xl bg-border">
+        <ul className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {jobs.map((job) => (
-            <JobCard key={job.id} job={job} response={responses[job.companyId]} />
+            <li key={job.id}>
+              <JobCard job={job} response={responses[job.companyId]} />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
-        <div className="mt-3 rounded-xl p-10 text-center ring-1 ring-foreground/10">
-          <p className="font-medium">Nothing matches those filters.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <div className="mt-5 rounded-3xl border border-border bg-card p-12 text-center shadow-soft">
+          <p className="text-xl font-bold">Nothing matches those filters.</p>
+          <p className="mt-2 text-muted-foreground">
             Try a broader search, or{" "}
-            <Link href="/jobs" className="underline underline-offset-4">
+            <Link
+              href="/jobs"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
               clear the filters
             </Link>
             .
@@ -56,12 +59,12 @@ async function JobResults({ searchParams }: Pick<JobsPageProps, "searchParams">)
       {pages > 1 && (
         <nav
           aria-label="Pagination"
-          className="mt-6 flex items-center justify-between font-mono text-xs"
+          className="mt-10 flex items-center justify-between text-sm font-medium"
         >
           <PageLink filters={filters} page={page - 1} disabled={page <= 1}>
             Previous
           </PageLink>
-          <span className="text-muted-foreground">
+          <span className="text-muted-foreground tabular-nums">
             {page} / {pages}
           </span>
           <PageLink filters={filters} page={page + 1} disabled={page >= pages}>
@@ -84,7 +87,10 @@ function PageLink({
   disabled: boolean;
   children: string;
 }) {
-  if (disabled) return <span className="text-muted-foreground/50">{children}</span>;
+  const base = "inline-flex h-11 items-center rounded-full border border-border px-5";
+  if (disabled) {
+    return <span className={cn(base, "text-muted-foreground/50")}>{children}</span>;
+  }
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...filters, page })) {
     if (value != null) params.set(key, String(value));
@@ -92,7 +98,7 @@ function PageLink({
   return (
     <Link
       href={`/jobs?${params}`}
-      className="tap-target underline-offset-4 hover:underline"
+      className={cn(base, "transition-colors hover:bg-secondary")}
     >
       {children}
     </Link>
@@ -102,15 +108,11 @@ function PageLink({
 function ResultsSkeleton() {
   return (
     <div aria-hidden className="motion-safe:animate-pulse">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_auto_auto_auto]">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="h-11 rounded-lg bg-muted" />
-        ))}
-      </div>
-      <div className="mt-6 h-3 w-24 rounded bg-muted" />
-      <div className="mt-3 grid gap-px overflow-hidden rounded-xl bg-border">
+      <div className="mx-auto h-16 max-w-4xl rounded-full bg-muted" />
+      <div className="mt-12 h-3 w-24 rounded-full bg-muted" />
+      <div className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-40 bg-card" />
+          <div key={i} className="h-96 rounded-3xl border border-border bg-card" />
         ))}
       </div>
     </div>
@@ -120,14 +122,11 @@ function ResultsSkeleton() {
 export default function JobsPage({ searchParams }: JobsPageProps) {
   return (
     <>
-      <div className="mb-8 max-w-2xl">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-          Job board
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Open roles, scored for realness.
+      <div className="mx-auto mb-10 max-w-3xl text-center">
+        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+          Open Roles, <span className="text-gradient-hero">Scored For Realness</span>
         </h1>
-        <p className="mt-3 text-muted-foreground">
+        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75 sm:text-base">
           Salary is always shown. Every listing carries a Reality Score built from signals
           the company cannot fake.
         </p>

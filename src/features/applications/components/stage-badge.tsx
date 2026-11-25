@@ -16,7 +16,7 @@ export function StageBadge({
     <Badge
       variant={stage === "offered" || stage === "interview" ? "default" : "outline"}
       className={cn(
-        "font-mono",
+        "tabular-nums",
         stage === "rejected" && "border-dashed text-muted-foreground",
         className,
       )}
