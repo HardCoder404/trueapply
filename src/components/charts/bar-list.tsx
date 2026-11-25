@@ -24,9 +24,9 @@ export function BarList({
               )}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-muted" aria-hidden>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div
-              className="h-1.5 rounded-full bg-primary"
+              className="h-1.5 rounded-full bg-brand"
               style={{ width: `${Math.min(100, (row.value / top) * 100)}%` }}
             />
           </div>

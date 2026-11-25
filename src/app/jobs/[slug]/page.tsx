@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Banknote, CalendarClock, MapPin, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +14,7 @@ import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCachedJob } from "@/features/jobs/cache";
+import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
 import type { JobWithCompany } from "@/features/jobs/types";
@@ -103,7 +104,7 @@ async function JobActions({ job }: { job: JobWithCompany }) {
     return (
       <div className="flex min-h-11 flex-wrap items-center gap-3">
         <StageBadge stage={application.status} />
-        <Button asChild variant="outline" className="h-11 px-5 text-sm">
+        <Button asChild variant="outline" className="h-11 px-6">
           <Link href="/seeker/applications">Track your application</Link>
         </Button>
       </div>
@@ -111,10 +112,10 @@ async function JobActions({ job }: { job: JobWithCompany }) {
   }
   return (
     <>
-      <Button asChild className="h-11 px-5 text-sm">
+      <Button asChild size="lg" className="h-12 px-8">
         <Link href={`/jobs/${job.slug}/challenges`}>Take the challenges</Link>
       </Button>
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         Timed work samples graded on the spot. Apply with the score once one is graded.
       </p>
     </>
@@ -124,8 +125,8 @@ async function JobActions({ job }: { job: JobWithCompany }) {
 function ActionsFallback() {
   return (
     <div aria-hidden className="motion-safe:animate-pulse">
-      <div className="h-11 w-44 rounded-xl bg-muted" />
-      <div className="mt-2 h-4 w-72 max-w-full rounded bg-muted" />
+      <div className="h-12 w-48 rounded-full bg-muted" />
+      <div className="mt-3 h-4 w-72 max-w-full rounded-full bg-muted" />
     </div>
   );
 }
@@ -192,71 +193,91 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
           All roles
         </Link>
 
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="mt-6 flex items-center gap-4">
+          <CompanyMark name={job.company.name} size="lg" />
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-              {job.title}
-            </h1>
-            <p className="mt-2 text-muted-foreground">
-              {job.company.name} · {job.location}
+            <p className="truncate text-2xl font-bold">{job.company.name}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[15px] text-foreground/70">
+              <MapPin className="size-4 shrink-0" />
+              {job.location}
               {job.remote && " · Remote friendly"}
             </p>
           </div>
-          <div className="flex flex-col items-end gap-1.5">
-            <RealityBadge score={job.realityScore} />
-            <Suspense fallback={null}>
-              <CompanyResponse companyId={job.companyId} />
-            </Suspense>
-          </div>
         </div>
 
-        <dl className="mt-8 grid grid-cols-2 gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft sm:grid-cols-3">
-          <div>
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Salary
-            </dt>
-            <dd className="mt-1 font-medium">
-              {formatSalaryRange(job.salaryMin, job.salaryMax)}
-            </dd>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          {job.title}
+        </h1>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <RealityBadge score={job.realityScore} className="h-7 px-3" />
+          <Badge variant="secondary" className="h-7 px-3">
+            Full Time
+          </Badge>
+          {job.remote && (
+            <Badge variant="secondary" className="h-7 px-3">
+              Remote
+            </Badge>
+          )}
+          <Suspense fallback={null}>
+            <CompanyResponse companyId={job.companyId} />
+          </Suspense>
+        </div>
+
+        <dl className="mt-8 grid gap-5 rounded-3xl border border-border bg-card p-6 shadow-soft sm:grid-cols-3">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+              <Banknote className="size-5" />
+            </span>
+            <div>
+              <dt className="text-sm text-foreground/70">Salary</dt>
+              <dd className="mt-0.5 font-bold">
+                {formatSalaryRange(job.salaryMin, job.salaryMax)} / year
+              </dd>
+            </div>
           </div>
-          <div>
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Deadline
-            </dt>
-            <dd className="mt-1 font-medium">
-              {formatDate(job.deadline)}
-              <Suspense fallback={null}>
-                <DaysLeft deadline={job.deadline} />
-              </Suspense>
-            </dd>
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+              <CalendarClock className="size-5" />
+            </span>
+            <div>
+              <dt className="text-sm text-foreground/70">Deadline</dt>
+              <dd className="mt-0.5 font-bold">
+                {formatDate(job.deadline)}
+                <Suspense fallback={null}>
+                  <DaysLeft deadline={job.deadline} />
+                </Suspense>
+              </dd>
+            </div>
           </div>
-          <div>
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Company domain
-            </dt>
-            <dd className="mt-1 font-medium">
-              {job.company.verified ? "Verified" : "Unverified"}
-            </dd>
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+              <ShieldCheck className="size-5" />
+            </span>
+            <div>
+              <dt className="text-sm text-foreground/70">Company domain</dt>
+              <dd className="mt-0.5 font-bold">
+                {job.company.verified ? "Verified" : "Unverified"}
+              </dd>
+            </div>
           </div>
         </dl>
 
         <section className="mt-10">
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            About the role
-          </h2>
-          <div className="mt-4 space-y-4 text-[15px] leading-relaxed whitespace-pre-line">
+          <h2 className="text-2xl font-bold tracking-tight">About the role</h2>
+          <div className="mt-4 space-y-4 text-[15px] leading-relaxed whitespace-pre-line text-foreground/85">
             {job.description}
           </div>
         </section>
 
         <section className="mt-10">
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <h2 className="text-2xl font-bold tracking-tight">
             Skills you will be challenged on
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {job.skills.map((skill) => (
               <li key={skill}>
-                <Badge variant="outline" className="h-7 px-3 font-normal">
+                <Badge variant="secondary" className="h-8 px-3.5 text-sm">
                   {skill}
                 </Badge>
               </li>
@@ -271,14 +292,12 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </div>
       </div>
 
-      <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6 lg:sticky lg:top-20">
+      <aside className="gradient-ring h-fit rounded-3xl bg-card p-6 shadow-soft sm:p-7 lg:sticky lg:top-24">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Reality Score
-          </h2>
-          <span className="text-3xl font-bold tracking-tight tabular-nums">
+          <h2 className="text-xl font-bold tracking-tight">Reality Score</h2>
+          <span className="text-4xl font-bold tracking-tight tabular-nums">
             {job.realityScore ?? "—"}
-            <span className="text-base text-muted-foreground"> / 100</span>
+            <span className="text-base font-medium text-muted-foreground"> / 100</span>
           </span>
         </div>
         <div className="mt-5">

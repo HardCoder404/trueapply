@@ -20,9 +20,7 @@ export function Field({ id, label, hint, error, optional, children }: FieldProps
       <div className="flex items-baseline justify-between">
         <Label htmlFor={id}>{label}</Label>
         {optional && (
-          <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Optional
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">Optional</span>
         )}
       </div>
       {children}

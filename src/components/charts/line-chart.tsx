@@ -1,14 +1,16 @@
 export type LinePoint = { label: string; value: number };
 
-// Monochrome line chart drawn with a plain SVG path: no chart library, no colour.
+// Line chart drawn with a plain SVG path: no chart library.
 export function LineChart({
   points,
   max = 100,
   title,
+  id = "line",
 }: {
   points: LinePoint[];
   max?: number;
   title: string;
+  id?: string;
 }) {
   const width = 320;
   const height = 96;
@@ -19,6 +21,10 @@ export function LineChart({
   const path = coords
     .map(([x, yy], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${yy.toFixed(1)}`)
     .join(" ");
+  const area =
+    coords.length > 1
+      ? `${path} L${coords[coords.length - 1][0].toFixed(1)} ${height} L${pad} ${height} Z`
+      : "";
   const first = points[0];
   const last = points[points.length - 1];
 
@@ -31,6 +37,16 @@ export function LineChart({
         aria-label={`${title}: ${points.map((p) => `${p.label} ${p.value}`).join(", ")}`}
         preserveAspectRatio="none"
       >
+        <defs>
+          <linearGradient id={`${id}-stroke`} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#4f7cff" />
+            <stop offset="1" stopColor="#b06bf7" />
+          </linearGradient>
+          <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#8b7cf6" stopOpacity="0.28" />
+            <stop offset="1" stopColor="#8b7cf6" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {[0.25, 0.5, 0.75].map((f) => (
           <line
             key={f}
@@ -43,12 +59,13 @@ export function LineChart({
             vectorEffect="non-scaling-stroke"
           />
         ))}
+        {area && <path d={area} fill={`url(#${id}-fill)`} />}
         {points.length > 1 && (
           <path
             d={path}
             fill="none"
-            className="stroke-foreground"
-            strokeWidth={2}
+            stroke={`url(#${id}-stroke)`}
+            strokeWidth={2.5}
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
@@ -59,13 +76,14 @@ export function LineChart({
             key={i}
             cx={x}
             cy={yy}
-            r={3}
-            className="fill-foreground"
+            r={3.5}
+            className="fill-card stroke-primary"
+            strokeWidth={2}
             vectorEffect="non-scaling-stroke"
           />
         ))}
       </svg>
-      <figcaption className="mt-1 flex justify-between text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      <figcaption className="mt-2 flex justify-between text-xs font-medium text-muted-foreground">
         <span>
           {first?.label} · {first?.value}
         </span>

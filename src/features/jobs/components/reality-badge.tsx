@@ -3,6 +3,12 @@ import { cn } from "@/lib/utils";
 
 import { verdictFor, verdictLabels } from "../reality-score";
 
+const variants = {
+  verified: "default",
+  "likely-real": "outline",
+  suspicious: "warning",
+} as const;
+
 export function RealityBadge({
   score,
   className,
@@ -13,25 +19,15 @@ export function RealityBadge({
   const verdict = verdictFor(score);
   if (!verdict || score == null) {
     return (
-      <Badge
-        variant="outline"
-        className={cn("text-muted-foreground tabular-nums", className)}
-      >
+      <Badge variant="secondary" className={cn("text-muted-foreground", className)}>
         Unscored
       </Badge>
     );
   }
 
   return (
-    <Badge
-      variant={verdict === "verified" ? "default" : "outline"}
-      className={cn(
-        "gap-1.5 tabular-nums",
-        verdict === "suspicious" && "border-dashed text-muted-foreground",
-        className,
-      )}
-    >
-      <span className="tabular-nums">{score}</span>
+    <Badge variant={variants[verdict]} className={cn("gap-1.5", className)}>
+      <span className="font-semibold tabular-nums">{score}</span>
       <span aria-hidden>·</span>
       {verdictLabels[verdict]}
     </Badge>

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { recruiterResponseWindowDays } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 import type { ResponseStats } from "../queries";
 
@@ -14,10 +15,7 @@ export function ResponseBadge({
 
   if (stats.slowResponder) {
     return (
-      <Badge
-        variant="outline"
-        className={`border-dashed text-muted-foreground tabular-nums ${className ?? ""}`}
-      >
+      <Badge variant="warning" className={className}>
         Slow responder
       </Badge>
     );
@@ -25,7 +23,7 @@ export function ResponseBadge({
   if (stats.responseRate == null) return null;
 
   return (
-    <Badge variant="outline" className={`tabular-nums ${className ?? ""}`}>
+    <Badge variant="success" className={cn("tabular-nums", className)}>
       Replies to {Math.round(stats.responseRate * 100)}% within{" "}
       {recruiterResponseWindowDays} days
     </Badge>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { WaveLines } from "@/components/decor/wave-lines";
 import { Wordmark } from "@/components/layout/wordmark";
 import { OnboardingForm } from "@/features/auth/components/onboarding-form";
 import { dashboardPath, getCurrentUser } from "@/features/auth/queries";
@@ -46,8 +47,8 @@ function FormSkeleton() {
     <div aria-hidden className="space-y-3 motion-safe:animate-pulse">
       <div className="h-4 w-40 rounded bg-muted" />
       <div className="grid grid-cols-2 gap-2">
-        <div className="h-14 rounded-xl bg-muted" />
-        <div className="h-14 rounded-xl bg-muted" />
+        <div className="h-14 rounded-2xl bg-muted" />
+        <div className="h-14 rounded-2xl bg-muted" />
       </div>
     </div>
   );
@@ -55,23 +56,28 @@ function FormSkeleton() {
 
 export default function OnboardingPage() {
   return (
-    <main id="main" className="flex flex-1 flex-col">
-      <div className="mx-auto flex w-full max-w-6xl items-center px-5 py-3 sm:px-8">
+    <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
+      <WaveLines
+        variant="sweep"
+        id="onboarding"
+        className="absolute -top-24 -left-24 w-[30rem] sm:w-[40rem]"
+      />
+      <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-3 sm:px-8">
         <Wordmark />
       </div>
 
-      <section className="mx-auto w-full max-w-xl px-5 py-10 sm:px-8 sm:py-16">
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <section className="relative mx-auto w-full max-w-xl px-5 py-10 sm:px-8 sm:py-16">
+        <span className="inline-flex rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
           Almost there
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Set up your account.
+        </span>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          Set up your <span className="text-gradient-hero">account</span>.
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
           Takes a minute. You can change everything later.
         </p>
 
-        <div className="mt-10">
+        <div className="mt-10 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
           <Suspense fallback={<FormSkeleton />}>
             <OnboardingFormForUser />
           </Suspense>

@@ -64,14 +64,14 @@ export function TagInput({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-secondary pr-1 pl-2.5 text-xs"
+              className="inline-flex h-8 items-center gap-1 rounded-full bg-accent pr-1 pl-3 text-sm font-medium text-accent-foreground"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => setTags(tags.filter((t) => t !== tag))}
                 aria-label={`Remove ${tag}`}
-                className="tap-target -my-1 grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="tap-target -my-1 grid size-7 place-items-center rounded-full text-accent-foreground/70 hover:bg-primary/15 hover:text-accent-foreground"
               >
                 <X className="size-3" />
               </button>

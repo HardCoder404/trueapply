@@ -194,16 +194,15 @@ export function OnboardingForm({
           )}
 
           {state?.message && (
-            <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
+            <p
+              role="alert"
+              className="rounded-2xl bg-warning px-4 py-3 text-sm text-warning-foreground"
+            >
               {state.message}
             </p>
           )}
 
-          <Button
-            type="submit"
-            disabled={pending}
-            className="h-11 w-full px-5 text-sm sm:w-auto"
-          >
+          <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
             {pending ? "Saving…" : "Finish setup"}
             <ArrowRight data-icon="inline-end" />
           </Button>

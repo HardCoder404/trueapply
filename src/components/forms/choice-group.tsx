@@ -33,7 +33,7 @@ export function ChoiceGroup<T extends string>({
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="flex min-h-11 cursor-pointer flex-col justify-center rounded-xl border border-border px-3 py-2 text-sm transition-colors has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring/60"
+            className="flex min-h-11 cursor-pointer flex-col justify-center rounded-2xl border border-border bg-card px-3.5 py-2.5 text-sm transition-colors hover:border-ring/60 has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/30"
           >
             <input
               type="radio"
