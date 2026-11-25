@@ -42,7 +42,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
     <>
       <Link
         href={`/recruiter/jobs/${job.id}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {job.title}
@@ -102,7 +102,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                         <h2 className="font-semibold tracking-tight">
                           <Link
                             href={`/recruiter/talent/${match.userId}?job=${job.id}`}
-                            className="underline-offset-4 hover:underline"
+                            className="tap-target underline-offset-4 hover:underline"
                           >
                             {match.label}
                           </Link>

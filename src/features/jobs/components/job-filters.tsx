@@ -59,7 +59,7 @@ export function JobFiltersForm({ filters }: { filters: JobFilters }) {
           name="remote"
           value="1"
           defaultChecked={Boolean(filters.remote)}
-          className="accent-foreground"
+          className="size-4 accent-foreground"
         />
         Remote
       </label>

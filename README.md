@@ -7,12 +7,12 @@ TrueApply is a hiring platform that puts a trust layer between job seekers and r
 ## Stack
 
 - Next.js 16 (App Router, Server Components, Server Actions)
-- TypeScript 5, Tailwind CSS v4, shadcn/ui (Radix), Motion
+- TypeScript 5, Tailwind CSS v4, shadcn/ui (Radix)
 - Clerk for authentication, Zod for validation
 - Groq (gpt-oss) for the ghost-job description check, challenge generation and grading
 - Resend for application emails, Server-Sent Events for live status
 - pgvector on Neon with a local bge-small embedding model for the career coach's retrieval
-- Drizzle ORM on Neon Postgres
+- Drizzle ORM on Neon Postgres, Next `"use cache"` with tag revalidation for the public pages
 - Deployed on Vercel
 
 ## Getting started
@@ -24,7 +24,7 @@ npm run db:migrate       # applies drizzle/ migrations to DATABASE_URL
 npm run dev
 ```
 
-Fill `.env` with a Neon `DATABASE_URL`, the publishable + secret key from a Clerk application, a Groq API key, a random `CRON_SECRET`, and a Resend key plus `EMAIL_FROM` on a verified domain. Sign-in and sign-up live at `/login` and `/register`; new accounts finish setup at `/onboarding`.
+Fill `.env` with a Neon `DATABASE_URL`, the publishable + secret key from a Clerk application, a Groq API key, a random `CRON_SECRET`, and a Resend key plus `EMAIL_FROM` on a verified domain. `ADMIN_EMAILS` (comma-separated) unlocks `/admin`. Sign-in and sign-up live at `/login` and `/register`; new accounts finish setup at `/onboarding`.
 
 Open http://localhost:3000.
 
@@ -53,10 +53,13 @@ src/
 │   ├── jobs/          public board, job pages, challenge list
 │   ├── challenges/    take a challenge, see the result
 │   ├── u/             public skill portfolios
+│   ├── admin/         platform totals, detector accuracy, cron and service health
 │   ├── api/cron/      scheduled jobs (expiry, recruiter nudges)
 │   ├── api/applications/stream   live status updates (SSE)
 │   ├── api/coach/     career coach agent (streams NDJSON)
 │   ├── (recruiter)/recruiter/talent   anonymous talent pool, matches, invitations
+│   ├── (recruiter)/recruiter/analytics   response time, time to hire, funnel, quality
+│   ├── (seeker)/seeker/insights   success rate, score history, percentiles, demand
 │   ├── (seeker)/      /seeker/*
 │   └── (recruiter)/   /recruiter/*
 ├── components/

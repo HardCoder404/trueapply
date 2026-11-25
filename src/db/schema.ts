@@ -207,6 +207,7 @@ export const submissions = pgTable(
   (table) => [
     uniqueIndex("submissions_challenge_user_idx").on(table.challengeId, table.userId),
     index("submissions_user_id_idx").on(table.userId),
+    index("submissions_user_status_idx").on(table.userId, table.status),
   ],
 );
 
@@ -253,6 +254,7 @@ export const applications = pgTable(
     uniqueIndex("applications_job_user_idx").on(table.jobId, table.userId),
     index("applications_user_id_idx").on(table.userId),
     index("applications_status_idx").on(table.status),
+    index("applications_job_status_idx").on(table.jobId, table.status),
   ],
 );
 
@@ -269,7 +271,10 @@ export const applicationEvents = pgTable(
     actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamps.createdAt,
   },
-  (table) => [index("application_events_application_id_idx").on(table.applicationId)],
+  (table) => [
+    index("application_events_application_id_idx").on(table.applicationId),
+    index("application_events_to_stage_idx").on(table.toStage, table.createdAt),
+  ],
 );
 
 export const coachRoleEnum = pgEnum("coach_role", ["user", "assistant"]);
@@ -414,6 +419,7 @@ export const invites = pgTable(
     uniqueIndex("invites_job_user_idx").on(table.jobId, table.userId),
     index("invites_user_id_idx").on(table.userId),
     index("invites_company_id_idx").on(table.companyId),
+    index("invites_status_idx").on(table.status),
   ],
 );
 
@@ -431,6 +437,19 @@ export const candidateMatchesRelations = relations(candidateMatches, ({ one }) =
   job: one(jobs, { fields: [candidateMatches.jobId], references: [jobs.id] }),
   user: one(users, { fields: [candidateMatches.userId], references: [users.id] }),
 }));
+
+export const cronRuns = pgTable(
+  "cron_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    ok: boolean("ok").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    result: jsonb("result"),
+    ranAt: timestamp("ran_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("cron_runs_name_ran_at_idx").on(table.name, table.ranAt)],
+);
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   seekerProfile: one(seekerProfiles, {

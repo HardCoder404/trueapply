@@ -94,7 +94,10 @@ function PageLink({
     if (value != null) params.set(key, String(value));
   }
   return (
-    <Link href={`/jobs?${params}`} className="underline-offset-4 hover:underline">
+    <Link
+      href={`/jobs?${params}`}
+      className="tap-target underline-offset-4 hover:underline"
+    >
       {children}
     </Link>
   );
@@ -102,10 +105,18 @@ function PageLink({
 
 function ResultsSkeleton() {
   return (
-    <div aria-hidden className="space-y-3 motion-safe:animate-pulse">
-      <div className="h-11 rounded-lg bg-muted" />
-      <div className="h-32 rounded-xl bg-card ring-1 ring-foreground/10" />
-      <div className="h-32 rounded-xl bg-card ring-1 ring-foreground/10" />
+    <div aria-hidden className="motion-safe:animate-pulse">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_auto_auto_auto]">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="h-11 rounded-lg bg-muted" />
+        ))}
+      </div>
+      <div className="mt-6 h-3 w-24 rounded bg-muted" />
+      <div className="mt-3 grid gap-px overflow-hidden rounded-xl bg-border">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="h-40 bg-card" />
+        ))}
+      </div>
     </div>
   );
 }

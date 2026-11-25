@@ -12,6 +12,7 @@ export default function RecruiterLayout({ children }: { children: ReactNode }) {
           { href: "/recruiter/jobs", label: "Roles" },
           { href: "/recruiter/talent", label: "Talent" },
           { href: "/recruiter/invites", label: "Invites" },
+          { href: "/recruiter/analytics", label: "Analytics" },
           { href: "/recruiter/settings", label: "Settings" },
         ]}
       />

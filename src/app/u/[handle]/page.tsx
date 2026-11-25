@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
-import { getPortfolio } from "@/features/challenges/queries";
+import { getCachedPortfolio } from "@/features/challenges/cache";
 import { experienceLevelLabels, siteConfig } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
@@ -14,8 +13,7 @@ type PortfolioPageProps = PageProps<"/u/[handle]">;
 export async function generateMetadata({
   params,
 }: PortfolioPageProps): Promise<Metadata> {
-  await connection();
-  const portfolio = await getPortfolio((await params).handle);
+  const portfolio = await getCachedPortfolio((await params).handle);
   if (!portfolio) return { title: "Profile not found" };
 
   const verified = portfolio.skillScores.length;
@@ -27,8 +25,7 @@ export async function generateMetadata({
 }
 
 async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
-  await connection();
-  const portfolio = await getPortfolio((await params).handle);
+  const portfolio = await getCachedPortfolio((await params).handle);
   if (!portfolio) notFound();
 
   const profile = portfolio.seekerProfile;

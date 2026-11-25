@@ -29,7 +29,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
           <h2 className="font-semibold tracking-tight">
             <Link
               href={`/jobs/${invite.job.slug}`}
-              className="underline-offset-4 hover:underline"
+              className="tap-target underline-offset-4 hover:underline"
             >
               {invite.job.title}
             </Link>

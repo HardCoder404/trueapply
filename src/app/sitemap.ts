@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 
-import { listOpenJobSlugs } from "@/features/jobs/queries";
+import { getCachedJobSlugs } from "@/features/jobs/cache";
 import { siteConfig } from "@/lib/constants";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const jobs = await listOpenJobSlugs();
+  const now = Date.now();
+  const jobs = (await getCachedJobSlugs()).filter((job) => job.deadline.getTime() > now);
 
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },

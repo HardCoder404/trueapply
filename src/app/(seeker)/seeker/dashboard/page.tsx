@@ -21,19 +21,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const upcoming = [
-  {
-    phase: "08",
-    title: "Launch polish",
-    body: "Accessibility pass, performance budget and the public launch.",
-  },
-  {
-    phase: "07",
-    title: "Interview prep",
-    body: "Mock interviews built from the role, with feedback on every answer.",
-  },
-];
-
 async function SeekerDashboard() {
   const account = await requireRole("seeker");
   const profile = account.seekerProfile;
@@ -72,6 +59,9 @@ async function SeekerDashboard() {
           </Button>
           <Button asChild variant="outline" className="h-11 px-5 text-sm">
             <Link href="/seeker/coach">Ask the coach</Link>
+          </Button>
+          <Button asChild variant="ghost" className="h-11 px-4 text-sm">
+            <Link href="/seeker/insights">Insights</Link>
           </Button>
           {account.handle && (
             <Button asChild variant="outline" className="h-11 px-5 text-sm">
@@ -122,7 +112,7 @@ async function SeekerDashboard() {
             </h2>
             <Link
               href="/seeker/applications"
-              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              className="tap-target text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
               Track all
             </Link>
@@ -168,7 +158,7 @@ async function SeekerDashboard() {
                           ? `/challenges/${submission.challengeId}`
                           : `/challenges/${submission.challengeId}/result`
                       }
-                      className="hover:underline"
+                      className="tap-target hover:underline"
                     >
                       {submission.challenge.title}
                     </Link>
@@ -187,26 +177,6 @@ async function SeekerDashboard() {
           </ul>
         </section>
       )}
-
-      <section aria-labelledby="upcoming-heading">
-        <h2
-          id="upcoming-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
-        >
-          Coming next
-        </h2>
-        <div className="mt-4 grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
-          {upcoming.map((item) => (
-            <article key={item.phase} className="flex flex-col gap-3 bg-background p-5">
-              <span className="font-mono text-xs text-muted-foreground">
-                {item.phase}
-              </span>
-              <h3 className="font-semibold tracking-tight">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

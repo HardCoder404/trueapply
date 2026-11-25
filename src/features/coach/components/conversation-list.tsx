@@ -49,7 +49,7 @@ export function ConversationList() {
                   type="submit"
                   variant="ghost"
                   size="icon"
-                  className="size-9 text-muted-foreground opacity-60 hover:opacity-100"
+                  className="size-11 text-muted-foreground opacity-60 hover:opacity-100 md:size-9"
                   aria-label={`Delete ${conversation.title}`}
                 >
                   <Trash2 />

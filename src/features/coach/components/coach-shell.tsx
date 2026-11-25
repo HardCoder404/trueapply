@@ -17,7 +17,7 @@ export function CoachShell({
       <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
         <aside>
           <details className="lg:hidden">
-            <summary className="cursor-pointer font-mono text-xs tracking-wide text-muted-foreground uppercase">
+            <summary className="flex min-h-11 cursor-pointer items-center font-mono text-xs tracking-wide text-muted-foreground uppercase">
               Conversations
             </summary>
             <div className="mt-3">

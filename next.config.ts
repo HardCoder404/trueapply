@@ -54,9 +54,17 @@ const privateRoutes = [
   "/onboarding",
   "/seeker/:path*",
   "/recruiter/:path*",
+  "/admin",
 ];
 
+// Next streams metadata into the body for ordinary browsers and blocks for
+// crawlers that only read <head>. The default list misses a few link-preview
+// bots that matter for the Open Graph cards, so they are added here.
+const htmlLimitedBots =
+  /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|TelegramBot|Mastodon|Bluesky|Pinterest|Embedly|Iframely|Snapchat/i;
+
 const nextConfig: NextConfig = {
+  htmlLimitedBots,
   serverExternalPackages: ["@huggingface/transformers"],
   // onnxruntime-node picks its native binary at runtime, which file tracing
   // cannot see; ship the Linux x64 one plus the warmed model files to Vercel.

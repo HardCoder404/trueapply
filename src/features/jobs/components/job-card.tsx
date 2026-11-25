@@ -21,11 +21,11 @@ export function JobCard({
     <article className="group relative flex flex-col gap-4 bg-background p-5 transition-colors hover:bg-card sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="truncate font-semibold tracking-tight">
+          <h2 className="truncate font-semibold tracking-tight">
             <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0">
               {job.title}
             </Link>
-          </h3>
+          </h2>
           <p className="mt-0.5 truncate text-sm text-muted-foreground">
             {job.company.name} · {job.location}
             {job.remote && " · Remote"}

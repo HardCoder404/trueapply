@@ -13,9 +13,9 @@ import { companyResponseStats, getApplication } from "@/features/applications/qu
 import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getCachedJob } from "@/features/jobs/cache";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
-import { getOpenJobBySlug } from "@/features/jobs/queries";
 import type { JobWithCompany } from "@/features/jobs/types";
 import { siteConfig } from "@/lib/constants";
 import { daysBetween, formatDate, formatSalaryRange } from "@/lib/format";
@@ -23,8 +23,7 @@ import { daysBetween, formatDate, formatSalaryRange } from "@/lib/format";
 type JobPageProps = PageProps<"/jobs/[slug]">;
 
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
-  await connection();
-  const job = await getOpenJobBySlug((await params).slug);
+  const job = await getCachedJob((await params).slug);
   if (!job) return { title: "Role not found" };
 
   const title = `${job.title} at ${job.company.name}`;
@@ -78,18 +77,104 @@ function jobPostingJsonLd(job: JobWithCompany) {
   };
 }
 
-async function JobDetail({ params }: Pick<JobPageProps, "params">) {
+// The three request-bound pieces stream in separately so the listing itself
+// is served from cache and paints at once.
+async function CompanyResponse({ companyId }: { companyId: string }) {
   await connection();
-  const job = await getOpenJobBySlug((await params).slug);
-  if (!job) notFound();
+  const stats = (await companyResponseStats([companyId])).get(companyId);
+  return <ResponseBadge stats={stats} />;
+}
 
-  const daysLeft = daysBetween(new Date(), job.deadline);
+async function DaysLeft({ deadline }: { deadline: Date }) {
+  await connection();
+  return (
+    <span className="text-muted-foreground"> · {daysBetween(new Date(), deadline)}d</span>
+  );
+}
+
+async function JobActions({ job }: { job: JobWithCompany }) {
+  await connection();
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;
-  const [response, application] = await Promise.all([
-    companyResponseStats([job.companyId]).then((stats) => stats.get(job.companyId)),
-    account?.role === "seeker" ? getApplication(job.id, account.id) : null,
-  ]);
+  const application =
+    account?.role === "seeker" ? await getApplication(job.id, account.id) : null;
+
+  if (application) {
+    return (
+      <div className="flex min-h-11 flex-wrap items-center gap-3">
+        <StageBadge stage={application.status} />
+        <Button asChild variant="outline" className="h-11 px-5 text-sm">
+          <Link href="/seeker/applications">Track your application</Link>
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <Button asChild className="h-11 px-5 text-sm">
+        <Link href={`/jobs/${job.slug}/challenges`}>Take the challenges</Link>
+      </Button>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Timed work samples graded on the spot. Apply with the score once one is graded.
+      </p>
+    </>
+  );
+}
+
+function ActionsFallback() {
+  return (
+    <div aria-hidden className="motion-safe:animate-pulse">
+      <div className="h-11 w-44 rounded-lg bg-muted" />
+      <div className="mt-2 h-4 w-72 max-w-full rounded bg-muted" />
+    </div>
+  );
+}
+
+function JobSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="grid gap-10 motion-safe:animate-pulse lg:grid-cols-[1.6fr_1fr]"
+    >
+      <div>
+        <div className="h-4 w-16 rounded bg-muted" />
+        <div className="mt-8 h-10 w-3/4 rounded bg-muted" />
+        <div className="mt-3 h-5 w-1/2 rounded bg-muted" />
+        <div className="mt-8 h-24 rounded-xl bg-card ring-1 ring-foreground/10" />
+        <div className="mt-10 h-3 w-24 rounded bg-muted" />
+        <div className="mt-4 space-y-2">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div
+              key={i}
+              className="h-4 rounded bg-muted"
+              style={{ width: `${92 - (i % 3) * 9}%` }}
+            />
+          ))}
+        </div>
+        <div className="mt-10 h-3 w-40 rounded bg-muted" />
+        <div className="mt-4 flex gap-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="h-7 w-20 rounded-full bg-muted" />
+          ))}
+        </div>
+        <div className="mt-10 h-11 w-44 rounded-lg bg-muted" />
+      </div>
+      <div className="h-64 rounded-xl bg-card ring-1 ring-foreground/10" />
+    </div>
+  );
+}
+
+export default function JobPage({ params }: JobPageProps) {
+  return (
+    <Suspense fallback={<JobSkeleton />}>
+      <JobDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function JobDetail({ params }: Pick<JobPageProps, "params">) {
+  const job = await getCachedJob((await params).slug);
+  if (!job) notFound();
 
   return (
     <article className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
@@ -101,7 +186,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
       <div>
         <Link
           href="/jobs"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
           All roles
@@ -119,7 +204,9 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <RealityBadge score={job.realityScore} />
-            <ResponseBadge stats={response} />
+            <Suspense fallback={null}>
+              <CompanyResponse companyId={job.companyId} />
+            </Suspense>
           </div>
         </div>
 
@@ -136,7 +223,9 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
             </dt>
             <dd className="mt-1 font-medium">
               {formatDate(job.deadline)}
-              <span className="text-muted-foreground"> · {daysLeft}d</span>
+              <Suspense fallback={null}>
+                <DaysLeft deadline={job.deadline} />
+              </Suspense>
             </dd>
           </div>
           <div>
@@ -174,24 +263,9 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </section>
 
         <div className="mt-10">
-          {application ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <StageBadge stage={application.status} />
-              <Button asChild variant="outline" className="h-11 px-5 text-sm">
-                <Link href="/seeker/applications">Track your application</Link>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <Button asChild className="h-11 px-5 text-sm">
-                <Link href={`/jobs/${job.slug}/challenges`}>Take the challenges</Link>
-              </Button>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Timed work samples graded on the spot. Apply with the score once one is
-                graded.
-              </p>
-            </>
-          )}
+          <Suspense fallback={<ActionsFallback />}>
+            <JobActions job={job} />
+          </Suspense>
         </div>
       </div>
 
@@ -216,24 +290,5 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </div>
       </aside>
     </article>
-  );
-}
-
-function DetailSkeleton() {
-  return (
-    <div aria-hidden className="space-y-4 motion-safe:animate-pulse">
-      <div className="h-4 w-20 rounded bg-muted" />
-      <div className="h-10 w-2/3 rounded bg-muted" />
-      <div className="h-4 w-1/3 rounded bg-muted" />
-      <div className="h-24 rounded-xl bg-card ring-1 ring-foreground/10" />
-    </div>
-  );
-}
-
-export default function JobPage({ params }: JobPageProps) {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <JobDetail params={params} />
-    </Suspense>
   );
 }

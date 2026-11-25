@@ -66,7 +66,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
       <div className="space-y-8">
         <Link
           href="/recruiter/talent"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" />
           Talent pool

@@ -57,7 +57,7 @@ async function Invites() {
                     invite.user.handle ? (
                       <Link
                         href={`/u/${invite.user.handle}`}
-                        className="underline-offset-4 hover:underline"
+                        className="tap-target underline-offset-4 hover:underline"
                       >
                         {invite.user.name}
                       </Link>
@@ -67,7 +67,7 @@ async function Invites() {
                   ) : (
                     <Link
                       href={`/recruiter/talent/${invite.userId}`}
-                      className="underline-offset-4 hover:underline"
+                      className="tap-target underline-offset-4 hover:underline"
                     >
                       {candidateLabel(invite.userId)}
                     </Link>
@@ -101,7 +101,7 @@ async function Invites() {
                     Identity revealed. They are at the Interview stage in{" "}
                     <Link
                       href={`/recruiter/jobs/${invite.job.id}/applicants`}
-                      className="underline underline-offset-4"
+                      className="tap-target underline underline-offset-4"
                     >
                       the pipeline
                     </Link>

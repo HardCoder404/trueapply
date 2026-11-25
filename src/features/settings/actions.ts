@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { companies, seekerProfiles, users } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
+import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 
 import { recruiterSettingsSchema, seekerSettingsSchema } from "./schemas";
@@ -69,7 +70,8 @@ export async function saveSeekerSettings(
 
   revalidatePath("/seeker/dashboard");
   revalidatePath("/seeker/settings");
-  if (account.handle) revalidatePath(`/u/${account.handle}`);
+  revalidatePortfolio(account.handle);
+  revalidatePath(`/u/${account.handle}`);
   return { saved: true };
 }
 

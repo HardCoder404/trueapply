@@ -42,7 +42,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
     <>
       <Link
         href={`/recruiter/jobs/${job.id}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {job.title}
@@ -76,7 +76,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                     {user.handle ? (
                       <Link
                         href={`/u/${user.handle}`}
-                        className="underline-offset-4 hover:underline"
+                        className="tap-target underline-offset-4 hover:underline"
                       >
                         {user.name}
                       </Link>

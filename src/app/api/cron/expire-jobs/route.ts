@@ -4,25 +4,26 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { jobs } from "@/db/schema";
 import { removeJobIndex } from "@/features/coach/index-jobs";
+import { revalidateJobCache } from "@/features/jobs/cache";
+import { runCron } from "@/lib/cron";
 
-export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+export function GET(request: Request) {
+  return runCron("expire-jobs", request, async () => {
+    const archived = await getDb()
+      .update(jobs)
+      .set({ status: "archived" })
+      .where(and(eq(jobs.status, "open"), lt(jobs.deadline, new Date())))
+      .returning({ id: jobs.id, slug: jobs.slug });
 
-  const archived = await getDb()
-    .update(jobs)
-    .set({ status: "archived" })
-    .where(and(eq(jobs.status, "open"), lt(jobs.deadline, new Date())))
-    .returning({ id: jobs.id, slug: jobs.slug });
+    if (archived.length) {
+      await removeJobIndex(archived.map((job) => job.id));
+      revalidatePath("/jobs");
+      for (const job of archived) {
+        revalidateJobCache(job.slug);
+        revalidatePath(`/jobs/${job.slug}`);
+      }
+    }
 
-  if (archived.length) {
-    await removeJobIndex(archived.map((job) => job.id));
-    revalidatePath("/jobs");
-    revalidatePath("/sitemap.xml");
-    for (const job of archived) revalidatePath(`/jobs/${job.slug}`);
-  }
-
-  return Response.json({ archived: archived.length });
+    return { archived: archived.length };
+  });
 }

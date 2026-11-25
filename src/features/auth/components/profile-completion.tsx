@@ -42,7 +42,7 @@ export function ProfileCompletion({ completion }: { completion: Completion }) {
           : `Still missing: ${completion.missing.join(", ")}. `}
         <Link
           href="/seeker/settings"
-          className="text-foreground underline underline-offset-4"
+          className="tap-target text-foreground underline underline-offset-4"
         >
           {complete ? "Edit profile" : "Fill it in"}
         </Link>

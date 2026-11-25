@@ -12,6 +12,7 @@ import { getCurrentUser } from "@/features/auth/queries";
 import { createChallengesForJob } from "@/features/challenges/actions";
 import { listJobChallenges } from "@/features/challenges/queries";
 import { indexJobById, removeJobIndex } from "@/features/coach/index-jobs";
+import { revalidateJobCache } from "./cache";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 import { lakhsToInr, slugify } from "@/lib/format";
 
@@ -63,6 +64,7 @@ async function syncIndex(jobId: string, open: boolean) {
 }
 
 function revalidateJobPaths(slug?: string) {
+  if (slug) revalidateJobCache(slug);
   revalidatePath("/jobs");
   revalidatePath("/recruiter/jobs");
   revalidatePath("/sitemap.xml");

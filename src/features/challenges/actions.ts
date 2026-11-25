@@ -7,12 +7,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
-import { challenges, skillScores, submissions } from "@/db/schema";
+import { challenges, skillScores, submissions, users } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 
+import { revalidatePortfolio } from "./cache";
 import { evaluateSubmission } from "./evaluator";
 import { generateChallenges } from "./generator";
 import { countJobSubmissions, getChallenge, getSubmission } from "./queries";
@@ -117,6 +118,11 @@ async function recordSkillScore(
       },
     });
   await syncSeekerIndex(userId);
+  const owner = await getDb().query.users.findFirst({
+    columns: { handle: true },
+    where: eq(users.id, userId),
+  });
+  revalidatePortfolio(owner?.handle);
 }
 
 async function gradeAndStore(

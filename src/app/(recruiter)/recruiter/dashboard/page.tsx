@@ -17,19 +17,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const upcoming = [
-  {
-    phase: "07",
-    title: "Pipeline analytics",
-    body: "Time to first response, where candidates drop off and how your roles compare.",
-  },
-  {
-    phase: "08",
-    title: "Launch polish",
-    body: "Accessibility pass, performance budget and the public launch.",
-  },
-];
-
 async function RecruiterDashboard() {
   const account = await requireRole("recruiter");
   const company = account.company;
@@ -66,6 +53,9 @@ async function RecruiterDashboard() {
           </Button>
           <Button asChild variant="outline" className="h-11 px-5 text-sm">
             <Link href="/recruiter/talent">Browse talent</Link>
+          </Button>
+          <Button asChild variant="ghost" className="h-11 px-4 text-sm">
+            <Link href="/recruiter/analytics">Analytics</Link>
           </Button>
         </div>
       </div>
@@ -126,26 +116,6 @@ async function RecruiterDashboard() {
           )}
         </section>
       </div>
-
-      <section aria-labelledby="upcoming-heading">
-        <h2
-          id="upcoming-heading"
-          className="font-mono text-xs tracking-wide text-muted-foreground uppercase"
-        >
-          Coming next
-        </h2>
-        <div className="mt-4 grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
-          {upcoming.map((item) => (
-            <article key={item.phase} className="flex flex-col gap-3 bg-background p-5">
-              <span className="font-mono text-xs text-muted-foreground">
-                {item.phase}
-              </span>
-              <h3 className="font-semibold tracking-tight">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

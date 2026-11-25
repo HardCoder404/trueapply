@@ -1,23 +1,22 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
 import type { ComponentProps } from "react";
 
-type RevealProps = ComponentProps<typeof motion.div> & {
-  delay?: number;
-};
+import { cn } from "@/lib/utils";
 
-export function Reveal({ delay = 0, children, ...props }: RevealProps) {
-  const reduceMotion = useReducedMotion();
+type RevealProps = ComponentProps<"div"> & { delay?: number };
 
+// CSS-only entrance: the content is painted immediately (good for LCP) and the
+// fade runs without waiting for hydration. Respects reduced motion.
+export function Reveal({ delay = 0, className, style, children, ...props }: RevealProps) {
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay, ease: [0.21, 0.47, 0.32, 0.98] }}
+    <div
+      className={cn(
+        "motion-safe:animate-in motion-safe:duration-700 motion-safe:ease-out motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-3",
+        className,
+      )}
+      style={{ animationDelay: `${delay}s`, ...style }}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

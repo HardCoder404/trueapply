@@ -48,7 +48,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
     <div className="mx-auto w-full max-w-2xl">
       <Link
         href={`/jobs/${job.slug}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {job.title}

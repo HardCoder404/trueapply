@@ -58,7 +58,7 @@ async function Applications() {
                   <h2 className="font-semibold tracking-tight">
                     <Link
                       href={`/jobs/${application.job.slug}`}
-                      className="underline-offset-4 hover:underline"
+                      className="tap-target underline-offset-4 hover:underline"
                     >
                       {application.job.title}
                     </Link>

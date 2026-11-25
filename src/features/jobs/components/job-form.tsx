@@ -108,7 +108,7 @@ export function JobForm({ job }: { job?: Job }) {
             type="checkbox"
             name="remote"
             defaultChecked={job?.remote}
-            className="accent-foreground"
+            className="size-4 accent-foreground"
           />
           Remote friendly
         </label>

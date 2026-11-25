@@ -64,15 +64,6 @@ export const getOpenJobBySlug = cache(async (slug: string) => {
   return job ?? null;
 });
 
-export async function listOpenJobSlugs() {
-  return getDb()
-    .select({ slug: jobs.slug, updatedAt: jobs.updatedAt })
-    .from(jobs)
-    .where(and(...openJobConditions()))
-    .orderBy(desc(jobs.publishedAt))
-    .limit(1000);
-}
-
 export async function listCompanyJobs(companyId: string) {
   return getDb().query.jobs.findMany({
     where: eq(jobs.companyId, companyId),

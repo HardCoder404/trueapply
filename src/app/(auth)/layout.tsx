@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <Wordmark />
         <Link
           href="/"
-          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="tap-target text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           Back home
         </Link>

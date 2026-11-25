@@ -9,7 +9,14 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/seeker/", "/recruiter/", "/dashboard", "/onboarding", "/api/"],
+      disallow: [
+        "/seeker/",
+        "/recruiter/",
+        "/admin",
+        "/dashboard",
+        "/onboarding",
+        "/api/",
+      ],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

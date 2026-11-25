@@ -110,6 +110,16 @@
   }
 }
 
+/* Extends the hit area of small inline links to 44px without moving layout. */
+@utility tap-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc((44px - 100%) / -2) 0;
+  }
+}
+
 @utility text-balance {
   text-wrap: balance;
 }

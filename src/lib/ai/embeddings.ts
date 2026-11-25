@@ -16,6 +16,10 @@ type Globals = typeof globalThis & {
   __trueapplyEmbedder?: Promise<FeatureExtractionPipeline>;
 };
 
+export function isEmbedderLoaded() {
+  return Boolean((globalThis as Globals).__trueapplyEmbedder);
+}
+
 function loadEmbedder() {
   const globals = globalThis as Globals;
   globals.__trueapplyEmbedder ??= pipeline("feature-extraction", modelId, {

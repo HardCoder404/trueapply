@@ -120,7 +120,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
     <>
       <Link
         href={`/recruiter/jobs/${job.id}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {job.title}
@@ -171,7 +171,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                       name="ids"
                       value={application.id}
                       form={bulkFormId}
-                      className="accent-foreground"
+                      className="size-4 accent-foreground"
                       aria-label={`Select ${application.user.name}`}
                     />
                   </label>
@@ -181,7 +181,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                         {application.user.handle ? (
                           <Link
                             href={`/u/${application.user.handle}`}
-                            className="underline-offset-4 hover:underline"
+                            className="tap-target underline-offset-4 hover:underline"
                           >
                             {application.user.name}
                           </Link>
