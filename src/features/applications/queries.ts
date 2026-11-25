@@ -105,11 +105,15 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
   });
 }
 
-export async function countJobApplicants(jobId: string) {
-  const [{ total }] = await getDb()
+export function countJobApplicantsQuery(jobId: string) {
+  return getDb()
     .select({ total: count() })
     .from(applications)
     .where(eq(applications.jobId, jobId));
+}
+
+export async function countJobApplicants(jobId: string) {
+  const [{ total }] = await countJobApplicantsQuery(jobId);
   return total;
 }
 

@@ -3,6 +3,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+
+import { revalidateBoard } from "@/features/jobs/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -198,6 +200,7 @@ export async function respondToInvite(formData: FormData) {
   revalidatePath("/recruiter/dashboard");
   revalidatePath(`/recruiter/jobs/${row.job.id}`);
   revalidatePath(`/recruiter/jobs/${row.job.id}/applicants`);
+  revalidateBoard();
   redirect(accepted ? "/seeker/applications" : "/seeker/invites");
 }
 

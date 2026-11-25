@@ -12,7 +12,7 @@ TrueApply is a hiring platform that puts a trust layer between job seekers and r
 - Groq (gpt-oss) for the ghost-job description check, challenge generation and grading
 - Resend for application emails, Server-Sent Events for live status
 - pgvector on Neon with a local bge-small embedding model for the career coach's retrieval
-- Drizzle ORM on Neon Postgres, Next `"use cache"` with tag revalidation for the public pages
+- Drizzle ORM on Neon Postgres over one kept-alive HTTP/2 connection, Next `"use cache"` with tag revalidation for the public pages and the signed-in account
 - Deployed on Vercel
 
 ## Getting started
@@ -21,12 +21,15 @@ TrueApply is a hiring platform that puts a trust layer between job seekers and r
 cp .env.example .env
 npm install
 npm run db:migrate       # applies drizzle/ migrations to DATABASE_URL
+npm run db:seed          # optional demo data around the two test accounts (see below)
 npm run dev
 ```
 
 Fill `.env` with a Neon `DATABASE_URL`, the publishable + secret key from a Clerk application, a Groq API key, a random `CRON_SECRET`, and a Resend key plus `EMAIL_FROM` on a verified domain. `ADMIN_EMAILS` (comma-separated) unlocks `/admin`. Sign-in and sign-up live at `/login` and `/register`; new accounts finish setup at `/onboarding`.
 
 Open http://localhost:3000.
+
+For local demo data, create the two test accounts first (`node --env-file=.env scripts/create-test-user.mjs <email> <password> <role>`), run `npm run db:seed` (`-- --reset` wipes the tables first) and then hit `/api/cron/reindex-jobs` with the `CRON_SECRET` bearer to build the vectors. `DB_LOG=1 npm run dev` prints every SQL statement and round-trip time.
 
 ## Scripts
 
@@ -38,6 +41,8 @@ Open http://localhost:3000.
 | `npm run type-check`  | `tsc --noEmit`                                  |
 | `npm run format`      | Prettier over the repo                          |
 | `npm run verify`      | lint + type-check + build                       |
+| `npm run db:migrate`  | Apply `drizzle/` migrations to `DATABASE_URL`   |
+| `npm run db:seed`     | Seed demo data (`-- --reset` wipes first)       |
 | `npm run db:generate` | Generate SQL migrations from `src/db/schema.ts` |
 | `npm run db:push`     | Push the schema straight to the database        |
 | `npm run db:studio`   | Open Drizzle Studio                             |

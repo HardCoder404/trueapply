@@ -2,12 +2,7 @@ import "server-only";
 
 import { join } from "node:path";
 
-import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
-
-// Model files live in ./.models (git-ignored). `npm run build` warms it via
-// scripts/fetch-model.mjs and next.config.ts ships it with the server bundle,
-// so a cold start never downloads from the Hub. Override with TRANSFORMERS_CACHE_DIR.
-env.cacheDir = process.env.TRANSFORMERS_CACHE_DIR ?? join(process.cwd(), ".models");
+import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 const modelId = "Xenova/bge-small-en-v1.5";
 export const embeddingDimensions = 384;
@@ -22,9 +17,16 @@ export function isEmbedderLoaded() {
 
 function loadEmbedder() {
   const globals = globalThis as Globals;
-  globals.__trueapplyEmbedder ??= pipeline("feature-extraction", modelId, {
-    dtype: "q8",
-  });
+  globals.__trueapplyEmbedder ??= (async () => {
+    // Imported lazily: most requests never embed anything, and the library
+    // plus its ONNX runtime take ~100 ms to load.
+    const { env, pipeline } = await import("@huggingface/transformers");
+    // Model files live in ./.models (git-ignored). `npm run build` warms it via
+    // scripts/fetch-model.mjs and next.config.ts ships it with the server bundle,
+    // so a cold start never downloads from the Hub. Override with TRANSFORMERS_CACHE_DIR.
+    env.cacheDir = process.env.TRANSFORMERS_CACHE_DIR ?? join(process.cwd(), ".models");
+    return pipeline("feature-extraction", modelId, { dtype: "q8" });
+  })();
   return globals.__trueapplyEmbedder;
 }
 

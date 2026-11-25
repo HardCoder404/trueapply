@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { requireRole } from "@/features/auth/queries";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function NewJobForm() {
+  await connection();
   await requireRole("recruiter");
   return <JobForm />;
 }

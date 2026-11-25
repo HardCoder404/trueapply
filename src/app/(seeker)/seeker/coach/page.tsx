@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 async function NewConversation() {
+  await connection();
   const account = await requireRole("seeker");
   const [conversations, used] = await Promise.all([
     listConversations(account.id),

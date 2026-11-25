@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 async function Settings() {
+  await connection();
   const account = await requireRole("recruiter");
   if (!account.company) return null;
   return <RecruiterSettingsForm user={account} company={account.company} />;

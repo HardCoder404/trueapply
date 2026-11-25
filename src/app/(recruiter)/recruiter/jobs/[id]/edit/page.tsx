@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { requireRole } from "@/features/auth/queries";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 type EditJobPageProps = PageProps<"/recruiter/jobs/[id]/edit">;
 
 async function EditJobForm({ params }: Pick<EditJobPageProps, "params">) {
+  await connection();
   const account = await requireRole("recruiter");
   const job = account.company
     ? await getCompanyJob((await params).id, account.company.id)

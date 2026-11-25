@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 type NewBriefPageProps = PageProps<"/recruiter/jobs/[id]/challenges/new">;
 
 async function NewBrief({ params }: Pick<NewBriefPageProps, "params">) {
+  await connection();
   const account = await requireRole("recruiter");
   const job = account.company
     ? await getCompanyJob((await params).id, account.company.id)

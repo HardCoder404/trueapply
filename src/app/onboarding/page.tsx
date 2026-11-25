@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Wordmark } from "@/components/layout/wordmark";
@@ -18,6 +19,7 @@ function roleFromMetadata(value: unknown): UserRole | null {
 }
 
 async function OnboardingFormForUser() {
+  await connection();
   const { isAuthenticated, redirectToSignIn } = await auth();
   if (!isAuthenticated) return redirectToSignIn();
 

@@ -65,7 +65,7 @@ const htmlLimitedBots =
 
 const nextConfig: NextConfig = {
   htmlLimitedBots,
-  serverExternalPackages: ["@huggingface/transformers"],
+  serverExternalPackages: ["@huggingface/transformers", "undici"],
   // onnxruntime-node picks its native binary at runtime, which file tracing
   // cannot see; ship the Linux x64 one plus the warmed model files to Vercel.
   outputFileTracingIncludes: {

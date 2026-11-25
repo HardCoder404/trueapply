@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 type ConversationPageProps = PageProps<"/seeker/coach/[id]">;
 
 async function Conversation({ params }: Pick<ConversationPageProps, "params">) {
+  await connection();
   const account = await requireRole("seeker");
   const conversation = await getConversation((await params).id, account.id);
   if (!conversation) notFound();

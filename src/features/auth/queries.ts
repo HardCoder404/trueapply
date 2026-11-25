@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getDb } from "@/db";
@@ -11,17 +12,32 @@ export function dashboardPath(role: UserRole) {
   return `/${role}/dashboard` as const;
 }
 
+const userTag = (clerkId: string) => `user:${clerkId}`;
+
+// Every signed-in request used to start with this round trip. The row only
+// changes through our own actions, which call revalidateUser, so serving it
+// from the cache for a few minutes is safe.
+async function loadUser(clerkId: string) {
+  "use cache";
+  cacheTag(userTag(clerkId));
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+
+  const user = await getDb().query.users.findFirst({
+    where: eq(users.clerkId, clerkId),
+    with: { seekerProfile: true, company: true },
+  });
+  return user ?? null;
+}
+
 export const getCurrentUser = cache(async () => {
   const { userId } = await auth();
   if (!userId) return null;
-
-  const user = await getDb().query.users.findFirst({
-    where: eq(users.clerkId, userId),
-    with: { seekerProfile: true, company: true },
-  });
-
-  return user ?? null;
+  return loadUser(userId);
 });
+
+export function revalidateUser(clerkId: string) {
+  revalidateTag(userTag(clerkId), "max");
+}
 
 export async function requireAccount() {
   const { isAuthenticated, redirectToSignIn } = await auth();

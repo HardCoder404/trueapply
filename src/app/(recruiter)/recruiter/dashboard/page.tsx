@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 async function RecruiterDashboard() {
+  await connection();
   const account = await requireRole("recruiter");
   const company = account.company;
   const completion = recruiterCompletion(company);

@@ -3,6 +3,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+
+import { revalidateBoard } from "@/features/jobs/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -46,6 +48,7 @@ function revalidateApplicationPaths(jobId: string, slug: string) {
   revalidatePath(`/jobs/${slug}`);
   revalidatePath(`/jobs/${slug}/challenges`);
   revalidatePath("/jobs");
+  revalidateBoard();
 }
 
 export async function applyToJob(

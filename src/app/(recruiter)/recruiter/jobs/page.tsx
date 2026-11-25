@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -23,6 +24,7 @@ const statusLabels = {
 } as const;
 
 async function CompanyJobs() {
+  await connection();
   const account = await requireRole("recruiter");
   const jobs = account.company ? await listCompanyJobs(account.company.id) : [];
 

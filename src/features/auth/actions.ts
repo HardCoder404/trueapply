@@ -10,7 +10,7 @@ import { companies, seekerProfiles, users } from "@/db/schema";
 import { freeMailDomains } from "@/lib/constants";
 import { slugify } from "@/lib/format";
 
-import { dashboardPath } from "./queries";
+import { dashboardPath, revalidateUser } from "./queries";
 import { onboardingSchema } from "./schemas";
 
 export type OnboardingState = {
@@ -118,6 +118,7 @@ export async function completeOnboarding(
     ]);
   }
 
+  revalidateUser(userId);
   const client = await clerkClient();
   await client.users.updateUserMetadata(userId, { publicMetadata: { role: data.role } });
 

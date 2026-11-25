@@ -2,15 +2,20 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getDb } from "@/db";
 import { requireRole } from "@/features/auth/queries";
-import { countJobApplicants } from "@/features/applications/queries";
+import { countJobApplicantsQuery } from "@/features/applications/queries";
 import { regenerateChallenges } from "@/features/challenges/actions";
-import { countJobSubmissions, listJobChallenges } from "@/features/challenges/queries";
+import {
+  countJobSubmissionsQuery,
+  listJobChallenges,
+} from "@/features/challenges/queries";
 import { closeJob, publishJob } from "@/features/jobs/actions";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
@@ -25,17 +30,19 @@ export const metadata: Metadata = {
 type ManageJobPageProps = PageProps<"/recruiter/jobs/[id]">;
 
 async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
+  await connection();
   const account = await requireRole("recruiter");
   const job = account.company
     ? await getCompanyJob((await params).id, account.company.id)
     : null;
   if (!job) notFound();
 
-  const [challenges, submissionCount, applicantCount] = await Promise.all([
-    listJobChallenges(job.id),
-    countJobSubmissions(job.id),
-    countJobApplicants(job.id),
-  ]);
+  const [challenges, [{ total: submissionCount }], [{ total: applicantCount }]] =
+    await getDb().batch([
+      listJobChallenges(job.id),
+      countJobSubmissionsQuery(job.id),
+      countJobApplicantsQuery(job.id),
+    ]);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">

@@ -4,7 +4,7 @@ import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { challenges, skillScores, submissions, users } from "@/db/schema";
 
-export async function listJobChallenges(jobId: string) {
+export function listJobChallenges(jobId: string) {
   return getDb().query.challenges.findMany({
     where: and(eq(challenges.jobId, jobId), eq(challenges.active, true)),
     orderBy: [asc(challenges.position)],
@@ -27,25 +27,29 @@ export const getSubmission = cache(async (challengeId: string, userId: string) =
 });
 
 export async function submissionsForJob(jobId: string, userId: string) {
-  const allChallenges = await getDb().query.challenges.findMany({
-    where: eq(challenges.jobId, jobId),
-    orderBy: [
-      desc(challenges.active),
-      asc(challenges.createdAt),
-      asc(challenges.position),
-    ],
-  });
+  const db = getDb();
+  const jobChallengeIds = db
+    .select({ id: challenges.id })
+    .from(challenges)
+    .where(eq(challenges.jobId, jobId));
+  const [allChallenges, rows] = await db.batch([
+    db.query.challenges.findMany({
+      where: eq(challenges.jobId, jobId),
+      orderBy: [
+        desc(challenges.active),
+        asc(challenges.createdAt),
+        asc(challenges.position),
+      ],
+    }),
+    db.query.submissions.findMany({
+      where: and(
+        eq(submissions.userId, userId),
+        inArray(submissions.challengeId, jobChallengeIds),
+      ),
+    }),
+  ]);
   if (!allChallenges.length) return { challenges: allChallenges, byChallenge: new Map() };
 
-  const rows = await getDb().query.submissions.findMany({
-    where: and(
-      eq(submissions.userId, userId),
-      inArray(
-        submissions.challengeId,
-        allChallenges.map((c) => c.id),
-      ),
-    ),
-  });
   const byChallenge = new Map(rows.map((row) => [row.challengeId, row]));
   const visible = allChallenges.filter((c) => c.active || byChallenge.has(c.id));
 
@@ -94,12 +98,16 @@ export async function listJobSubmissions(jobId: string) {
   return [...byUser.values()].sort((a, b) => best(b.submissions) - best(a.submissions));
 }
 
-export async function countJobSubmissions(jobId: string) {
-  const [{ total }] = await getDb()
+export function countJobSubmissionsQuery(jobId: string) {
+  return getDb()
     .select({ total: count() })
     .from(submissions)
     .innerJoin(challenges, eq(submissions.challengeId, challenges.id))
     .where(eq(challenges.jobId, jobId));
+}
+
+export async function countJobSubmissions(jobId: string) {
+  const [{ total }] = await countJobSubmissionsQuery(jobId);
   return total;
 }
 

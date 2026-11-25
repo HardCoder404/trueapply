@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { getDb } from "@/db";
 import { companies, seekerProfiles, users } from "@/db/schema";
-import { getCurrentUser } from "@/features/auth/queries";
+import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 
@@ -65,6 +65,7 @@ export async function saveSeekerSettings(
       .values({ userId: account.id, ...profileValues(data) })
       .onConflictDoUpdate({ target: seekerProfiles.userId, set: profileValues(data) }),
   ]);
+  revalidateUser(account.clerkId);
   if (data.name !== account.name) await syncClerkName(account.clerkId, data.name);
   await syncSeekerIndex(account.id);
 
@@ -113,6 +114,7 @@ export async function saveRecruiterSettings(
       .set({ name: data.companyName, size: data.companySize, industry: data.industry })
       .where(eq(companies.id, account.company.id)),
   ]);
+  revalidateUser(account.clerkId);
   if (data.name !== account.name) await syncClerkName(account.clerkId, data.name);
 
   revalidatePath("/recruiter/dashboard");

@@ -42,13 +42,17 @@ function openJobConditions() {
 
 // ---------- Seeker ----------
 
-export async function skillDemand(skills: string[]) {
-  if (!skills.length) return [];
+// Open roles asking for each of the seeker's verified skills, with the median
+// of their salary bands. Built as a query so it can ride in a batch.
+function skillDemandQuery(userId: string) {
   const db = getDb();
-  const wanted = skills.map((s) => s.toLowerCase());
   const skill = sql<string>`lower(unnest(${jobs.skills}))`;
   const mid = sql<number>`(${jobs.salaryMin} + ${jobs.salaryMax}) / 2.0`;
-  const rows = await db
+  const verified = db
+    .select({ skill: sql<string>`lower(${skillScores.skill})`.as("skill") })
+    .from(skillScores)
+    .where(eq(skillScores.userId, userId));
+  return db
     .select({
       skill: sql<string>`s.skill`,
       openings: sql<number>`count(*)::int`,
@@ -61,19 +65,9 @@ export async function skillDemand(skills: string[]) {
         .where(and(...openJobConditions()))
         .as("s"),
     )
-    .where(
-      sql`s.skill in (${sql.join(
-        wanted.map((w) => sql`${w}`),
-        sql`, `,
-      )})`,
-    )
+    .where(sql`s.skill in (${verified})`)
     .groupBy(sql`s.skill`)
     .orderBy(desc(sql`count(*)`));
-  return rows.map((row) => ({
-    skill: row.skill,
-    openings: row.openings,
-    medianLakhs: Number(inrToLakhs(Number(row.medianMid)).toFixed(1)),
-  }));
 }
 
 export async function seekerInsights(userId: string) {
@@ -94,7 +88,7 @@ export async function seekerInsights(userId: string) {
     .from(skillScores)
     .as("ranked");
 
-  const [apps, history, percentiles] = await Promise.all([
+  const [apps, history, percentiles, demandRows] = await db.batch([
     db.query.applications.findMany({
       where: eq(applications.userId, userId),
       columns: { status: true, appliedAt: true, firstResponseAt: true },
@@ -110,6 +104,7 @@ export async function seekerInsights(userId: string) {
       .where(and(eq(submissions.userId, userId), eq(submissions.status, "evaluated")))
       .orderBy(asc(submissions.submittedAt)),
     db.select().from(ranked).where(eq(ranked.userId, userId)).orderBy(desc(ranked.score)),
+    skillDemandQuery(userId),
   ]);
 
   const responded = apps.filter((a) => a.firstResponseAt);
@@ -126,7 +121,11 @@ export async function seekerInsights(userId: string) {
     ]);
   }
 
-  const demand = await skillDemand(percentiles.map((p) => p.skill));
+  const demand = demandRows.map((row) => ({
+    skill: row.skill,
+    openings: row.openings,
+    medianLakhs: Number(inrToLakhs(Number(row.medianMid)).toFixed(1)),
+  }));
 
   return {
     applications: {
@@ -156,23 +155,25 @@ export async function seekerInsights(userId: string) {
 
 export async function recruiterAnalytics(companyId: string) {
   const db = getDb();
-  const companyJobs = await db.query.jobs.findMany({
-    where: eq(jobs.companyId, companyId),
-    columns: {
-      id: true,
-      title: true,
-      status: true,
-      realityScore: true,
-      publishedAt: true,
-    },
-    orderBy: [desc(jobs.createdAt)],
-  });
-  const jobIds = companyJobs.map((j) => j.id);
-  if (!jobIds.length) return null;
+  const companyJobIds = db
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(eq(jobs.companyId, companyId));
 
-  const [apps, events, inviteRows] = await Promise.all([
+  const [companyJobs, apps, events, inviteRows] = await db.batch([
+    db.query.jobs.findMany({
+      where: eq(jobs.companyId, companyId),
+      columns: {
+        id: true,
+        title: true,
+        status: true,
+        realityScore: true,
+        publishedAt: true,
+      },
+      orderBy: [desc(jobs.createdAt)],
+    }),
     db.query.applications.findMany({
-      where: inArray(applications.jobId, jobIds),
+      where: inArray(applications.jobId, companyJobIds),
       columns: {
         id: true,
         jobId: true,
@@ -190,12 +191,14 @@ export async function recruiterAnalytics(companyId: string) {
       })
       .from(applicationEvents)
       .innerJoin(applications, eq(applicationEvents.applicationId, applications.id))
-      .where(inArray(applications.jobId, jobIds)),
+      .where(inArray(applications.jobId, companyJobIds)),
     db.query.invites.findMany({
       where: eq(invites.companyId, companyId),
       columns: { status: true, jobId: true },
     }),
   ]);
+  const jobIds = companyJobs.map((j) => j.id);
+  if (!jobIds.length) return null;
 
   const eventsByApp = new Map<string, typeof events>();
   for (const e of events)
@@ -266,9 +269,6 @@ export async function recruiterAnalytics(companyId: string) {
 export async function platformStats() {
   const db = getDb();
   const started = Date.now();
-  await db.execute(sql`select 1`);
-  const dbLatencyMs = Date.now() - started;
-
   const [
     usersByRole,
     jobsByStatus,
@@ -281,7 +281,7 @@ export async function platformStats() {
     reality,
     behaviour,
     runs,
-  ] = await Promise.all([
+  ] = await db.batch([
     db.select({ role: users.role, total: count() }).from(users).groupBy(users.role),
     db.select({ status: jobs.status, total: count() }).from(jobs).groupBy(jobs.status),
     db.select({ applications: count() }).from(applications),
@@ -318,6 +318,7 @@ export async function platformStats() {
       .from(cronRuns)
       .orderBy(cronRuns.name, desc(cronRuns.ranAt)),
   ]);
+  const dbLatencyMs = Date.now() - started;
 
   return {
     dbLatencyMs,

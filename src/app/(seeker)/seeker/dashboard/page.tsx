@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { Button } from "@/components/ui/button";
 import { ProfileCompletion } from "@/features/auth/components/profile-completion";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 async function SeekerDashboard() {
+  await connection();
   const account = await requireRole("seeker");
   const profile = account.seekerProfile;
   const completion = seekerCompletion(profile);
