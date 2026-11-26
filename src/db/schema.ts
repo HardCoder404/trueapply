@@ -17,6 +17,7 @@ import {
 import {
   applicationStages,
   challengeDifficulties,
+  challengeModes,
   challengeTypes,
   companySizes,
   experienceLevels,
@@ -32,6 +33,7 @@ export const challengeDifficultyEnum = pgEnum(
   "challenge_difficulty",
   challengeDifficulties,
 );
+export const challengeModeEnum = pgEnum("challenge_mode", challengeModes);
 export const experienceLevelEnum = pgEnum("experience_level", experienceLevels);
 export const submissionStatusEnum = pgEnum("submission_status", [
   "started",
@@ -165,9 +167,21 @@ export const challenges = pgTable(
     position: smallint("position").default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     custom: boolean("custom").default(false).notNull(),
+    mode: challengeModeEnum("mode").default("solo").notNull(),
+    // Notes only the grader and the company read, such as the defects planted
+    // in an AI-written draft. Never sent to the candidate.
+    answerKey: text("answer_key"),
+    // Set on a live-round task: only this candidate can see and take it, and
+    // it stays out of the role's public challenge list.
+    liveForUserId: uuid("live_for_user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
     ...timestamps,
   },
-  (table) => [index("challenges_job_id_idx").on(table.jobId)],
+  (table) => [
+    index("challenges_job_id_idx").on(table.jobId),
+    index("challenges_live_for_user_idx").on(table.liveForUserId),
+  ],
 );
 
 export type IntegritySignals = {
@@ -272,6 +286,8 @@ export const skillScores = pgTable(
     challengeId: uuid("challenge_id").references(() => challenges.id, {
       onDelete: "set null",
     }),
+    // The track of the challenge that set this score.
+    mode: challengeModeEnum("mode").default("solo").notNull(),
     verifiedAt: timestamp("verified_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [uniqueIndex("skill_scores_user_skill_idx").on(table.userId, table.skill)],
@@ -297,6 +313,11 @@ export const applications = pgTable(
       .notNull(),
     firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
     nudgedAt: timestamp("nudged_at", { withTimezone: true }),
+    // The live round the company asked this candidate to take, if any.
+    liveChallengeId: uuid("live_challenge_id").references(() => challenges.id, {
+      onDelete: "set null",
+    }),
+    liveRequestedAt: timestamp("live_requested_at", { withTimezone: true }),
     updatedAt: timestamps.updatedAt,
   },
   (table) => [
@@ -565,6 +586,10 @@ export const skillScoresRelations = relations(skillScores, ({ one }) => ({
 export const applicationsRelations = relations(applications, ({ one, many }) => ({
   job: one(jobs, { fields: [applications.jobId], references: [jobs.id] }),
   user: one(users, { fields: [applications.userId], references: [users.id] }),
+  liveChallenge: one(challenges, {
+    fields: [applications.liveChallengeId],
+    references: [challenges.id],
+  }),
   events: many(applicationEvents),
 }));
 

@@ -35,6 +35,16 @@ export type ChallengeType = (typeof challengeTypes)[number];
 export const challengeDifficulties = ["easy", "medium", "hard"] as const;
 export type ChallengeDifficulty = (typeof challengeDifficulties)[number];
 
+// "solo" tasks are the candidate's own work. On the "ai_allowed" track any
+// tool goes, and the grade is about reviewing what an assistant wrote.
+export const challengeModes = ["solo", "ai_allowed"] as const;
+export type ChallengeMode = (typeof challengeModes)[number];
+
+// A live round is one short task a company asks a finalist to take in one
+// sitting.
+export const liveRoundMinutes = 15;
+export const liveRoundStages = ["shortlisted", "interview"] as const;
+
 export const companySizes = ["1-10", "11-50", "51-200", "201-1000", "1000+"] as const;
 export type CompanySize = (typeof companySizes)[number];
 
