@@ -1,6 +1,6 @@
 import { MapPin, Search } from "lucide-react";
 
-import { WaveLines } from "@/components/decor/wave-lines";
+import { WaveArt } from "@/components/decor/wave-art";
 import { Button } from "@/components/ui/button";
 
 import { HeroCards } from "./hero-cards";
@@ -16,13 +16,16 @@ const avatars = [
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      <WaveLines
+      <WaveArt
         variant="arc"
-        className="absolute -top-6 -left-6 h-[24rem] w-[30rem] sm:h-[34rem] sm:w-[46rem] lg:-top-12 lg:-left-10 lg:h-[46rem] lg:w-[64rem]"
+        eager
+        sizes="(min-width: 1024px) 30rem, 18rem"
+        className="absolute -top-10 -left-10 w-[18rem] sm:w-[24rem] lg:-top-12 lg:-left-8 lg:w-[32rem]"
       />
-      <WaveLines
-        variant="loop"
-        className="absolute top-[44%] -right-6 hidden h-[36rem] w-[28rem] lg:block xl:w-[36rem]"
+      <WaveArt
+        variant="crest"
+        sizes="24rem"
+        className="absolute top-[54%] -right-12 hidden w-[18rem] lg:block xl:w-[22rem]"
       />
 
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">

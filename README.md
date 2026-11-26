@@ -4,7 +4,7 @@
 
 TrueApply is a hiring platform that puts a trust layer between job seekers and recruiters. Candidates prove skills through short, role-specific challenges instead of resumes. Companies prove their roles are real instead of ghosting applicants. AI scores both sides and keeps the pipeline transparent.
 
-The interface follows the JobNest job-portal design (light, Inter, gradient pill buttons, gradient-ring cards, wave-line decorations). Everything decorative is CSS or inline SVG; no raster assets.
+The interface follows the JobNest job-portal design (light, Inter, gradient pill buttons, gradient-ring cards, string-art wave decorations). The waves are crops of the artwork from that Figma file in `public/decor/waves`, shown at 40% opacity; everything else decorative is CSS or inline SVG.
 
 ## Stack
 
@@ -73,7 +73,7 @@ src/
 │   ├── ui/        shadcn primitives restyled (pill buttons, rounded cards)
 │   ├── layout/    headers, footer, wordmark, skeletons, error state
 │   ├── landing/   landing page sections
-│   ├── decor/     wave-line SVG bundles, GitHub mark
+│   ├── decor/     wave artwork crops (next/image), GitHub mark
 │   ├── charts/    stat tiles, line chart, bar list (plain SVG)
 │   └── motion/    client-side animation wrappers
 ├── features/      domain code grouped by feature (auth, jobs, challenges, coach, talent)

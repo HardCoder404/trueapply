@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { WaveLines } from "@/components/decor/wave-lines";
+import { WaveArt } from "@/components/decor/wave-art";
 import { Wordmark } from "@/components/layout/wordmark";
 import { OnboardingForm } from "@/features/auth/components/onboarding-form";
 import { dashboardPath, getCurrentUser } from "@/features/auth/queries";
@@ -57,9 +57,11 @@ function FormSkeleton() {
 export default function OnboardingPage() {
   return (
     <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
-      <WaveLines
+      <WaveArt
         variant="arc"
-        className="absolute -top-8 -left-8 h-[22rem] w-[30rem] sm:h-[32rem] sm:w-[44rem]"
+        eager
+        sizes="28rem"
+        className="absolute -top-12 -left-12 w-[20rem] sm:w-[28rem]"
       />
       <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-3 sm:px-8">
         <Wordmark />

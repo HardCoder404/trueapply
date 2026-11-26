@@ -1,7 +1,6 @@
 import { Briefcase, Globe, Rocket } from "lucide-react";
 import Link from "next/link";
 
-import { WaveLines } from "@/components/decor/wave-lines";
 import { Button } from "@/components/ui/button";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 
@@ -20,11 +19,6 @@ const points = [
 export function NextLevel() {
   return (
     <section id="how-it-works" className="ink-panel scroll-mt-20">
-      <WaveLines
-        variant="fan"
-        flip="x"
-        className="absolute -bottom-24 -left-20 h-[36rem] w-[28rem] opacity-50 sm:w-[36rem]"
-      />
       <div className="relative mx-auto grid w-full max-w-[100rem] gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:items-center lg:gap-10">
         <div className="relative order-2 flex flex-col gap-4 lg:order-1 lg:block lg:h-[26rem]">
           <article className="rounded-3xl bg-card p-6 text-foreground shadow-lift lg:absolute lg:top-0 lg:left-0 lg:w-80">

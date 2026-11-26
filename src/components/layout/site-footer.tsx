@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { GithubIcon } from "@/components/decor/github-icon";
-import { WaveLines } from "@/components/decor/wave-lines";
+import { WaveArt } from "@/components/decor/wave-art";
 import { siteConfig } from "@/lib/constants";
 
 import { Wordmark } from "./wordmark";
@@ -37,10 +37,10 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden border-t">
-      <WaveLines
-        variant="arc"
-        flip="y"
-        className="absolute -bottom-10 -left-10 h-[22rem] w-[28rem] opacity-80 sm:h-[28rem] sm:w-[40rem]"
+      <WaveArt
+        variant="corner"
+        sizes="24rem"
+        className="absolute -bottom-12 -left-12 w-[18rem] sm:w-[24rem]"
       />
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
         <Wordmark />

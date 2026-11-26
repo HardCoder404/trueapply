@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
 import Link from "next/link";
 
-import { WaveLines } from "@/components/decor/wave-lines";
+import { WaveArt } from "@/components/decor/wave-art";
 import { siteConfig } from "@/lib/constants";
 
 const questions = [
@@ -30,9 +30,10 @@ const questions = [
 export function Faq() {
   return (
     <section id="faq" className="relative scroll-mt-20 overflow-hidden">
-      <WaveLines
-        variant="loop"
-        className="absolute -top-8 -right-6 hidden h-[44rem] w-[26rem] opacity-80 sm:block lg:w-[34rem]"
+      <WaveArt
+        variant="crest"
+        sizes="22rem"
+        className="absolute -top-10 -right-10 hidden w-[18rem] sm:block lg:w-[22rem]"
       />
       <div className="relative mx-auto w-full max-w-4xl px-5 py-20 sm:px-8 sm:py-28">
         <h2 className="text-center text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
