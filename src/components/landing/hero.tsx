@@ -28,16 +28,16 @@ export function Hero() {
       />
 
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="mx-auto max-w-5xl text-center">
           <h1 className="text-[2.5rem] leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
-            Land Real Jobs.
+            Get Hired For What You Can Do,
             <br />
-            <span className="text-gradient-hero">Hire Proven Talent.</span>
+            <span className="text-gradient-hero">Not What Your Resume Says</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/75 sm:text-base lg:text-[17px]">
+          <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-pretty text-foreground/75 sm:text-base lg:text-[17px]">
             Apply to roles that show their salary and Reality Score, prove your skills in
             a graded challenge and hear back within a week. Hiring? Post a verified role
-            and get applicants ranked by what they can do.
+            and get applicants ranked by proven skill.
           </p>
         </div>
 
