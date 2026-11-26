@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { revalidateBoard } from "@/features/jobs/cache";
@@ -9,11 +9,25 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
-import { applicationEvents, applications, companies, jobs, users } from "@/db/schema";
+import {
+  applicationEvents,
+  applications,
+  challenges,
+  companies,
+  jobs,
+  users,
+} from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
+import { generateLiveChallenge } from "@/features/challenges/generator";
 import { getOpenJobBySlug } from "@/features/jobs/queries";
+import { GroqUnavailableError } from "@/lib/ai/groq";
+import { liveRoundMinutes, liveRoundStages } from "@/lib/constants";
 import { sendEmail } from "@/lib/email/send";
-import { newApplicantEmail, stageChangedEmail } from "@/lib/email/templates";
+import {
+  liveRoundEmail,
+  newApplicantEmail,
+  stageChangedEmail,
+} from "@/lib/email/templates";
 
 import { getApplication, getCompanyApplication, jobSkillScore } from "./queries";
 import { applySchema, bulkStageSchema, stageChangeSchema } from "./schemas";
@@ -27,6 +41,7 @@ export type StageState = {
   message?: string;
   saved?: number;
 } | null;
+export type LiveRoundState = { message?: string; sent?: boolean } | null;
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -230,6 +245,83 @@ export async function bulkMoveStage(
     revalidateApplicationPaths(jobId, job?.slug ?? "");
   }
   return { saved };
+}
+
+// A company asks a finalist for one more reading: a short task written on the
+// spot, so it cannot have been seen or prepared, taken in one sitting.
+export async function requestLiveRound(
+  _previous: LiveRoundState,
+  formData: FormData,
+): Promise<LiveRoundState> {
+  const recruiter = await account("recruiter");
+  if (!recruiter?.company) return { message: "Sign in as a recruiter." };
+
+  const row = await getCompanyApplication(
+    text(formData, "applicationId"),
+    recruiter.company.id,
+  );
+  if (!row) return { message: "That application is not on one of your roles." };
+  const { application } = row;
+  if (application.liveChallengeId)
+    return { message: "A live round was already requested." };
+  if (!liveRoundStages.some((stage) => stage === application.status))
+    return { message: "Live rounds are for shortlisted and interview-stage candidates." };
+
+  const db = getDb();
+  const [job, seen] = await Promise.all([
+    db.query.jobs.findFirst({ where: eq(jobs.id, row.jobId) }),
+    db
+      .select({ title: challenges.title })
+      .from(challenges)
+      .where(eq(challenges.jobId, row.jobId)),
+  ]);
+  if (!job || job.status === "archived") return { message: "This role is archived." };
+
+  let task: Awaited<ReturnType<typeof generateLiveChallenge>>;
+  try {
+    task = await generateLiveChallenge(
+      job,
+      seen.map((challenge) => challenge.title),
+    );
+  } catch (error) {
+    if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
+      throw error;
+    return { message: "The task writer is busy. Try again in a moment." };
+  }
+
+  const [challenge] = await db
+    .insert(challenges)
+    .values({ ...task, jobId: job.id, liveForUserId: application.userId, position: 100 })
+    .returning({ id: challenges.id });
+  const now = new Date();
+  const claimed = await db
+    .update(applications)
+    .set({ liveChallengeId: challenge.id, liveRequestedAt: now, updatedAt: now })
+    .where(and(eq(applications.id, application.id), isNull(applications.liveChallengeId)))
+    .returning({ id: applications.id });
+  if (!claimed.length) {
+    // A second click got there first.
+    await db.delete(challenges).where(eq(challenges.id, challenge.id));
+    return { message: "A live round was already requested." };
+  }
+
+  const seeker = await db.query.users.findFirst({
+    where: eq(users.id, application.userId),
+  });
+  if (seeker) {
+    await sendEmail({
+      to: seeker.email,
+      ...liveRoundEmail({
+        seekerName: seeker.name,
+        jobTitle: job.title,
+        companyName: recruiter.company.name,
+        minutes: liveRoundMinutes,
+      }),
+    });
+  }
+
+  revalidateApplicationPaths(job.id, job.slug);
+  return { sent: true };
 }
 
 export async function markNudged(ids: string[]) {

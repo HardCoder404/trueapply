@@ -72,6 +72,28 @@ export function stageChangedEmail(input: {
   };
 }
 
+export function liveRoundEmail(input: {
+  seekerName: string;
+  jobTitle: string;
+  companyName: string;
+  minutes: number;
+}) {
+  const title = `${input.companyName} asked for a live round for ${input.jobTitle}`;
+  const paragraphs = [
+    `Hi ${input.seekerName.split(" ")[0]},`,
+    `${input.companyName} would like you to take one short task for ${input.jobTitle}: ${input.minutes} minutes, one sitting, written for this round and new to you.`,
+    "Start it from your applications page when you are ready, usually while you are on a call with them. Afterwards you explain your code in a few lines, as with every challenge.",
+    "The result sits beside your application for this company only. It does not change your portfolio.",
+  ];
+  return {
+    subject: title,
+    ...layout(title, paragraphs, {
+      label: "See your applications",
+      path: "/seeker/applications",
+    }),
+  };
+}
+
 export function newApplicantEmail(input: {
   recruiterName: string;
   seekerName: string;

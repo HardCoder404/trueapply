@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
@@ -101,7 +101,13 @@ export async function seekerInsights(userId: string) {
       })
       .from(submissions)
       .innerJoin(challenges, eq(submissions.challengeId, challenges.id))
-      .where(and(eq(submissions.userId, userId), eq(submissions.status, "evaluated")))
+      .where(
+        and(
+          eq(submissions.userId, userId),
+          eq(submissions.status, "evaluated"),
+          isNull(challenges.liveForUserId),
+        ),
+      )
       .orderBy(asc(submissions.submittedAt)),
     db.select().from(ranked).where(eq(ranked.userId, userId)).orderBy(desc(ranked.score)),
     skillDemandQuery(userId),

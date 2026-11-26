@@ -14,6 +14,8 @@ import {
   seekerApplicationsVersion,
 } from "@/features/applications/queries";
 import { requireRole } from "@/features/auth/queries";
+import { startChallenge } from "@/features/challenges/actions";
+import { submissionHref } from "@/features/challenges/components/challenge-card";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { recruiterResponseWindowDays } from "@/lib/constants";
 import { daysSince, formatDate } from "@/lib/format";
@@ -85,6 +87,49 @@ async function Applications() {
                   <StageBadge stage={application.status} />
                 </div>
               </div>
+
+              {application.liveRound && application.liveChallenge && (
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-accent/50 p-5 sm:px-6">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {application.job.company.name} asked for a live round
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {application.liveRound.status === "evaluated"
+                        ? `Scored ${application.liveRound.score ?? "—"} out of 100. They see it beside your application, and your portfolio stays as it is.`
+                        : application.liveRound.status === "failed"
+                          ? "This round was closed without a score."
+                          : `One new task, ${application.liveChallenge.timeLimitMinutes} minutes, one sitting. Start when you are ready, usually while you are on a call with them.`}
+                    </p>
+                  </div>
+                  {application.liveRound.status === "requested" ? (
+                    <form action={startChallenge}>
+                      <input
+                        type="hidden"
+                        name="challengeId"
+                        value={application.liveRound.challengeId}
+                      />
+                      <Button type="submit" className="h-11 px-5 text-sm">
+                        Start the live round
+                      </Button>
+                    </form>
+                  ) : (
+                    <Button asChild variant="outline" className="h-11 px-5 text-sm">
+                      <Link
+                        href={submissionHref(
+                          application.liveRound.challengeId,
+                          application.liveRound.status,
+                        )}
+                      >
+                        {application.liveRound.status === "evaluated" ||
+                        application.liveRound.status === "failed"
+                          ? "See the result"
+                          : "Continue"}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              )}
 
               <div className="grid gap-5 border-t border-border p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
                 <div className="sm:w-44">

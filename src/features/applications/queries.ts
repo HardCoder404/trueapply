@@ -1,5 +1,18 @@
 import { cache } from "react";
-import { and, asc, count, desc, eq, gte, inArray, lt, max, ne, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  max,
+  ne,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "@/db";
 import { applications, challenges, jobs, submissions } from "@/db/schema";
@@ -23,6 +36,8 @@ export const jobSkillScore = cache(async (jobId: string, userId: string) => {
         eq(challenges.jobId, jobId),
         eq(submissions.userId, userId),
         eq(submissions.status, "evaluated"),
+        // A live round is scored for one company and kept out of the average.
+        isNull(challenges.liveForUserId),
       ),
     )
     .orderBy(asc(challenges.position));
@@ -44,18 +59,62 @@ export const getApplication = cache(async (jobId: string, userId: string) => {
   return application ?? null;
 });
 
+type Attempt = Pick<typeof submissions.$inferSelect, "challengeId" | "status" | "score">;
+
+// Where a requested live round stands: not started yet, somewhere in the
+// attempt, or scored.
+export type LiveRound = {
+  challengeId: string;
+  status: Attempt["status"] | "requested";
+  score: number | null;
+};
+
+function liveRound(challengeId: string | null, attempts: Map<string, Attempt>) {
+  if (!challengeId) return null;
+  const attempt = attempts.get(challengeId);
+  const round: LiveRound = {
+    challengeId,
+    status: attempt?.status ?? "requested",
+    score: attempt?.score ?? null,
+  };
+  return round;
+}
+
+// A live challenge has one candidate, so its attempts are that candidate's.
+async function liveAttempts(challengeIds: string[]) {
+  if (!challengeIds.length) return new Map<string, Attempt>();
+  const rows = await getDb()
+    .select({
+      challengeId: submissions.challengeId,
+      status: submissions.status,
+      score: submissions.score,
+    })
+    .from(submissions)
+    .where(inArray(submissions.challengeId, challengeIds));
+  return new Map(rows.map((row) => [row.challengeId, row]));
+}
+
+const liveIds = (rows: Array<{ liveChallengeId: string | null }>) =>
+  rows.flatMap((row) => (row.liveChallengeId ? [row.liveChallengeId] : []));
+
 export async function listSeekerApplications(userId: string) {
-  return getDb().query.applications.findMany({
+  const rows = await getDb().query.applications.findMany({
     where: eq(applications.userId, userId),
     with: {
       job: {
         columns: { id: true, title: true, slug: true, status: true },
         with: { company: { columns: { name: true } } },
       },
+      liveChallenge: { columns: { id: true, title: true, timeLimitMinutes: true } },
       events: { orderBy: [asc(sql`created_at`)] },
     },
     orderBy: [desc(applications.updatedAt)],
   });
+  const attempts = await liveAttempts(liveIds(rows));
+  return rows.map((row) => ({
+    ...row,
+    liveRound: liveRound(row.liveChallengeId, attempts),
+  }));
 }
 
 export async function seekerApplicationsVersion(userId: string) {
@@ -95,7 +154,7 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
     ],
   });
 
-  return rows.filter((row) => {
+  const visible = rows.filter((row) => {
     const profile = row.user.seekerProfile;
     if (filters.level && profile?.experienceLevel !== filters.level) return false;
     if (filters.skill) {
@@ -104,6 +163,11 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
     }
     return true;
   });
+  const attempts = await liveAttempts(liveIds(visible));
+  return visible.map((row) => ({
+    ...row,
+    liveRound: liveRound(row.liveChallengeId, attempts),
+  }));
 }
 
 export function countJobApplicantsQuery(jobId: string) {

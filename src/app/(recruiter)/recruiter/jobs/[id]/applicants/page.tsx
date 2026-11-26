@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { BulkBar, bulkFormId } from "@/features/applications/components/bulk-bar";
+import { LiveRoundButton } from "@/features/applications/components/live-round-button";
 import { StageBadge, stageLabels } from "@/features/applications/components/stage-badge";
 import { StageForm } from "@/features/applications/components/stage-form";
 import { listJobApplicants } from "@/features/applications/queries";
@@ -24,6 +25,7 @@ import {
   applicationStages,
   experienceLevelLabels,
   experienceLevels,
+  liveRoundStages,
   recruiterResponseWindowDays,
 } from "@/lib/constants";
 import { daysSince, formatDate } from "@/lib/format";
@@ -37,6 +39,16 @@ export const metadata: Metadata = {
 };
 
 type ApplicantsPageProps = PageProps<"/recruiter/jobs/[id]/applicants">;
+
+// Where a requested live round stands, in the recruiter's words.
+const liveRoundCopy = {
+  requested: "Live round sent, not started",
+  started: "Live round in progress",
+  submitted: "Live round being graded",
+  defending: "Live round: explaining the code",
+  evaluated: "Live round scored",
+  failed: "Live round closed without a score",
+} as const;
 
 function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters }) {
   return (
@@ -146,6 +158,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
         <ul className="space-y-4">
           {rows.map((application) => {
             const profile = application.user.seekerProfile;
+            const live = application.liveRound;
             const stale =
               application.status === "applied" &&
               daysSince(application.appliedAt) >= recruiterResponseWindowDays;
@@ -232,22 +245,43 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                     </p>
                   </div>
                   <div className="order-last flex basis-full items-center justify-between gap-4 border-t border-border pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
-                    <div className="gradient-ring rounded-2xl px-5 py-3 text-center">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Skill score
-                      </p>
-                      <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
-                        <span className="text-gradient-hero">
-                          {application.skillScore ?? "—"}
-                        </span>
-                      </p>
+                    <div className="flex items-stretch gap-2">
+                      <div className="gradient-ring rounded-2xl px-5 py-3 text-center">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Skill score
+                        </p>
+                        <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
+                          <span className="text-gradient-hero">
+                            {application.skillScore ?? "—"}
+                          </span>
+                        </p>
+                      </div>
+                      {live?.status === "evaluated" && (
+                        <div className="rounded-2xl border border-border px-5 py-3 text-center">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            Live score
+                          </p>
+                          <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
+                            {live.score ?? "—"}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    <Link
-                      href={`/recruiter/jobs/${job.id}/submissions`}
-                      className="tap-target text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    >
-                      See submissions
-                    </Link>
+                    <div className="flex flex-col items-end gap-2">
+                      <Link
+                        href={`/recruiter/jobs/${job.id}/submissions`}
+                        className="tap-target text-sm font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        See submissions
+                      </Link>
+                      {live && live.status !== "evaluated" && (
+                        <Badge variant="secondary">{liveRoundCopy[live.status]}</Badge>
+                      )}
+                      {!live &&
+                        liveRoundStages.some((stage) => stage === application.status) && (
+                          <LiveRoundButton applicationId={application.id} />
+                        )}
+                    </div>
                   </div>
                 </div>
                 <div className="border-t border-border bg-muted/40 p-5 sm:p-6">
