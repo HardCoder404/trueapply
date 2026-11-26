@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,8 +9,12 @@ import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
+import { flowScore } from "@/features/challenges/authorship";
+import { submissionStatusCopy } from "@/features/challenges/components/challenge-card";
+import { DefenseSummary } from "@/features/challenges/components/defense-summary";
 import { EvaluationSummary } from "@/features/challenges/components/evaluation-summary";
 import { IntegrityNote } from "@/features/challenges/components/integrity-note";
+import { SnapshotReplay } from "@/features/challenges/components/snapshot-replay";
 import { listJobSubmissions } from "@/features/challenges/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { formatDate } from "@/lib/format";
@@ -25,12 +29,16 @@ export const metadata: Metadata = {
 
 type SubmissionsPageProps = PageProps<"/recruiter/jobs/[id]/submissions">;
 
-const statusCopy = {
-  started: "In progress",
-  submitted: "Grading",
-  evaluated: "Scored",
-  failed: "Closed",
-} as const;
+// One line on how the code grew, from the half-minute snapshots.
+function flowLine(points: Array<{ chars: number; takenAt: Date }>) {
+  const flow = flowScore(points);
+  if (flow === null) return "Too few snapshots to judge how the code grew.";
+  if (flow >= 70)
+    return `The code grew steadily across ${points.length} snapshots (flow ${flow}).`;
+  if (flow >= 40)
+    return `The code arrived unevenly across ${points.length} snapshots (flow ${flow}).`;
+  return `Most of the code landed in one jump (flow ${flow}).`;
+}
 
 async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
   await connection();
@@ -54,7 +62,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
             <span className="text-gradient-hero">tried this role</span>.
           </>
         }
-        description="Ranked by best score. Open a submission to read the code, the grader's notes and how the attempt went."
+        description="Ranked by best verified score: the code score scaled by how sure we are the candidate wrote and understands it. Open a submission to read the code, the grader's notes, the explain-your-code round and a replay of the attempt."
       />
 
       {candidates.length === 0 ? (
@@ -88,6 +96,18 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                       <p className="truncate text-sm text-muted-foreground">
                         {user.seekerProfile.headline}
                       </p>
+                    )}
+                    {user.seekerProfile?.resumeUrl && (
+                      <a
+                        href={user.seekerProfile.resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tap-target mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        Resume
+                        <ExternalLink className="size-3.5" aria-hidden />
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
                     )}
                   </div>
                 </div>
@@ -123,6 +143,10 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         </span>
                         <span className="flex items-center gap-3">
                           <IntegrityNote integrity={submission.integrity} compact />
+                          {submission.authorship != null &&
+                            submission.authorship < 50 && (
+                              <Badge variant="warning">Low authorship</Badge>
+                            )}
                           {submission.status === "evaluated" ? (
                             <span className="text-lg font-bold tracking-tight tabular-nums">
                               {submission.score}
@@ -133,7 +157,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                             </span>
                           ) : (
                             <Badge variant="secondary">
-                              {statusCopy[submission.status]}
+                              {submissionStatusCopy[submission.status]}
                             </Badge>
                           )}
                           <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -146,18 +170,51 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         submission.breakdown ? (
                           <EvaluationSummary
                             score={submission.score}
+                            codeScore={submission.codeScore}
+                            authorship={submission.authorship}
                             feedback={submission.feedback ?? ""}
                             breakdown={submission.breakdown}
                           />
                         ) : (
                           <p className="text-sm text-muted-foreground">
-                            {submission.code
-                              ? "Submitted, grading did not complete."
-                              : "No answer was submitted."}
+                            {submission.status === "defending"
+                              ? `Code scored ${submission.codeScore}. The explain-your-code round is still open.`
+                              : submission.code
+                                ? "Submitted, grading did not complete."
+                                : "No answer was submitted."}
                           </p>
                         )}
 
-                        <IntegrityNote integrity={submission.integrity} />
+                        {submission.defense?.answeredAt && (
+                          <DefenseSummary defense={submission.defense} forRecruiter />
+                        )}
+
+                        <div>
+                          <Eyebrow as="h3">How the attempt went</Eyebrow>
+                          <div className="mt-3">
+                            <IntegrityNote integrity={submission.integrity} />
+                          </div>
+                          {submission.code && (
+                            <div className="mt-4 space-y-3">
+                              <p className="text-sm text-muted-foreground">
+                                {flowLine(
+                                  submission.submittedAt
+                                    ? [
+                                        ...submission.snapshots,
+                                        {
+                                          chars: submission.code.length,
+                                          takenAt: submission.submittedAt,
+                                        },
+                                      ]
+                                    : submission.snapshots,
+                                )}
+                              </p>
+                              {submission.snapshots.length > 0 && (
+                                <SnapshotReplay submissionId={submission.id} />
+                              )}
+                            </div>
+                          )}
+                        </div>
 
                         {submission.code && (
                           <div>

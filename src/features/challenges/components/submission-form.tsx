@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import { submitChallenge, type SubmissionState } from "../actions";
+import { recordSnapshot, submitChallenge, type SubmissionState } from "../actions";
 import { runJavascript } from "./run-javascript";
 
 const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEditor), {
@@ -25,19 +25,21 @@ const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEdito
 type SubmissionFormProps = {
   challengeId: string;
   language: string | null;
-  starterCode: string | null;
+  initialCode: string;
+  restored: boolean;
 };
 
 export function SubmissionForm({
   challengeId,
   language,
-  starterCode,
+  initialCode,
+  restored,
 }: SubmissionFormProps) {
   const [state, formAction, pending] = useActionState<SubmissionState, FormData>(
     submitChallenge,
     null,
   );
-  const [answer, setAnswer] = useState(starterCode ?? "");
+  const [answer, setAnswer] = useState(initialCode);
   const [runOutput, setRunOutput] = useState("");
   const [running, setRunning] = useState(false);
   const [pasteNotice, setPasteNotice] = useState(false);
@@ -48,8 +50,23 @@ export function SubmissionForm({
     hiddenMs: 0,
     openedAt: 0,
   });
+  const latest = useRef({ code: initialCode, sent: null as string | null });
   const canRun = language === "javascript";
   const isCode = language !== null;
+
+  // The editor's contents every half minute, so the company can replay how
+  // the answer came together. The starter code goes first as the baseline.
+  useEffect(() => {
+    const snapshot = () => {
+      const code = latest.current.code;
+      if (code === latest.current.sent) return;
+      latest.current.sent = code;
+      void recordSnapshot({ challengeId, code });
+    };
+    snapshot();
+    const id = setInterval(snapshot, 30_000);
+    return () => clearInterval(id);
+  }, [challengeId]);
 
   useEffect(() => {
     integrity.current.openedAt = Date.now();
@@ -75,6 +92,11 @@ export function SubmissionForm({
   function blockPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
     event.preventDefault();
     onPasteBlocked();
+  }
+
+  function changeAnswer(value: string) {
+    latest.current.code = value;
+    setAnswer(value);
   }
 
   function submitWithSignals(formData: FormData) {
@@ -123,13 +145,13 @@ export function SubmissionForm({
           <CodeEditor
             value={answer}
             language={language}
-            onChange={setAnswer}
+            onChange={changeAnswer}
             onPasteBlocked={onPasteBlocked}
           />
         ) : (
           <textarea
             value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
+            onChange={(event) => changeAnswer(event.target.value)}
             onPaste={blockPaste}
             aria-label="Your answer"
             rows={14}
@@ -174,7 +196,8 @@ export function SubmissionForm({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
-          One attempt per challenge. Grading takes a few seconds.
+          {restored ? "Restored from your last autosave. " : ""}Saved every 30 seconds.
+          One attempt per challenge; grading takes a few seconds.
         </p>
         <Button type="submit" disabled={pending} className="h-11 px-5 text-sm">
           {pending ? "Grading…" : "Submit for grading"}

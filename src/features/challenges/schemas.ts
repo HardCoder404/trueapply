@@ -2,8 +2,15 @@ import { z } from "zod";
 
 import { challengeDifficulties, challengeTypes } from "@/lib/constants";
 
-export const challengeLanguages = ["javascript", "typescript", "python"] as const;
+export const challengeLanguages = ["javascript", "typescript", "python", "sql"] as const;
 export type ChallengeLanguage = (typeof challengeLanguages)[number];
+
+export const challengeLanguageLabels: Record<ChallengeLanguage, string> = {
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  python: "Python",
+  sql: "SQL",
+};
 
 export const generatedChallenges = z.object({
   challenges: z
@@ -47,4 +54,29 @@ export const submissionSchema = z.object({
     .min(20, "That is too short to grade. Write out your solution.")
     .max(20000, "Keep it under 20,000 characters"),
   runOutput: z.string().max(4000).optional(),
+});
+
+export const defenseQuestions = z.object({
+  questions: z.array(z.string().trim().min(15).max(240)).length(3),
+});
+
+export const defenseGrading = z.object({
+  answers: z
+    .array(
+      z.object({
+        score: z.number().int().min(0).max(100),
+        note: z.string().max(240),
+      }),
+    )
+    .min(1)
+    .max(3),
+  overall: z.number().int().min(0).max(100),
+  summary: z.string().min(10).max(320),
+});
+
+export const defenseAnswerSchema = z.string().trim().max(1500);
+
+export const snapshotSchema = z.object({
+  challengeId: z.uuid(),
+  code: z.string().max(20000),
 });

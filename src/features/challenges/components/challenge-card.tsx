@@ -7,9 +7,21 @@ import type { Challenge, Submission } from "../types";
 export const submissionStatusCopy = {
   started: "In progress",
   submitted: "Grading",
+  defending: "Defence round",
   evaluated: "Scored",
   failed: "Closed",
 } as const;
+
+// Started and defending attempts continue on the challenge page; the rest
+// have a result.
+export function submissionHref(
+  challengeId: string,
+  status: keyof typeof submissionStatusCopy,
+) {
+  return status === "started" || status === "defending"
+    ? `/challenges/${challengeId}`
+    : `/challenges/${challengeId}/result`;
+}
 
 export function ChallengeCard({
   challenge,
@@ -47,16 +59,14 @@ export function ChallengeCard({
         {submission ? (
           <Button
             asChild
-            variant={submission.status === "started" ? "default" : "outline"}
+            variant={
+              submission.status === "started" || submission.status === "defending"
+                ? "default"
+                : "outline"
+            }
             className="h-11 px-5 text-sm"
           >
-            <a
-              href={
-                submission.status === "started"
-                  ? `/challenges/${challenge.id}`
-                  : `/challenges/${challenge.id}/result`
-              }
-            >
+            <a href={submissionHref(challenge.id, submission.status)}>
               {submission.status === "started"
                 ? "Continue"
                 : submissionStatusCopy[submission.status]}

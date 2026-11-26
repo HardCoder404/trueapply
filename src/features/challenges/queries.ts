@@ -2,7 +2,13 @@ import { cache } from "react";
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { challenges, skillScores, submissions, users } from "@/db/schema";
+import {
+  challenges,
+  skillScores,
+  submissionSnapshots,
+  submissions,
+  users,
+} from "@/db/schema";
 
 export function listJobChallenges(jobId: string) {
   return getDb().query.challenges.findMany({
@@ -25,6 +31,35 @@ export const getSubmission = cache(async (challengeId: string, userId: string) =
   });
   return submission ?? null;
 });
+
+export async function lastSnapshot(submissionId: string) {
+  const row = await getDb().query.submissionSnapshots.findFirst({
+    where: eq(submissionSnapshots.submissionId, submissionId),
+    columns: { takenAt: true, code: true },
+    orderBy: [desc(submissionSnapshots.takenAt)],
+  });
+  return row ?? null;
+}
+
+export function listSnapshots(submissionId: string) {
+  return getDb().query.submissionSnapshots.findMany({
+    where: eq(submissionSnapshots.submissionId, submissionId),
+    columns: { takenAt: true, chars: true, code: true },
+    orderBy: [asc(submissionSnapshots.takenAt)],
+  });
+}
+
+// A submission on one of the company's own roles, or null.
+export async function getSubmissionForCompany(submissionId: string, companyId: string) {
+  const submission = await getDb().query.submissions.findFirst({
+    where: eq(submissions.id, submissionId),
+    columns: { id: true, code: true, submittedAt: true },
+    with: { challenge: { with: { job: { columns: { companyId: true } } } } },
+  });
+  return submission && submission.challenge.job.companyId === companyId
+    ? submission
+    : null;
+}
 
 export async function submissionsForJob(jobId: string, userId: string) {
   const db = getDb();
@@ -79,7 +114,11 @@ export async function listJobSubmissions(jobId: string) {
       },
       user: {
         columns: { id: true, name: true, handle: true },
-        with: { seekerProfile: { columns: { headline: true } } },
+        with: { seekerProfile: { columns: { headline: true, resumeUrl: true } } },
+      },
+      snapshots: {
+        columns: { chars: true, takenAt: true },
+        orderBy: (snapshot, { asc }) => [asc(snapshot.takenAt)],
       },
     },
     orderBy: [desc(submissions.startedAt)],

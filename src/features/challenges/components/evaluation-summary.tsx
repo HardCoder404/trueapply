@@ -11,23 +11,42 @@ const dimensions: Array<{ key: keyof EvaluationBreakdown; label: string; max: nu
 
 export function EvaluationSummary({
   score,
+  codeScore,
+  authorship,
   feedback,
   breakdown,
 }: {
   score: number;
+  codeScore?: number | null;
+  authorship?: number | null;
   feedback: string;
   breakdown: EvaluationBreakdown;
 }) {
+  // Submissions graded before the defence round existed only have one number.
+  const verified = codeScore != null && authorship != null;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
       <div className="ink-panel flex flex-col items-start justify-center rounded-3xl p-6 sm:p-7 lg:w-60">
         <span className="inline-flex h-7 items-center rounded-full bg-white/10 px-3 text-xs font-semibold">
-          Skill score
+          {verified ? "Verified score" : "Skill score"}
         </span>
         <span className="mt-4 text-6xl font-bold tracking-tight tabular-nums">
           <span className="text-gradient">{score}</span>
         </span>
         <span className="mt-1 text-sm text-white/60">out of 100</span>
+        {verified && (
+          <dl className="mt-5 grid w-full grid-cols-2 gap-3 border-t border-white/10 pt-4">
+            <div>
+              <dt className="text-xs text-white/60">Code score</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{codeScore}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-white/60">Authorship</dt>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{authorship}</dd>
+            </div>
+          </dl>
+        )}
       </div>
 
       <div className="space-y-6">
@@ -55,6 +74,15 @@ export function EvaluationSummary({
             );
           })}
         </ul>
+
+        {verified && (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            The rubric scores the code. Authorship is how sure the platform is that the
+            candidate wrote and understands it, from how the attempt went and the
+            explain-your-code round. The verified score is the code score scaled by that
+            confidence, and it is the number that ranks.
+          </p>
+        )}
 
         <p className="text-[15px] leading-relaxed">{feedback}</p>
 

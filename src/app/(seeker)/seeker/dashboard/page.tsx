@@ -12,7 +12,10 @@ import { listSeekerApplications } from "@/features/applications/queries";
 import { ProfileCompletion } from "@/features/auth/components/profile-completion";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import { requireRole } from "@/features/auth/queries";
-import { submissionStatusCopy } from "@/features/challenges/components/challenge-card";
+import {
+  submissionHref,
+  submissionStatusCopy,
+} from "@/features/challenges/components/challenge-card";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import { listUserSkillScores, listUserSubmissions } from "@/features/challenges/queries";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
@@ -156,11 +159,7 @@ async function SeekerDashboard() {
                 <div className="min-w-0">
                   <p className="truncate font-bold tracking-tight">
                     <Link
-                      href={
-                        submission.status === "started"
-                          ? `/challenges/${submission.challengeId}`
-                          : `/challenges/${submission.challengeId}/result`
-                      }
+                      href={submissionHref(submission.challengeId, submission.status)}
                       className="tap-target transition-colors hover:text-primary"
                     >
                       {submission.challenge.title}

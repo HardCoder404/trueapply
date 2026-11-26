@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { retryEvaluation } from "@/features/challenges/actions";
+import { DefenseSummary } from "@/features/challenges/components/defense-summary";
 import { EvaluationSummary } from "@/features/challenges/components/evaluation-summary";
 import { getChallenge, getSubmission } from "@/features/challenges/queries";
 
@@ -30,7 +31,8 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
 
   const submission = await getSubmission(challenge.id, account.id);
   if (!submission) redirect(`/jobs/${challenge.job.slug}/challenges`);
-  if (submission.status === "started") redirect(`/challenges/${challenge.id}`);
+  if (submission.status === "started" || submission.status === "defending")
+    redirect(`/challenges/${challenge.id}`);
 
   return (
     <div className="space-y-8">
@@ -48,6 +50,8 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
       submission.breakdown ? (
         <EvaluationSummary
           score={submission.score}
+          codeScore={submission.codeScore}
+          authorship={submission.authorship}
           feedback={submission.feedback ?? ""}
           breakdown={submission.breakdown}
         />
@@ -73,6 +77,12 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           <p className="mt-1 text-sm text-muted-foreground">
             Each challenge allows one attempt.
           </p>
+        </div>
+      )}
+
+      {submission.status === "evaluated" && submission.defense && (
+        <div className={card}>
+          <DefenseSummary defense={submission.defense} />
         </div>
       )}
 
