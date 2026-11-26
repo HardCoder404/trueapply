@@ -1,5 +1,8 @@
+import { Search } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { experienceLevelLabels, experienceLevels } from "@/lib/constants";
 
 import type { TalentFilters } from "../schemas";
@@ -9,7 +12,7 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
     <form
       method="get"
       action="/recruiter/talent"
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto_1fr_1fr_auto]"
+      className="grid gap-3 rounded-3xl border border-border bg-card p-3 shadow-soft sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_auto_1fr_1fr_auto]"
     >
       <label className="sr-only" htmlFor="q">
         Describe the role
@@ -19,7 +22,6 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
         name="q"
         placeholder="Describe who you need, e.g. React engineer for fintech"
         defaultValue={filters.q ?? ""}
-        className="h-11"
       />
       <label className="sr-only" htmlFor="skill">
         Skill
@@ -29,7 +31,6 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
         name="skill"
         placeholder="Verified skill"
         defaultValue={filters.skill ?? ""}
-        className="h-11"
       />
       <label className="sr-only" htmlFor="min">
         Minimum score
@@ -42,16 +43,15 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
         max={100}
         placeholder="Min score"
         defaultValue={filters.min ?? ""}
-        className="h-11 lg:w-28"
+        className="lg:w-32"
       />
       <label className="sr-only" htmlFor="level">
         Experience
       </label>
-      <select
+      <Select
         id="level"
         name="level"
         defaultValue={filters.level ?? ""}
-        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="">Any experience</option>
         {experienceLevels.map((level) => (
@@ -59,7 +59,7 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
             {experienceLevelLabels[level]}
           </option>
         ))}
-      </select>
+      </Select>
       <label className="sr-only" htmlFor="location">
         Location
       </label>
@@ -68,9 +68,9 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
         name="location"
         placeholder="Location"
         defaultValue={filters.location ?? ""}
-        className="h-11"
       />
-      <Button type="submit" variant="outline" className="h-11 px-4 text-sm">
+      <Button type="submit" variant="outline" className="h-11 px-4">
+        <Search data-icon="inline-start" />
         Search
       </Button>
     </form>

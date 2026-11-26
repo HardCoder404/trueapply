@@ -6,6 +6,7 @@ import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import { inrToLakhs } from "@/lib/format";
 
 import { sendInvite, type InviteState } from "../actions";
@@ -51,22 +52,22 @@ export function InviteForm({
       <input type="hidden" name="candidateId" value={candidateId} />
 
       <Field id="jobId" label="Role" error={errors.jobId?.[0]}>
-        <select
+        <Select
           id="jobId"
           name="jobId"
           value={jobId}
           onChange={(event) => pickJob(event.target.value)}
-          className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
+          className="w-full"
         >
           {jobs.map((option) => (
             <option key={option.id} value={option.id}>
               {option.title}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field
           id="salaryMinLakhs"
           label="Salary from (₹ lakhs)"
@@ -121,15 +122,11 @@ export function InviteForm({
       </Field>
 
       <div className="flex flex-wrap items-center gap-4">
-        <Button
-          type="submit"
-          disabled={pending || !jobs.length}
-          className="h-11 px-5 text-sm"
-        >
+        <Button type="submit" disabled={pending || !jobs.length} className="h-11 px-5">
           {pending ? "Sending…" : "Send interview invitation"}
         </Button>
         {state?.message && (
-          <p role="alert" className="text-sm text-muted-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {state.message}
           </p>
         )}

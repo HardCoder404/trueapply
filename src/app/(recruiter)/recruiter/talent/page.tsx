@@ -11,6 +11,8 @@ import { TalentFiltersForm } from "@/features/talent/components/talent-filters";
 import { listTalent } from "@/features/talent/queries";
 import { talentFiltersSchema } from "@/features/talent/schemas";
 
+import { PageHeader } from "@/components/layout/page-header";
+
 export const metadata: Metadata = {
   title: "Talent pool",
   robots: { index: false },
@@ -38,35 +40,33 @@ async function Talent({ searchParams }: Pick<TalentPageProps, "searchParams">) {
   const { items, hasMore, page } = await listTalent(filters, account.company.id);
 
   return (
-    <>
+    <div className="space-y-6">
       <TalentFiltersForm filters={filters} />
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
           No candidates match. Only seekers with at least one graded challenge appear
           here, so loosen the score or skill filter.
         </p>
       ) : (
         <>
-          <ul className="grid gap-px overflow-hidden rounded-2xl bg-border md:grid-cols-2">
+          <ul className="grid gap-4 md:grid-cols-2">
             {items.map((candidate) => (
-              <li key={candidate.id} className="flex">
-                <div className="flex-1">
-                  <CandidateCard candidate={candidate} />
-                </div>
+              <li key={candidate.id}>
+                <CandidateCard candidate={candidate} />
               </li>
             ))}
           </ul>
           {(page > 1 || hasMore) && (
             <nav aria-label="Pages" className="flex items-center justify-between">
               {page > 1 ? (
-                <Button asChild variant="outline" className="h-11 px-4 text-sm">
+                <Button asChild variant="outline" className="h-11 px-5">
                   <Link href={pageHref(filters, page - 1)}>Previous</Link>
                 </Button>
               ) : (
                 <span />
               )}
               {hasMore && (
-                <Button asChild variant="outline" className="h-11 px-4 text-sm">
+                <Button asChild variant="outline" className="h-11 px-5">
                   <Link href={pageHref(filters, page + 1)}>Next</Link>
                 </Button>
               )}
@@ -74,25 +74,22 @@ async function Talent({ searchParams }: Pick<TalentPageProps, "searchParams">) {
           )}
         </>
       )}
-    </>
+    </div>
   );
 }
 
 export default function TalentPage({ searchParams }: TalentPageProps) {
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Talent pool
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Proven candidates, names hidden.
-        </h1>
-        <p className="mt-3 max-w-xl text-muted-foreground">
-          Everyone here passed a graded challenge. You see scores, level and what they
-          want next. Their name appears only when they accept your invitation.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Talent pool"
+        title={
+          <>
+            Proven candidates, <span className="text-gradient-hero">names hidden</span>.
+          </>
+        }
+        description="Everyone here passed a graded challenge. You see scores, level and what they want next. Their name appears only when they accept your invitation."
+      />
       <Suspense fallback={<DashboardSkeleton />}>
         <Talent searchParams={searchParams} />
       </Suspense>

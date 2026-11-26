@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { requireRole } from "@/features/auth/queries";
 import { JobForm } from "@/features/jobs/components/job-form";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { ScoreTips } from "../../_components/score-tips";
+
 export const metadata: Metadata = {
   title: "Post a role",
   robots: { index: false },
@@ -18,23 +21,25 @@ async function NewJobForm() {
 
 export default function NewJobPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          New role
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Post a role.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Salary range is required. On publish, the posting is scored and the breakdown is
-          shown to every candidate.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="New role"
+        title={
+          <>
+            Post a <span className="text-gradient-hero">real</span> role.
+          </>
+        }
+        description="Salary range is required. On publish, the posting is scored and the breakdown is shown to every candidate."
+      />
 
-      <Suspense fallback={null}>
-        <NewJobForm />
-      </Suspense>
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
+          <Suspense fallback={null}>
+            <NewJobForm />
+          </Suspense>
+        </div>
+        <ScoreTips />
+      </div>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function AppHeader({ area, links = [] }: AppHeaderProps) {
         <div className="flex min-w-0 items-center gap-2 pl-4 sm:gap-4">
           <nav
             aria-label="Workspace"
-            className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+            className="flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] sm:[mask-image:none] [&::-webkit-scrollbar]:hidden"
           >
             {links.map((link) => (
               <Link

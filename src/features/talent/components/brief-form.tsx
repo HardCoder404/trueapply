@@ -7,6 +7,7 @@ import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import { challengeLanguages } from "@/features/challenges/schemas";
 import { challengeDifficulties, challengeTypes } from "@/lib/constants";
 
@@ -87,11 +88,11 @@ export function BriefForm({
         hint="Pick JavaScript to let candidates run code in the browser."
         error={errors.language?.[0]}
       >
-        <select
+        <Select
           id="language"
           name="language"
           defaultValue=""
-          className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm"
+          className="w-full"
         >
           <option value="">Written answer</option>
           {challengeLanguages.map((language) => (
@@ -99,7 +100,7 @@ export function BriefForm({
               {capitalise(language)}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
 
       <Field
@@ -142,12 +143,12 @@ export function BriefForm({
         <Textarea id="rubric" name="rubric" rows={4} required />
       </Field>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending} className="h-11 px-5 text-sm">
+      <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
+        <Button type="submit" disabled={pending} className="h-11 px-5">
           {pending ? "Adding…" : "Add brief to this role"}
         </Button>
         {state?.message && (
-          <p role="alert" className="text-sm text-muted-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {state.message}
           </p>
         )}

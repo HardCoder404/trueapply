@@ -6,6 +6,8 @@ import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { requireRole } from "@/features/auth/queries";
 import { RecruiterSettingsForm } from "@/features/settings/components/recruiter-settings-form";
 
+import { PageHeader } from "@/components/layout/page-header";
+
 export const metadata: Metadata = {
   title: "Settings",
   robots: { index: false },
@@ -20,21 +22,21 @@ async function Settings() {
 
 export default function RecruiterSettingsPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Settings
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          You and your company.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Shown on every role you post. Email and password live in your account menu.
-        </p>
+    <div className="mx-auto w-full max-w-3xl space-y-8">
+      <PageHeader
+        eyebrow="Settings"
+        title={
+          <>
+            You and your <span className="text-gradient-hero">company</span>.
+          </>
+        }
+        description="Shown on every role you post. Email and password live in your account menu."
+      />
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
+        <Suspense fallback={<DashboardSkeleton />}>
+          <Settings />
+        </Suspense>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
-        <Settings />
-      </Suspense>
     </div>
   );
 }

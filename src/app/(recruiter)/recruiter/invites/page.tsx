@@ -1,3 +1,4 @@
+import { Send, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,15 +13,18 @@ import { listCompanyInvites } from "@/features/talent/queries";
 import { experienceLevelLabels } from "@/lib/constants";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 
+import { Initials } from "@/components/layout/initials";
+import { PageHeader } from "@/components/layout/page-header";
+
 export const metadata: Metadata = {
   title: "Invitations",
   robots: { index: false },
 };
 
-const statusCopy = {
-  pending: "Waiting",
-  accepted: "Accepted",
-  declined: "Declined",
+const statusBadge = {
+  pending: { variant: "warning", label: "Waiting" },
+  accepted: { variant: "success", label: "Accepted" },
+  declined: { variant: "outline", label: "Declined" },
 } as const;
 
 async function Invites() {
@@ -31,12 +35,15 @@ async function Invites() {
 
   if (!rows.length) {
     return (
-      <div className="rounded-2xl border border-border p-10 text-center">
-        <p className="font-medium">No invitations sent yet.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="rounded-3xl border border-border bg-card px-6 py-14 text-center shadow-soft">
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-gradient-to-br from-[#d4a9ff] to-[#8b4dff] text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)]">
+          <Send className="size-7" strokeWidth={1.75} />
+        </span>
+        <p className="mt-5 text-lg font-bold tracking-tight">No invitations sent yet.</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
           Browse the talent pool or open a role&apos;s matches to invite someone.
         </p>
-        <Button asChild className="mt-6 h-11 px-5 text-sm">
+        <Button asChild size="lg" className="mt-7">
           <Link href="/recruiter/talent">Browse talent</Link>
         </Button>
       </div>
@@ -49,62 +56,74 @@ async function Invites() {
         const revealed = invite.status === "accepted";
         const profile = invite.user.seekerProfile;
         return (
-          <li key={invite.id} className="rounded-2xl border border-border">
+          <li
+            key={invite.id}
+            className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
+          >
             <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
-              <div className="min-w-0">
-                <h2 className="font-bold tracking-tight">
-                  {revealed ? (
-                    invite.user.handle ? (
+              <div className="flex min-w-0 items-center gap-3">
+                {revealed ? (
+                  <Initials name={invite.user.name} />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white"
+                  >
+                    <UserRound className="size-5" />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h2 className="font-bold tracking-tight">
+                    {revealed ? (
+                      invite.user.handle ? (
+                        <Link
+                          href={`/u/${invite.user.handle}`}
+                          className="tap-target underline-offset-4 hover:underline"
+                        >
+                          {invite.user.name}
+                        </Link>
+                      ) : (
+                        invite.user.name
+                      )
+                    ) : (
                       <Link
-                        href={`/u/${invite.user.handle}`}
+                        href={`/recruiter/talent/${invite.userId}`}
                         className="tap-target underline-offset-4 hover:underline"
                       >
-                        {invite.user.name}
+                        {candidateLabel(invite.userId)}
                       </Link>
-                    ) : (
-                      invite.user.name
-                    )
-                  ) : (
-                    <Link
-                      href={`/recruiter/talent/${invite.userId}`}
-                      className="tap-target underline-offset-4 hover:underline"
-                    >
-                      {candidateLabel(invite.userId)}
-                    </Link>
-                  )}
-                </h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {[
-                    profile?.experienceLevel &&
-                      experienceLevelLabels[profile.experienceLevel],
-                    profile?.location,
-                    `for ${invite.job.title}`,
-                    formatSalaryRange(invite.salaryMin, invite.salaryMax),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+                    )}
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {[
+                      profile?.experienceLevel &&
+                        experienceLevelLabels[profile.experienceLevel],
+                      profile?.location,
+                      `for ${invite.job.title}`,
+                      formatSalaryRange(invite.salaryMin, invite.salaryMax),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted-foreground">
                   {formatDate(invite.respondedAt ?? invite.createdAt)}
                 </span>
-                <Badge
-                  variant={revealed ? "default" : "outline"}
-                  className="tabular-nums"
-                >
-                  {statusCopy[invite.status]}
+                <Badge variant={statusBadge[invite.status].variant} className="h-7 px-3">
+                  {statusBadge[invite.status].label}
                 </Badge>
               </div>
             </div>
             {(invite.status === "declined" && invite.declineReason) || revealed ? (
-              <div className="border-t p-5 text-sm sm:p-6">
+              <div className="border-t border-border bg-muted/40 p-5 text-sm sm:px-6">
                 {revealed ? (
                   <p>
                     Identity revealed. They are at the Interview stage in{" "}
                     <Link
                       href={`/recruiter/jobs/${invite.job.id}/applicants`}
-                      className="tap-target underline underline-offset-4"
+                      className="tap-target font-medium text-primary underline-offset-4 hover:underline"
                     >
                       the pipeline
                     </Link>
@@ -127,19 +146,20 @@ async function Invites() {
 export default function RecruiterInvitesPage() {
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Invitations
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Who you reached out to.
-          </h1>
-        </div>
-        <Button asChild variant="outline" className="h-11 px-4 text-sm">
-          <Link href="/recruiter/talent">Browse talent</Link>
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Invitations"
+        title={
+          <>
+            Who you <span className="text-gradient-hero">reached out to</span>.
+          </>
+        }
+        description="Names unlock when a candidate accepts. Declines come with their reason."
+        actions={
+          <Button asChild variant="outline" className="h-11 px-5">
+            <Link href="/recruiter/talent">Browse talent</Link>
+          </Button>
+        }
+      />
       <Suspense fallback={<DashboardSkeleton />}>
         <Invites />
       </Suspense>

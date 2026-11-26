@@ -61,7 +61,7 @@ export function RecruiterSettingsForm({
           id="companyDomain"
           defaultValue={company.domain ?? ""}
           readOnly
-          className="text-muted-foreground"
+          className="bg-muted text-muted-foreground"
         />
       </Field>
 

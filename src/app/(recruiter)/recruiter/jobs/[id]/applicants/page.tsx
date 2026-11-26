@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { CircleAlert, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +9,7 @@ import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { BulkBar, bulkFormId } from "@/features/applications/components/bulk-bar";
 import { StageBadge, stageLabels } from "@/features/applications/components/stage-badge";
 import { StageForm } from "@/features/applications/components/stage-form";
@@ -27,6 +28,9 @@ import {
 } from "@/lib/constants";
 import { daysSince, formatDate } from "@/lib/format";
 
+import { Initials } from "@/components/layout/initials";
+import { BackLink, PageHeader } from "@/components/layout/page-header";
+
 export const metadata: Metadata = {
   title: "Applicants",
   robots: { index: false },
@@ -34,12 +38,13 @@ export const metadata: Metadata = {
 
 type ApplicantsPageProps = PageProps<"/recruiter/jobs/[id]/applicants">;
 
+
 function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters }) {
   return (
     <form
       method="get"
       action={`/recruiter/jobs/${jobId}/applicants`}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_auto_auto_auto]"
+      className="grid gap-3 rounded-3xl border border-border bg-card p-3 shadow-soft sm:grid-cols-2 lg:grid-cols-[auto_1fr_auto_auto_auto]"
     >
       <label className="sr-only" htmlFor="min">
         Minimum score
@@ -52,7 +57,7 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
         max={100}
         placeholder="Min score"
         defaultValue={filters.min ?? ""}
-        className="h-11 lg:w-32"
+        className="lg:w-32"
       />
       <label className="sr-only" htmlFor="skill">
         Skill
@@ -62,16 +67,14 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
         name="skill"
         placeholder="Has skill"
         defaultValue={filters.skill ?? ""}
-        className="h-11"
       />
       <label className="sr-only" htmlFor="level">
         Experience
       </label>
-      <select
+      <Select
         id="level"
         name="level"
         defaultValue={filters.level ?? ""}
-        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="">Any experience</option>
         {experienceLevels.map((level) => (
@@ -79,15 +82,14 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
             {experienceLevelLabels[level]}
           </option>
         ))}
-      </select>
+      </Select>
       <label className="sr-only" htmlFor="stage">
         Stage
       </label>
-      <select
+      <Select
         id="stage"
         name="stage"
         defaultValue={filters.stage ?? ""}
-        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="">Any stage</option>
         {applicationStages.map((stage) => (
@@ -95,8 +97,9 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
             {stageLabels[stage]}
           </option>
         ))}
-      </select>
-      <Button type="submit" variant="outline" className="h-11 px-4 text-sm">
+      </Select>
+      <Button type="submit" variant="outline" className="h-11 px-4">
+        <SlidersHorizontal data-icon="inline-start" />
         Filter
       </Button>
     </form>
@@ -117,43 +120,39 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
   const waiting = rows.filter((row) => row.status === "applied").length;
 
   return (
-    <>
-      <Link
-        href={`/recruiter/jobs/${job.id}`}
-        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5" />
-        {job.title}
-      </Link>
+    <div className="space-y-8">
+      <BackLink href={`/recruiter/jobs/${job.id}`}>{job.title}</BackLink>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Applicants
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            {rows.length} applicant{rows.length === 1 ? "" : "s"}, ranked by score.
-          </h1>
-        </div>
-        {waiting > 0 && (
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            {waiting} waiting for a first response
-          </p>
-        )}
-      </div>
+      <PageHeader
+        eyebrow="Applicants"
+        title={
+          <>
+            {rows.length} applicant{rows.length === 1 ? "" : "s"}, ranked by{" "}
+            <span className="text-gradient-hero">score</span>.
+          </>
+        }
+        description="Everyone here finished a challenge for this role. Move them through stages with a reason they will read."
+        actions={
+          waiting > 0 && (
+            <p className="inline-flex min-h-11 items-center highlight-pill px-5 text-sm font-semibold">
+              {waiting} waiting for a first response
+            </p>
+          )
+        }
+      />
 
-      <div className="mt-8 space-y-4">
+      <div className="space-y-4">
         <Filters jobId={job.id} filters={filters} />
         {rows.length > 0 && <BulkBar />}
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
           No applicants match. Candidates apply after completing a challenge, so share the
           public page.
         </p>
       ) : (
-        <ul className="mt-4 space-y-4">
+        <ul className="space-y-4">
           {rows.map((application) => {
             const profile = application.user.seekerProfile;
             const stale =
@@ -162,22 +161,23 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
             return (
               <li
                 key={application.id}
-                className={`rounded-3xl border bg-card shadow-soft ${stale ? "border-warning-foreground/40" : "border-border"}`}
+                className={`overflow-hidden rounded-3xl border bg-card shadow-soft ${stale ? "border-warning-foreground/40" : "border-border"}`}
               >
                 <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
-                  <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border has-checked:border-foreground">
+                  <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input transition-colors has-checked:border-primary has-checked:bg-accent">
                     <input
                       type="checkbox"
                       name="ids"
                       value={application.id}
                       form={bulkFormId}
-                      className="size-4 accent-foreground"
+                      className="size-4 accent-primary"
                       aria-label={`Select ${application.user.name}`}
                     />
                   </label>
+                  <Initials name={application.user.name} className="hidden sm:grid" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h2 className="font-bold tracking-tight">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <h2 className="text-lg font-bold tracking-tight">
                         {application.user.handle ? (
                           <Link
                             href={`/u/${application.user.handle}`}
@@ -189,11 +189,12 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                           application.user.name
                         )}
                       </h2>
-                      <StageBadge stage={application.status} />
+                      <StageBadge stage={application.status} className="h-7 px-3" />
                       {stale && (
-                        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                        <Badge variant="warning" className="h-7 px-3">
+                          <CircleAlert />
                           Waiting {daysSince(application.appliedAt)} days
-                        </span>
+                        </Badge>
                       )}
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -210,37 +211,41 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                       <ul className="mt-3 flex flex-wrap gap-1.5">
                         {profile.skills.slice(0, 8).map((skill) => (
                           <li key={skill}>
-                            <Badge variant="outline" className="font-normal">
-                              {skill}
-                            </Badge>
+                            <Badge variant="secondary">{skill}</Badge>
                           </li>
                         ))}
                       </ul>
                     ) : null}
                     {application.note && (
-                      <p className="mt-3 text-sm">&ldquo;{application.note}&rdquo;</p>
+                      <p className="mt-4 rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed">
+                        &ldquo;{application.note}&rdquo;
+                      </p>
                     )}
                     <p className="mt-3 text-xs text-muted-foreground">
                       Applied {formatDate(application.appliedAt)}
                       {application.reason && ` · last reason: “${application.reason}”`}
                     </p>
                   </div>
-                  <div className="order-last flex basis-full items-baseline justify-between gap-4 border-t pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0 sm:text-right">
-                    <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      Skill score
-                    </p>
-                    <p className="text-3xl font-bold tracking-tight tabular-nums">
-                      {application.skillScore ?? "—"}
-                    </p>
+                  <div className="order-last flex basis-full items-center justify-between gap-4 border-t border-border pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                    <div className="gradient-ring rounded-2xl px-5 py-3 text-center">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Skill score
+                      </p>
+                      <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
+                        <span className="text-gradient-hero">
+                          {application.skillScore ?? "—"}
+                        </span>
+                      </p>
+                    </div>
                     <Link
                       href={`/recruiter/jobs/${job.id}/submissions`}
-                      className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                      className="tap-target text-sm font-medium text-primary underline-offset-4 hover:underline"
                     >
                       See submissions
                     </Link>
                   </div>
                 </div>
-                <div className="border-t p-5 sm:p-6">
+                <div className="border-t border-border bg-muted/40 p-5 sm:p-6">
                   <StageForm
                     applicationId={application.id}
                     current={application.status}
@@ -251,7 +256,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
           })}
         </ul>
       )}
-    </>
+    </div>
   );
 }
 

@@ -12,16 +12,22 @@ export function MatchFactors({
   factors: { skillMatch: number; performance: number; trajectory: number };
 }) {
   return (
-    <dl className="grid grid-cols-3 gap-3">
+    <dl className="grid grid-cols-3 gap-2 sm:gap-3">
       {(Object.keys(labels) as Array<keyof typeof labels>).map((key) => (
-        <div key={key}>
-          <dt className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            {labels[key]} · {Math.round(matchWeights[key] * 100)}%
+        <div key={key} className="rounded-2xl bg-muted/70 p-3">
+          <dt className="text-[11px] leading-snug font-medium text-muted-foreground">
+            {labels[key]}
+            <span className="tabular-nums">
+              {" "}
+              · {Math.round(matchWeights[key] * 100)}%
+            </span>
           </dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums">{factors[key]}</dd>
-          <div className="mt-1 h-1 rounded-full bg-muted" aria-hidden>
+          <dd className="mt-1 text-lg font-bold tracking-tight tabular-nums">
+            {factors[key]}
+          </dd>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border" aria-hidden>
             <div
-              className="h-1 rounded-full bg-primary"
+              className="h-full rounded-full bg-brand"
               style={{ width: `${factors[key]}%` }}
             />
           </div>

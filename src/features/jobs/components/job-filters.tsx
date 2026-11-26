@@ -1,6 +1,7 @@
 import { MapPin, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 
 import type { JobFilters } from "../schemas";
 
@@ -42,11 +43,11 @@ export function JobFiltersForm({ filters }: { filters: JobFilters }) {
         <label className="sr-only" htmlFor="min">
           Minimum salary
         </label>
-        <select
+        <Select
           id="min"
           name="min"
           defaultValue={filters.min ?? ""}
-          className="h-11 rounded-full border border-input bg-card pr-9 pl-4 text-sm font-medium"
+          className="font-medium"
         >
           <option value="">Any salary</option>
           {salaryFloors.map((floor) => (
@@ -54,7 +55,7 @@ export function JobFiltersForm({ filters }: { filters: JobFilters }) {
               ₹{floor}L and up
             </option>
           ))}
-        </select>
+        </Select>
 
         <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-medium has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground">
           <input

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 import { bulkMoveStage, type StageState } from "../actions";
 import { nextStages } from "../schemas";
@@ -21,17 +22,16 @@ export function BulkBar() {
     <form
       id={bulkFormId}
       action={formAction}
-      className="sticky top-14 z-30 grid gap-2 rounded-2xl border border-border bg-background/95 p-3 backdrop-blur sm:grid-cols-[auto_1fr_auto] sm:items-center"
+      className="sticky top-[4.5rem] z-30 grid gap-2 rounded-3xl border border-border bg-background/95 p-2 shadow-soft backdrop-blur sm:grid-cols-[auto_1fr_auto] sm:items-center"
     >
       <label className="sr-only" htmlFor="bulk-stage-select">
         Move selected to
       </label>
-      <select
+      <Select
         id="bulk-stage-select"
         name="stage"
         required
         defaultValue=""
-        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="" disabled>
           Move selected to…
@@ -41,7 +41,7 @@ export function BulkBar() {
             {stageLabels[stage]}
           </option>
         ))}
-      </select>
+      </Select>
       <div>
         <label className="sr-only" htmlFor="bulk-reason">
           Reason
@@ -53,25 +53,19 @@ export function BulkBar() {
           minLength={8}
           maxLength={400}
           placeholder="Reason every selected candidate will read"
-          className="h-11"
         />
         {(state?.message || state?.errors?.reason?.[0]) && (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 px-4 text-xs text-destructive">
             {state?.errors?.reason?.[0] ?? state?.message}
           </p>
         )}
         {state?.saved ? (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 px-4 text-xs font-medium text-success-foreground">
             Updated {state.saved} application{state.saved === 1 ? "" : "s"}.
           </p>
         ) : null}
       </div>
-      <Button
-        type="submit"
-        disabled={pending}
-        variant="outline"
-        className="h-11 px-4 text-sm"
-      >
+      <Button type="submit" disabled={pending} variant="outline" className="h-11 px-4">
         {pending ? "Saving…" : "Apply to selected"}
       </Button>
     </form>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { Eyebrow, PageHeader, SectionHeader } from "@/components/layout/page-header";
 import { BarList } from "@/components/charts/bar-list";
 import { Stat } from "@/components/charts/stat";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -49,12 +50,7 @@ async function Admin() {
   return (
     <div className="space-y-10">
       <section aria-labelledby="totals-heading">
-        <h2
-          id="totals-heading"
-          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-        >
-          Totals
-        </h2>
+        <SectionHeader id="totals-heading" label="Totals" />
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat
             label="Users"
@@ -81,12 +77,9 @@ async function Admin() {
 
       <section aria-labelledby="reality-heading" className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-          <h2
-            id="reality-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
+          <Eyebrow as="h2" id="reality-heading">
             Reality Score distribution
-          </h2>
+          </Eyebrow>
           <div className="mt-5">
             <BarList
               rows={["verified", "likely", "suspicious", "unscored"]
@@ -96,9 +89,7 @@ async function Admin() {
           </div>
         </div>
         <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Does the score predict behaviour?
-          </h2>
+          <Eyebrow as="h2">Does the score predict behaviour?</Eyebrow>
           {s.behaviour.length ? (
             <div className="mt-5">
               <BarList
@@ -114,7 +105,7 @@ async function Admin() {
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">No applications yet.</p>
           )}
-          <p className="mt-4 text-xs text-muted-foreground">
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
             Share of applicants who got a first response, grouped by the role&apos;s
             verdict. A working detector shows verified roles answering far more often than
             suspicious ones.
@@ -123,33 +114,30 @@ async function Admin() {
       </section>
 
       <section aria-labelledby="health-heading" className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border">
-          <div className="border-b p-5 sm:p-6">
-            <h2
-              id="health-heading"
-              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-            >
+        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+          <div className="border-b border-border p-5 sm:p-6">
+            <Eyebrow as="h2" id="health-heading">
               System health
-            </h2>
+            </Eyebrow>
           </div>
-          <ul className="divide-y">
+          <ul className="divide-y divide-border">
             {checks.map(([label, ok, detail]) => (
               <li
                 key={label}
-                className="flex items-center justify-between gap-4 p-4 text-sm"
+                className="flex items-center justify-between gap-4 p-4 text-sm sm:px-6"
               >
                 <span>
-                  {label}
+                  <span className="font-medium">{label}</span>
                   <span className="block text-xs text-muted-foreground">{detail}</span>
                 </span>
-                <Badge variant={ok ? "default" : "outline"} className="tabular-nums">
+                <Badge variant={ok ? "success" : "warning"} className="h-7 px-3">
                   {ok ? "OK" : "Check"}
                 </Badge>
               </li>
             ))}
-            <li className="flex items-center justify-between gap-4 p-4 text-sm">
+            <li className="flex items-center justify-between gap-4 p-4 text-sm sm:px-6">
               <span>
-                Vector index
+                <span className="font-medium">Vector index</span>
                 <span className="block text-xs text-muted-foreground">
                   {s.vectors.jobs} roles · {s.vectors.seekers} seekers · {s.coachMessages}{" "}
                   coach messages
@@ -158,29 +146,27 @@ async function Admin() {
             </li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-border">
-          <div className="border-b p-5 sm:p-6">
-            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Cron runs
-            </h2>
+        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
+          <div className="border-b border-border p-5 sm:p-6">
+            <Eyebrow as="h2">Cron runs</Eyebrow>
           </div>
           {s.cron.length ? (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border">
               {s.cron.map((run) => (
                 <li
                   key={run.id}
-                  className="flex items-center justify-between gap-4 p-4 text-sm"
+                  className="flex items-center justify-between gap-4 p-4 text-sm sm:px-6"
                 >
-                  <span>
-                    {run.name}
+                  <span className="min-w-0">
+                    <span className="font-medium">{run.name}</span>
                     <span className="block text-xs break-all text-muted-foreground tabular-nums">
                       {formatDate(run.ranAt)} · {run.durationMs} ms ·{" "}
                       {JSON.stringify(run.result).slice(0, 60)}
                     </span>
                   </span>
                   <Badge
-                    variant={run.ok ? "default" : "outline"}
-                    className="tabular-nums"
+                    variant={run.ok ? "success" : "destructive"}
+                    className="h-7 shrink-0 px-3"
                   >
                     {run.ok ? "OK" : "Failed"}
                   </Badge>
@@ -188,7 +174,9 @@ async function Admin() {
               ))}
             </ul>
           ) : (
-            <p className="p-5 text-sm text-muted-foreground">No cron has run yet.</p>
+            <p className="p-5 text-sm text-muted-foreground sm:px-6">
+              No cron has run yet.
+            </p>
           )}
         </div>
       </section>
@@ -199,14 +187,15 @@ async function Admin() {
 export default function AdminPage() {
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Admin
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Platform at a glance.
-        </h1>
-      </div>
+      <PageHeader
+        eyebrow="Admin"
+        title={
+          <>
+            Platform at a <span className="text-gradient-hero">glance</span>.
+          </>
+        }
+        description="Live totals, whether the Reality Score predicts recruiter behaviour, and the health of every dependency."
+      />
       <Suspense fallback={<DashboardSkeleton />}>
         <Admin />
       </Suspense>

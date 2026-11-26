@@ -4,6 +4,7 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import type { ApplicationStage } from "@/lib/constants";
 
 import { moveStage, type StageState } from "../actions";
@@ -32,12 +33,11 @@ export function StageForm({
       <label className="sr-only" htmlFor={`stage-${applicationId}`}>
         Move to
       </label>
-      <select
+      <Select
         id={`stage-${applicationId}`}
         name="stage"
         required
         defaultValue=""
-        className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
       >
         <option value="" disabled>
           Move to…
@@ -47,7 +47,7 @@ export function StageForm({
             {stageLabels[stage]}
           </option>
         ))}
-      </select>
+      </Select>
       <div>
         <label className="sr-only" htmlFor={`reason-${applicationId}`}>
           Reason the candidate will see
@@ -62,21 +62,21 @@ export function StageForm({
           placeholder="Reason the candidate will read. Required."
         />
         {state?.errors?.reason?.[0] && (
-          <p className="mt-1 text-xs text-muted-foreground">{state.errors.reason[0]}</p>
+          <p className="mt-1.5 text-xs text-destructive">{state.errors.reason[0]}</p>
         )}
         {state?.errors?.stage?.[0] && (
-          <p className="mt-1 text-xs text-muted-foreground">{state.errors.stage[0]}</p>
+          <p className="mt-1.5 text-xs text-destructive">{state.errors.stage[0]}</p>
         )}
         {state?.message && (
-          <p className="mt-1 text-xs text-muted-foreground">{state.message}</p>
+          <p className="mt-1.5 text-xs text-destructive">{state.message}</p>
         )}
         {state?.saved ? (
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-xs font-medium text-success-foreground">
             Updated. The candidate has been emailed.
           </p>
         ) : null}
       </div>
-      <Button type="submit" disabled={pending} className="h-11 px-4 text-sm">
+      <Button type="submit" disabled={pending} className="h-11 px-5">
         {pending ? "Saving…" : "Update"}
       </Button>
     </form>

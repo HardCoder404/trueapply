@@ -103,12 +103,12 @@ export function JobForm({ job }: { job?: Job }) {
             maxLength={80}
           />
         </Field>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-xl border border-border px-3 text-sm has-checked:border-foreground">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-full border border-input bg-card px-4 text-sm font-medium transition-colors has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground">
           <input
             type="checkbox"
             name="remote"
             defaultChecked={job?.remote}
-            className="size-4 accent-foreground"
+            className="size-4 accent-primary"
           />
           Remote friendly
         </label>
@@ -149,12 +149,15 @@ export function JobForm({ job }: { job?: Job }) {
       </Field>
 
       {state?.message && (
-        <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
+        <p
+          role="alert"
+          className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {state.message}
         </p>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row">
         <Button
           type="submit"
           name="intent"

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 
@@ -11,10 +12,10 @@ import { declineReasons } from "../schemas";
 
 type Invite = Awaited<ReturnType<typeof listSeekerInvites>>[number];
 
-const statusCopy = {
-  pending: "Awaiting your answer",
-  accepted: "Accepted",
-  declined: "Declined",
+const statusBadge = {
+  pending: { variant: "warning", label: "Awaiting your answer" },
+  accepted: { variant: "success", label: "Accepted" },
+  declined: { variant: "outline", label: "Declined" },
 } as const;
 
 export function InviteCard({ invite }: { invite: Invite }) {
@@ -22,11 +23,11 @@ export function InviteCard({ invite }: { invite: Invite }) {
 
   return (
     <li
-      className={`rounded-3xl border bg-card shadow-soft ${pending ? "border-primary/50" : "border-border"}`}
+      className={`overflow-hidden rounded-3xl border bg-card shadow-soft ${pending ? "border-primary/50" : "border-border"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <h2 className="font-bold tracking-tight">
+          <h2 className="text-lg font-bold tracking-tight">
             <Link
               href={`/jobs/${invite.job.slug}`}
               className="tap-target underline-offset-4 hover:underline"
@@ -40,31 +41,27 @@ export function InviteCard({ invite }: { invite: Invite }) {
             {invite.job.remote && " · Remote"} · {formatDate(invite.createdAt)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <RealityBadge score={invite.job.realityScore} />
-          <Badge variant={pending ? "default" : "outline"} className="tabular-nums">
-            {statusCopy[invite.status]}
+        <div className="flex flex-wrap items-center gap-2">
+          <RealityBadge score={invite.job.realityScore} className="h-7 px-3" />
+          <Badge variant={statusBadge[invite.status].variant} className="h-7 px-3">
+            {statusBadge[invite.status].label}
           </Badge>
         </div>
       </div>
 
-      <div className="grid gap-5 border-t p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
+      <div className="grid gap-5 border-t border-border bg-muted/40 p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
         <div className="sm:w-44">
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Offered range
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">Offered range</p>
           <p className="mt-1 text-lg font-bold tracking-tight">
             {formatSalaryRange(invite.salaryMin, invite.salaryMax)}
           </p>
           {invite.matchScore != null && (
-            <p className="mt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Match {invite.matchScore}/100
-            </p>
+            <Badge className="mt-2 tabular-nums">Match {invite.matchScore}/100</Badge>
           )}
         </div>
         <div className="min-w-0 space-y-4">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <p className="text-xs font-medium text-muted-foreground">
               Why they picked you
             </p>
             <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line">
@@ -77,7 +74,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
             </p>
           )}
           {invite.status === "accepted" && (
-            <Button asChild variant="outline" className="h-11 px-4 text-sm">
+            <Button asChild variant="outline" className="h-11 px-5">
               <Link href="/seeker/applications">Track the interview</Link>
             </Button>
           )}
@@ -86,12 +83,12 @@ export function InviteCard({ invite }: { invite: Invite }) {
               <form action={respondToInvite}>
                 <input type="hidden" name="inviteId" value={invite.id} />
                 <input type="hidden" name="decision" value="accept" />
-                <Button type="submit" className="h-11 px-5 text-sm">
+                <Button type="submit" className="h-11 px-5">
                   Accept and reveal my profile
                 </Button>
               </form>
               <details className="group">
-                <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-xl border border-border px-4 text-sm transition-colors hover:border-foreground">
+                <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-full border border-input bg-card px-5 text-sm font-semibold transition-colors hover:bg-secondary">
                   Decline
                 </summary>
                 <form action={respondToInvite} className="mt-3 flex flex-wrap gap-2">
@@ -100,19 +97,18 @@ export function InviteCard({ invite }: { invite: Invite }) {
                   <label className="sr-only" htmlFor={`reason-${invite.id}`}>
                     Reason
                   </label>
-                  <select
+                  <Select
                     id={`reason-${invite.id}`}
                     name="declineReason"
                     defaultValue={declineReasons[0]}
-                    className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm"
                   >
                     {declineReasons.map((reason) => (
                       <option key={reason} value={reason}>
                         {reason}
                       </option>
                     ))}
-                  </select>
-                  <Button type="submit" variant="outline" className="h-11 px-4 text-sm">
+                  </Select>
+                  <Button type="submit" variant="outline" className="h-11 px-4">
                     Send decline
                   </Button>
                 </form>

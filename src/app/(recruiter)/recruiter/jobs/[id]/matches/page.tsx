@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,12 +16,20 @@ import { listJobInvites, listJobMatches } from "@/features/talent/queries";
 import { experienceLevelLabels } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
+import { BackLink, PageHeader } from "@/components/layout/page-header";
+
 export const metadata: Metadata = {
   title: "Matches",
   robots: { index: false },
 };
 
 type MatchesPageProps = PageProps<"/recruiter/jobs/[id]/matches">;
+
+const inviteBadge = {
+  pending: { variant: "warning", label: "Invited" },
+  accepted: { variant: "success", label: "Accepted" },
+  declined: { variant: "outline", label: "Declined" },
+} as const;
 
 async function Matches({ params }: Pick<MatchesPageProps, "params">) {
   await connection();
@@ -39,67 +47,67 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
   const computedAt = matches[0]?.computedAt ?? null;
 
   return (
-    <>
-      <Link
-        href={`/recruiter/jobs/${job.id}`}
-        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-3.5" />
-        {job.title}
-      </Link>
+    <div className="space-y-8">
+      <BackLink href={`/recruiter/jobs/${job.id}`}>{job.title}</BackLink>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Matches
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            {matches.length
-              ? `${matches.length} proven candidate${matches.length === 1 ? "" : "s"} for this role.`
-              : "Find candidates who already proved it."}
-          </h1>
-          <p className="mt-3 max-w-xl text-muted-foreground">
-            Ranked by verified skill match, challenge performance and where they are
-            headed. Nobody here has applied yet. Names stay hidden until they accept an
-            invitation.
-          </p>
-        </div>
-        <form action={rankCandidates}>
-          <input type="hidden" name="jobId" value={job.id} />
-          <Button
-            type="submit"
-            variant={matches.length ? "outline" : "default"}
-            className="h-11 px-5 text-sm"
-          >
-            {matches.length ? "Refresh ranking" : "Rank candidates"}
-          </Button>
-          {computedAt && (
-            <p className="mt-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-              Ranked {formatDate(computedAt)}
-            </p>
-          )}
-        </form>
-      </div>
+      <PageHeader
+        eyebrow="Matches"
+        title={
+          matches.length ? (
+            <>
+              {matches.length} <span className="text-gradient-hero">proven</span>{" "}
+              candidate{matches.length === 1 ? "" : "s"} for this role.
+            </>
+          ) : (
+            <>
+              Find candidates who already{" "}
+              <span className="text-gradient-hero">proved it</span>.
+            </>
+          )
+        }
+        description="Ranked by verified skill match, challenge performance and where they are headed. Nobody here has applied yet. Names stay hidden until they accept an invitation."
+        actions={
+          <form action={rankCandidates}>
+            <input type="hidden" name="jobId" value={job.id} />
+            <Button
+              type="submit"
+              variant={matches.length ? "outline" : "default"}
+              className="h-11 px-5"
+            >
+              <Sparkles data-icon="inline-start" />
+              {matches.length ? "Refresh ranking" : "Rank candidates"}
+            </Button>
+            {computedAt && (
+              <p className="mt-2 text-right text-xs text-muted-foreground">
+                Ranked {formatDate(computedAt)}
+              </p>
+            )}
+          </form>
+        }
+      />
 
       {matches.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-3xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
           Press Rank candidates. It compares every discoverable seeker with graded skills
           against this role and explains the top fits.
         </p>
       ) : (
-        <ol className="mt-8 space-y-4">
+        <ol className="space-y-4">
           {matches.map((match, index) => {
             const status = inviteBy.get(match.userId);
             return (
-              <li key={match.id} className="rounded-2xl border border-border">
-                <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
-                  <span className="text-sm text-muted-foreground tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
+              <li
+                key={match.id}
+                className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
+              >
+                <div className="flex flex-wrap items-start gap-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white tabular-nums">
+                    {index + 1}
                   </span>
                   <div className="min-w-0 flex-1 space-y-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <div>
-                        <h2 className="font-bold tracking-tight">
+                    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                      <div className="min-w-0">
+                        <h2 className="text-lg font-bold tracking-tight">
                           <Link
                             href={`/recruiter/talent/${match.userId}?job=${job.id}`}
                             className="tap-target underline-offset-4 hover:underline"
@@ -120,9 +128,9 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                             .join(" · ")}
                         </p>
                       </div>
-                      <p className="text-2xl font-semibold tabular-nums">
-                        {match.score}
-                        <span className="text-sm font-normal text-muted-foreground">
+                      <p className="text-3xl font-bold tracking-tight tabular-nums">
+                        <span className="text-gradient-hero">{match.score}</span>
+                        <span className="text-sm font-medium text-muted-foreground">
                           {" "}
                           /100
                         </span>
@@ -132,13 +140,15 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                     <MatchFactors factors={match} />
 
                     {match.reasoning && (
-                      <p className="text-[15px] leading-relaxed">{match.reasoning}</p>
+                      <p className="rounded-2xl bg-muted px-4 py-3 text-[15px] leading-relaxed">
+                        {match.reasoning}
+                      </p>
                     )}
 
                     <ul className="flex flex-wrap gap-1.5">
                       {match.verified.slice(0, 6).map((skill) => (
                         <li key={skill.skill}>
-                          <Badge className="gap-1.5 font-normal">
+                          <Badge className="h-7 gap-1.5 px-3">
                             {skill.skill}
                             <span className="tabular-nums opacity-70">{skill.score}</span>
                           </Badge>
@@ -148,18 +158,17 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                   </div>
                   <div className="basis-full sm:basis-auto">
                     {status ? (
-                      <Badge variant="outline" className="h-9 px-3 tabular-nums">
-                        {status === "pending"
-                          ? "Invited"
-                          : status === "accepted"
-                            ? "Accepted"
-                            : "Declined"}
+                      <Badge
+                        variant={inviteBadge[status].variant}
+                        className="h-9 px-4 text-sm"
+                      >
+                        {inviteBadge[status].label}
                       </Badge>
                     ) : (
                       <Button
                         asChild
                         variant="outline"
-                        className="h-11 w-full px-4 text-sm sm:w-auto"
+                        className="h-11 w-full px-5 sm:w-auto"
                       >
                         <Link href={`/recruiter/talent/${match.userId}?job=${job.id}`}>
                           Invite to interview
@@ -173,7 +182,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
           })}
         </ol>
       )}
-    </>
+    </div>
   );
 }
 
