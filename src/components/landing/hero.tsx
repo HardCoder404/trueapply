@@ -19,8 +19,8 @@ export function Hero() {
       <WaveArt
         variant="hero"
         eager
-        sizes="(min-width: 1536px) 32rem, (min-width: 1024px) 385px, 20rem"
-        className="absolute top-0 left-0 w-[16rem] sm:w-[20rem] lg:w-[385px] 2xl:w-[32rem]"
+        sizes="(min-width: 1536px) 38rem, (min-width: 1024px) 32rem, 24rem"
+        className="absolute top-0 left-0 w-[18rem] sm:w-[24rem] lg:w-[32rem] 2xl:w-[38rem]"
       />
       <WaveArt
         variant="crest"

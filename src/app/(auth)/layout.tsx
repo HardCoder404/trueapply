@@ -10,8 +10,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <WaveArt
         variant="hero"
         eager
-        sizes="24rem"
-        className="absolute top-0 left-0 w-[16rem] sm:w-[24rem]"
+        sizes="28rem"
+        className="absolute top-0 left-0 w-[18rem] sm:w-[28rem]"
       />
       <WaveArt
         variant="crest"
