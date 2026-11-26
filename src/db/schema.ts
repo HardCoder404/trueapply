@@ -36,6 +36,7 @@ export const experienceLevelEnum = pgEnum("experience_level", experienceLevels);
 export const submissionStatusEnum = pgEnum("submission_status", [
   "started",
   "submitted",
+  "defending",
   "evaluated",
   "failed",
 ]);
@@ -81,6 +82,7 @@ export const seekerProfiles = pgTable(
     experienceLevel: experienceLevelEnum("experience_level"),
     preferredRoles: text("preferred_roles").array().default([]).notNull(),
     discoverable: boolean("discoverable").default(true).notNull(),
+    resumeUrl: text("resume_url"),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],
@@ -183,6 +185,25 @@ export type EvaluationBreakdown = {
   gaps: string[];
 };
 
+export type DefenseQuestion = {
+  question: string;
+  answer: string | null;
+  score: number | null;
+  note: string | null;
+};
+
+// The explain-your-code round that follows grading: questions about the
+// candidate's own submission, their timed answers, and how well those answers
+// match the code. Dates are ISO strings because the column is JSON.
+export type Defense = {
+  questions: DefenseQuestion[];
+  askedAt: string;
+  answeredAt: string | null;
+  integrity: IntegritySignals | null;
+  score: number | null;
+  summary: string | null;
+};
+
 export const submissions = pgTable(
   "submissions",
   {
@@ -196,10 +217,19 @@ export const submissions = pgTable(
     status: submissionStatusEnum("status").default("started").notNull(),
     code: text("code"),
     runOutput: text("run_output"),
+    // The verified score that ranks, feeds the portfolio and the talent pool:
+    // the code score scaled by authorship. Null until the defence is settled.
     score: smallint("score"),
+    // The rubric score of the code on its own.
+    codeScore: smallint("code_score"),
+    // 0-100: how confident the platform is that the candidate wrote and
+    // understands the code, from the attempt signals, the snapshots and the
+    // defence round.
+    authorship: smallint("authorship"),
     feedback: text("feedback"),
     breakdown: jsonb("breakdown").$type<EvaluationBreakdown>(),
     integrity: jsonb("integrity").$type<IntegritySignals>(),
+    defense: jsonb("defense").$type<Defense>(),
     startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     createdAt: timestamps.createdAt,
@@ -208,6 +238,25 @@ export const submissions = pgTable(
     uniqueIndex("submissions_challenge_user_idx").on(table.challengeId, table.userId),
     index("submissions_user_id_idx").on(table.userId),
     index("submissions_user_status_idx").on(table.userId, table.status),
+  ],
+);
+
+// The editor's contents every half minute during an attempt, so a recruiter
+// can replay how the code came together and the platform can see whether it
+// grew keystroke by keystroke or arrived in one block.
+export const submissionSnapshots = pgTable(
+  "submission_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submissionId: uuid("submission_id")
+      .references(() => submissions.id, { onDelete: "cascade" })
+      .notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).defaultNow().notNull(),
+    chars: integer("chars").notNull(),
+    code: text("code").notNull(),
+  },
+  (table) => [
+    index("submission_snapshots_submission_idx").on(table.submissionId, table.takenAt),
   ],
 );
 
@@ -489,12 +538,20 @@ export const challengesRelations = relations(challenges, ({ one, many }) => ({
   submissions: many(submissions),
 }));
 
-export const submissionsRelations = relations(submissions, ({ one }) => ({
+export const submissionsRelations = relations(submissions, ({ one, many }) => ({
   challenge: one(challenges, {
     fields: [submissions.challengeId],
     references: [challenges.id],
   }),
   user: one(users, { fields: [submissions.userId], references: [users.id] }),
+  snapshots: many(submissionSnapshots),
+}));
+
+export const submissionSnapshotsRelations = relations(submissionSnapshots, ({ one }) => ({
+  submission: one(submissions, {
+    fields: [submissionSnapshots.submissionId],
+    references: [submissions.id],
+  }),
 }));
 
 export const skillScoresRelations = relations(skillScores, ({ one }) => ({
