@@ -17,10 +17,10 @@ export function Hero() {
   return (
     <section className="relative -mt-16 overflow-hidden pt-16 lg:-mt-[4.5rem] lg:pt-[4.5rem]">
       <WaveArt
-        variant="arc"
+        variant="hero"
         eager
-        sizes="(min-width: 1024px) 30rem, 18rem"
-        className="absolute -top-10 -left-10 w-[18rem] sm:w-[24rem] lg:-top-12 lg:left-4 lg:w-[30rem]"
+        sizes="(min-width: 1536px) 32rem, (min-width: 1024px) 385px, 20rem"
+        className="absolute top-0 left-0 w-[16rem] sm:w-[20rem] lg:w-[385px] 2xl:w-[32rem]"
       />
       <WaveArt
         variant="crest"

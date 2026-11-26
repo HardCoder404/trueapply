@@ -6,8 +6,9 @@ import { cn } from "@/lib/utils";
 // 4096 px source into the pieces the layout needs (public/decor/waves). The
 // design shows the artwork at 40% opacity, which is what makes it look soft.
 const art = {
-  // Lower-right quarter of a ring: enters from the top, leaves through the left.
-  arc: { src: "/decor/waves/arc.webp", width: 998, height: 1068 },
+  // The hero's top-left piece, cut exactly as the Figma frame shows it (385×264
+  // at 1440): the band comes in from the top and runs out through the left edge.
+  hero: { src: "/decor/waves/hero-left.webp", width: 1100, height: 754 },
   // Left half of the wide ring: a big C open to the right.
   cee: { src: "/decor/waves/cee.webp", width: 1018, height: 1808 },
   // Right half of the wide ring: a big loop open to the left.
