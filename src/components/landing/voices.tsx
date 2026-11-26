@@ -32,7 +32,8 @@ const voices = [
   },
 ];
 
-// All three voices side by side: a quote, then who is speaking.
+// The three voices read as a thread: big statements, alternately indented,
+// with the gradient icon standing in for a portrait.
 export function Voices() {
   return (
     <section className="relative">
@@ -47,45 +48,46 @@ export function Voices() {
           </p>
         </div>
 
-        <ul className="mx-auto mt-14 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mx-auto mt-10 max-w-5xl divide-y divide-border sm:mt-12">
           {voices.map((voice, index) => {
             const Icon = voice.icon;
             return (
               <li
                 key={voice.id}
-                className={cn(index === 2 && "sm:col-span-2 lg:col-span-1")}
+                className={cn("py-8 sm:py-10", index % 2 ? "sm:pl-[14%]" : "sm:pr-[14%]")}
               >
-                <figure className="gradient-ring relative flex h-full flex-col rounded-3xl bg-card p-7 shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-8">
+                <figure className="flex items-start gap-4 sm:gap-6">
                   <span
-                    aria-hidden
-                    className="text-gradient-brand text-6xl leading-none font-black"
+                    className={cn(
+                      "grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)] sm:size-16",
+                      voice.tone,
+                    )}
                   >
-                    &ldquo;
+                    <Icon className="size-5 sm:size-7" strokeWidth={1.75} />
                   </span>
-                  <blockquote className="mt-3 text-[17px] leading-relaxed text-foreground/85">
-                    {voice.quote}
-                  </blockquote>
-                  <figcaption className="mt-auto flex items-center gap-4 pt-8">
-                    <span
-                      className={cn(
-                        "grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)]",
-                        voice.tone,
-                      )}
-                    >
-                      <Icon className="size-6" strokeWidth={1.75} />
-                    </span>
-                    <span>
-                      <span className="block text-lg font-bold">{voice.name}</span>
-                      <span className="mt-0.5 block text-sm text-foreground/70">
-                        {voice.role}
-                      </span>
-                    </span>
-                  </figcaption>
+                  <div className="min-w-0 pt-1 sm:pt-2">
+                    <blockquote>
+                      <p className="text-lg leading-snug font-semibold text-balance sm:text-2xl lg:text-[1.75rem] lg:leading-[1.3]">
+                        <span aria-hidden className="text-gradient-brand">
+                          &ldquo;
+                        </span>
+                        {voice.quote}
+                        <span aria-hidden className="text-gradient-brand">
+                          &rdquo;
+                        </span>
+                      </p>
+                    </blockquote>
+                    <figcaption className="mt-4 text-sm text-foreground/70 sm:text-[15px]">
+                      <span className="font-bold text-foreground">{voice.name}</span>
+                      <span aria-hidden> · </span>
+                      {voice.role}
+                    </figcaption>
+                  </div>
                 </figure>
               </li>
             );
           })}
-        </ul>
+        </ol>
       </div>
     </section>
   );
