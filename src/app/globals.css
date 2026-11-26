@@ -152,6 +152,17 @@
   text-wrap: balance;
 }
 
+/* Endless strip: the track holds three copies of its items and slides by one. */
+@utility animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
 /* Brand gradient as a fill (buttons, progress bars, avatars). */
 @utility bg-brand {
   background-image: var(--gradient-brand);

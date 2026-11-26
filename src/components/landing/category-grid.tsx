@@ -18,6 +18,7 @@ import {
   jobCategories,
   type CategoryIcon,
   type CategoryTone,
+  type JobCategory,
 } from "@/features/jobs/categories";
 import { cn } from "@/lib/utils";
 
@@ -35,39 +36,101 @@ const icons: Record<CategoryIcon, typeof CodeXml> = {
   layers: Layers,
 };
 
-// Gradient plus a glossy inner highlight and a glow in the same colour.
 const tones: Record<CategoryTone, string> = {
-  blue: "from-[#9ab8ff] to-[#3d6dff] shadow-[inset_0_12px_26px_rgb(255_255_255_/_0.35),0_24px_44px_-18px_rgb(61_109_255_/_0.6)]",
-  orange:
-    "from-[#ffd29a] to-[#ff9a3d] shadow-[inset_0_12px_26px_rgb(255_255_255_/_0.35),0_24px_44px_-18px_rgb(255_154_61_/_0.6)]",
-  purple:
-    "from-[#d4a9ff] to-[#8b4dff] shadow-[inset_0_12px_26px_rgb(255_255_255_/_0.35),0_24px_44px_-18px_rgb(139_77_255_/_0.6)]",
-  green:
-    "from-[#9af0c4] to-[#1fb56f] shadow-[inset_0_12px_26px_rgb(255_255_255_/_0.35),0_24px_44px_-18px_rgb(31_181_111_/_0.6)]",
-  pink: "from-[#f6c2ff] to-[#d77bff] shadow-[inset_0_12px_26px_rgb(255_255_255_/_0.35),0_24px_44px_-18px_rgb(215_123_255_/_0.6)]",
+  blue: "from-[#9ab8ff] to-[#3d6dff]",
+  orange: "from-[#ffd29a] to-[#ff9a3d]",
+  purple: "from-[#d4a9ff] to-[#8b4dff]",
+  green: "from-[#9af0c4] to-[#1fb56f]",
+  pink: "from-[#f6c2ff] to-[#d77bff]",
 };
 
-// Two tiles per row on phones, three on tablets and six on desktops. Eleven
-// disciplines never divide evenly, so the leftover row is centred by hand: the
-// odd tile on phones, the last pair on tablets, the second row of five on
-// desktops. Arbitrary grid-column values are kept apart from col-span at the
-// same breakpoint because tailwind-merge does not reconcile the two.
-const placement = (index: number) =>
-  index === 10
-    ? "[grid-column:2/span_2] sm:[grid-column:auto/span_2]"
-    : index === 9
-      ? "col-span-2 sm:[grid-column:2/span_2] lg:[grid-column:auto/span_2]"
-      : index === 6
-        ? "col-span-2 lg:[grid-column:2/span_2]"
-        : "col-span-2";
+const rows = [jobCategories.slice(0, 6), jobCategories.slice(6)];
+
+function CategoryPill({
+  category,
+  count,
+  hidden,
+}: {
+  category: JobCategory;
+  count: number;
+  hidden?: boolean;
+}) {
+  const Icon = icons[category.icon];
+  return (
+    <Link
+      href={`/jobs?q=${encodeURIComponent(category.q)}`}
+      tabIndex={hidden ? -1 : undefined}
+      className="group gradient-ring flex items-center gap-4 rounded-full bg-card py-2.5 pr-7 pl-2.5 shadow-soft transition-[transform,box-shadow] duration-300 outline-none hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/40"
+    >
+      <span
+        className={cn(
+          "grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)] transition-transform duration-300 group-hover:scale-105",
+          tones[category.tone],
+        )}
+      >
+        <Icon className="size-6" strokeWidth={1.75} />
+      </span>
+      <span className="whitespace-nowrap">
+        <span className="block text-[17px] leading-tight font-bold">
+          {category.title}
+        </span>
+        <span className="mt-1 block text-sm text-foreground/70">
+          {count} Job{count === 1 ? "" : "s"} Available
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+// One strip. The track holds the row three times so it is always wider than
+// the viewport, slides by exactly one copy, and pauses while the pointer or
+// keyboard focus is on it. Only the first copy is exposed to assistive tech.
+function Strip({
+  categories,
+  counts,
+  reverse,
+  duration,
+}: {
+  categories: JobCategory[];
+  counts: Record<string, number>;
+  reverse?: boolean;
+  duration: string;
+}) {
+  return (
+    <div className="overflow-x-clip [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] py-3 motion-reduce:overflow-x-auto">
+      <div
+        className={cn(
+          "flex w-max animate-marquee focus-within:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:animate-none",
+          reverse && "[animation-direction:reverse]",
+        )}
+        style={{ animationDuration: duration }}
+      >
+        {[0, 1, 2].map((copy) => (
+          <ul
+            key={copy}
+            aria-hidden={copy > 0 || undefined}
+            className="flex shrink-0 gap-4 pr-4 sm:gap-5 sm:pr-5"
+          >
+            {categories.map((category) => (
+              <li key={category.slug}>
+                <CategoryPill
+                  category={category}
+                  count={counts[category.slug] ?? 0}
+                  hidden={copy > 0}
+                />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
   return (
-    <section
-      id="categories"
-      className="relative mx-auto w-full max-w-[100rem] scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
-    >
-      <div className="relative mx-auto max-w-2xl text-center">
+    <section id="categories" className="relative scroll-mt-20 py-20 sm:py-28">
+      <div className="relative mx-auto max-w-2xl px-5 text-center sm:px-8">
         <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
           Explore Careers Across <span className="text-gradient">Every Field</span>
         </h2>
@@ -78,40 +141,12 @@ export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
         </p>
       </div>
 
-      <ul className="relative mx-auto mt-14 grid max-w-6xl grid-cols-4 gap-x-3 gap-y-10 sm:grid-cols-6 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-12">
-        {jobCategories.map((category, index) => {
-          const Icon = icons[category.icon];
-          const count = counts[category.slug] ?? 0;
-          return (
-            <li
-              key={category.slug}
-              className={cn("flex justify-center", placement(index))}
-            >
-              <Link
-                href={`/jobs?q=${encodeURIComponent(category.q)}`}
-                className="group flex w-full flex-col items-center rounded-3xl text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-              >
-                <span
-                  className={cn(
-                    "grid size-28 place-items-center rounded-[2rem] bg-gradient-to-br text-white transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-3 sm:size-32 lg:size-36",
-                    tones[category.tone],
-                  )}
-                >
-                  <Icon className="size-11 lg:size-12" strokeWidth={1.5} />
-                </span>
-                <span className="mt-5 text-[17px] leading-tight font-bold text-balance">
-                  {category.title}
-                </span>
-                <span className="mt-1.5 text-sm text-foreground/70">
-                  {count} Job{count === 1 ? "" : "s"} Available
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="relative mt-12 sm:mt-14">
+        <Strip categories={rows[0]} counts={counts} duration="70s" />
+        <Strip categories={rows[1]} counts={counts} duration="60s" reverse />
+      </div>
 
-      <div className="mt-14 flex justify-center">
+      <div className="mt-12 flex justify-center sm:mt-14">
         <Button asChild size="lg" className="h-12 px-9 text-[15px]">
           <Link href="/jobs">Explore All</Link>
         </Button>
