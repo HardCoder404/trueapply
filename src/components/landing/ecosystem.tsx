@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const stats = [
   {
@@ -21,6 +22,14 @@ const stats = [
   { value: "24/7", suffix: "", label: "AI career coach that knows your verified scores" },
 ];
 
+// Hairlines between the stats: pairs on tablets, all four on desktops.
+const divider = (index: number) =>
+  index % 2 === 1
+    ? "sm:border-l sm:border-white/10"
+    : index > 0
+      ? "lg:border-l lg:border-white/10"
+      : "";
+
 export function Ecosystem() {
   return (
     <section
@@ -34,13 +43,10 @@ export function Ecosystem() {
           With Ghost Jobs — Fast, Reliable, And Honest.
         </h2>
 
-        <dl className="mt-12 grid gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="flex flex-col rounded-3xl border border-white/10 bg-white/[0.04] px-6 py-8 sm:py-10"
-            >
-              <dd className="order-1 text-5xl font-bold tracking-tight sm:text-6xl">
+        <dl className="mt-12 grid gap-y-10 border-y border-white/10 py-10 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4 lg:py-12">
+          {stats.map((stat, index) => (
+            <div key={stat.label} className={cn("flex flex-col px-4", divider(index))}>
+              <dd className="order-1 text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
                 {stat.value}
                 {stat.suffix && (
                   <span className="ml-1 text-2xl font-medium text-[#a78bfa]">
@@ -48,7 +54,7 @@ export function Ecosystem() {
                   </span>
                 )}
               </dd>
-              <dt className="order-2 mt-4 text-sm leading-relaxed text-white/75">
+              <dt className="order-2 mx-auto mt-4 max-w-[17rem] text-sm leading-relaxed text-white/75 sm:text-[15px]">
                 {stat.label}
               </dt>
             </div>
