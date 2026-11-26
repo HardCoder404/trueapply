@@ -143,19 +143,33 @@ export const jobCategories: JobCategory[] = [
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
-const matchers = jobCategories.map((category) => ({
-  slug: category.slug,
-  pattern: new RegExp(`\\b(?:${category.keywords.map(escape).join("|")})\\b`, "i"),
-}));
+export const categoryMatchers = jobCategories.map((category) => {
+  const words = category.keywords.map(escape).join("|");
+  return {
+    slug: category.slug,
+    q: category.q,
+    pattern: new RegExp(`\\b(?:${words})\\b`, "i"),
+    // The same alternation for Postgres, which spells word boundaries \m and \M.
+    sqlPattern: `\\m(?:${words})\\M`,
+  };
+});
 
-export function countByCategory(jobs: Array<{ title: string; skills: string[] }>) {
+export type CategoryMatcher = (typeof categoryMatchers)[number];
+export type CategoryDoc = { title: string; skills: string[] };
+
+// A role belongs to a category when one of its keywords appears as a word in
+// the title or skills, or the category's own search term does. Descriptions
+// are left out on purpose: a backend role that mentions "the frontend team"
+// is not a frontend role. /jobs?q=<term> applies the same rule, so the grid
+// counts, the suggestion counts and the board agree.
+export function inCategory(matcher: CategoryMatcher, job: CategoryDoc) {
+  const text = `${job.title} ${job.skills.join(" ")}`;
+  return matcher.pattern.test(text) || text.toLowerCase().includes(matcher.q);
+}
+
+export function countByCategory(jobs: CategoryDoc[]) {
   const counts: Record<string, number> = {};
-  for (const { slug } of matchers) counts[slug] = 0;
-  for (const job of jobs) {
-    const haystack = `${job.title} ${job.skills.join(" ")}`;
-    for (const { slug, pattern } of matchers) {
-      if (pattern.test(haystack)) counts[slug] += 1;
-    }
-  }
+  for (const matcher of categoryMatchers)
+    counts[matcher.slug] = jobs.filter((job) => inCategory(matcher, job)).length;
   return counts;
 }

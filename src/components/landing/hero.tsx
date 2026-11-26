@@ -1,7 +1,6 @@
-import { MapPin, Search } from "lucide-react";
-
 import { WaveArt } from "@/components/decor/wave-art";
 import { Button } from "@/components/ui/button";
+import { SearchFields } from "@/features/jobs/components/search-fields";
 
 import { HeroCards } from "./hero-cards";
 
@@ -47,27 +46,7 @@ export function Hero() {
           role="search"
           className="mx-auto mt-10 flex max-w-3xl flex-col gap-2 rounded-[2rem] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
         >
-          <label className="flex min-w-0 flex-1 items-center gap-3 px-3 sm:px-0">
-            <Search className="size-5 shrink-0 text-foreground/70" />
-            <span className="sr-only">Job title or keyword</span>
-            <input
-              name="q"
-              placeholder="Job Title or Keyword"
-              autoComplete="off"
-              className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
-            />
-          </label>
-          <span aria-hidden className="hidden h-7 w-px bg-border sm:block" />
-          <label className="flex min-w-0 flex-1 items-center gap-3 px-3 sm:px-4">
-            <MapPin className="size-5 shrink-0 text-foreground/70" />
-            <span className="sr-only">Location</span>
-            <input
-              name="location"
-              placeholder="Location"
-              autoComplete="off"
-              className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
-            />
-          </label>
+          <SearchFields />
           <Button
             type="submit"
             size="lg"

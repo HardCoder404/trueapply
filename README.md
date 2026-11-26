@@ -64,6 +64,7 @@ src/
 │   ├── api/cron/      scheduled jobs (expiry, recruiter nudges)
 │   ├── api/applications/stream   live status updates (SSE)
 │   ├── api/coach/     career coach agent (streams NDJSON)
+│   ├── api/jobs/suggest   search typeahead for the job board (JSON)
 │   ├── (recruiter)/recruiter/talent   anonymous talent pool, matches, invitations
 │   ├── (recruiter)/recruiter/analytics   response time, time to hire, funnel, quality
 │   ├── (seeker)/seeker/insights   success rate, score history, percentiles, demand

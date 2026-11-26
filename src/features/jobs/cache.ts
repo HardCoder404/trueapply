@@ -7,8 +7,9 @@ import { eq } from "drizzle-orm";
 import { companyResponseStats } from "@/features/applications/queries";
 
 import { countByCategory } from "./categories";
-import { listOpenJobSummaries, listOpenJobs } from "./queries";
+import { listOpenJobDocs, listOpenJobs } from "./queries";
 import type { JobFilters } from "./schemas";
+import { buildVocabulary } from "./suggest";
 
 export const jobTag = (slug: string) => `job:${slug}`;
 export const sitemapTag = "jobs:sitemap";
@@ -62,10 +63,7 @@ export async function getCachedLanding() {
   cacheTag(boardTag);
   cacheLife("minutes");
 
-  const [board, summaries] = await Promise.all([
-    listOpenJobs({}),
-    listOpenJobSummaries(),
-  ]);
+  const [board, summaries] = await Promise.all([listOpenJobs({}), listOpenJobDocs()]);
   const featured = board.jobs.slice(0, 3);
   const responses = await companyResponseStats([
     ...new Set(featured.map((job) => job.companyId)),
@@ -76,6 +74,17 @@ export async function getCachedLanding() {
     counts: countByCategory(summaries),
     total: board.total,
   };
+}
+
+// Titles, skills, categories and locations of the open roles, with counts,
+// for the search suggestions. Shares the board tag so a publish or close
+// shows up in the typeahead at the same moment it shows up on the board.
+export async function getCachedVocabulary() {
+  "use cache";
+  cacheTag(boardTag);
+  cacheLife("minutes");
+
+  return buildVocabulary(await listOpenJobDocs());
 }
 
 export function revalidateBoard() {

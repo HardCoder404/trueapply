@@ -17,6 +17,7 @@ import { jobs } from "@/db/schema";
 import { companyResponseStats } from "@/features/applications/queries";
 import { lakhsToInr } from "@/lib/format";
 
+import { categoryMatchers } from "./categories";
 import type { CompanyHistory } from "./reality-score";
 import type { JobFilters } from "./schemas";
 
@@ -32,7 +33,24 @@ export async function listOpenJobs(filters: JobFilters) {
 
   if (filters.q) {
     const pattern = `%${filters.q}%`;
-    conditions.push(or(ilike(jobs.title, pattern), ilike(jobs.description, pattern))!);
+    const skillText = sql`array_to_string(${jobs.skills}, ' ')`;
+    // A category's own term ("frontend") means the category: its keywords as
+    // words in the title or skills, the way the category grid counts them,
+    // never a passing mention in a description.
+    const category = categoryMatchers.find((m) => m.q === filters.q!.toLowerCase());
+    conditions.push(
+      category
+        ? or(
+            ilike(jobs.title, pattern),
+            sql`${skillText} ilike ${pattern}`,
+            sql`(${jobs.title} || ' ' || ${skillText}) ~* ${category.sqlPattern}`,
+          )!
+        : or(
+            ilike(jobs.title, pattern),
+            ilike(jobs.description, pattern),
+            sql`${skillText} ilike ${pattern}`,
+          )!,
+    );
   }
   if (filters.location) conditions.push(ilike(jobs.location, `%${filters.location}%`));
   if (filters.remote) conditions.push(eq(jobs.remote, true));
@@ -56,10 +74,16 @@ export async function listOpenJobs(filters: JobFilters) {
   return { jobs: rows, total, page, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
-// Title and skills of every open role, for the landing-page category counts.
-export async function listOpenJobSummaries() {
+// Text of every open role, for the landing-page category counts and the
+// search suggestions vocabulary.
+export async function listOpenJobDocs() {
   return getDb()
-    .select({ title: jobs.title, skills: jobs.skills })
+    .select({
+      title: jobs.title,
+      description: jobs.description,
+      skills: jobs.skills,
+      location: jobs.location,
+    })
     .from(jobs)
     .where(and(...openJobConditions()));
 }

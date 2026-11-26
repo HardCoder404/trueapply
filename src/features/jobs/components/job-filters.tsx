@@ -1,7 +1,7 @@
-import { MapPin, Search } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+
+import { SearchFields } from "./search-fields";
 
 import type { JobFilters } from "../schemas";
 
@@ -11,29 +11,7 @@ export function JobFiltersForm({ filters }: { filters: JobFilters }) {
   return (
     <form method="get" action="/jobs" role="search" className="mx-auto w-full max-w-4xl">
       <div className="flex flex-col gap-2 rounded-[2rem] border border-border bg-card p-2 shadow-lift sm:flex-row sm:items-center sm:rounded-full sm:pl-5">
-        <label className="flex min-w-0 flex-1 items-center gap-3 px-3 sm:px-0">
-          <Search className="size-5 shrink-0 text-foreground/70" />
-          <span className="sr-only">Job title or keyword</span>
-          <input
-            name="q"
-            placeholder="Job Title or Keyword"
-            defaultValue={filters.q}
-            autoComplete="off"
-            className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
-          />
-        </label>
-        <span aria-hidden className="hidden h-7 w-px bg-border sm:block" />
-        <label className="flex min-w-0 flex-1 items-center gap-3 px-3 sm:px-4">
-          <MapPin className="size-5 shrink-0 text-foreground/70" />
-          <span className="sr-only">Location</span>
-          <input
-            name="location"
-            placeholder="Location"
-            defaultValue={filters.location}
-            autoComplete="off"
-            className="h-11 w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/70"
-          />
-        </label>
+        <SearchFields q={filters.q} location={filters.location} />
         <Button type="submit" size="lg" className="h-12 px-8 text-base sm:h-14 sm:px-10">
           Search
         </Button>
