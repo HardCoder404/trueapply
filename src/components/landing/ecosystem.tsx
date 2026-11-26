@@ -38,9 +38,9 @@ export function Ecosystem() {
     >
       <div className="ink-panel rounded-[2.5rem] px-5 py-14 text-center sm:px-10 sm:py-20 lg:px-14">
         <h2 className="mx-auto max-w-5xl text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-[2.5rem] lg:leading-[1.2]">
-          We&apos;ve Built A Trusted Ecosystem That Supports{" "}
-          <span className="text-gradient">Job Seekers And Recruiters</span> Who Are Done
-          With Ghost Jobs — Fast, Reliable, And Honest.
+          One Set Of Rules For{" "}
+          <span className="text-gradient">Job Seekers And Recruiters</span>, Written Into
+          Every Listing.
         </h2>
 
         <dl className="mt-12 grid gap-y-10 border-y border-white/10 py-10 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4 lg:py-12">
@@ -62,7 +62,7 @@ export function Ecosystem() {
         </dl>
 
         <Button asChild size="lg" className="mt-12 h-12 px-9 text-[15px] sm:mt-14">
-          <Link href="/register">Join Us Today</Link>
+          <Link href="/register">Create Your Account</Link>
         </Button>
       </div>
     </section>

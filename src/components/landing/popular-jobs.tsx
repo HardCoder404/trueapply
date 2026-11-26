@@ -28,11 +28,11 @@ export function PopularJobs({
     <section className="mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-3xl text-center">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-          Popular Jobs
+          Top-Scoring Open Roles
         </h2>
         <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
-          Verified companies are hiring now — and you could be their next great hire.
-          Every opening below shows its salary and Reality Score up front.
+          The open roles with the strongest Reality Scores right now. Salary and score are
+          shown up front, so you know exactly what you are applying to.
         </p>
         <nav
           aria-label="Quick filters"

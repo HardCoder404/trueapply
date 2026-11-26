@@ -30,13 +30,14 @@ export function Hero() {
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-[2.5rem] leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
-            Your Next Job Is
+            Land Real Jobs.
             <br />
-            Just <span className="text-gradient-hero">One Click</span> Away
+            <span className="text-gradient-hero">Hire Proven Talent.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/75 sm:text-base lg:text-[17px]">
-            Find opportunities that match your passion, not just your resume. Let&apos;s
-            build the career you deserve — starting today.
+            Apply to roles that show their salary and Reality Score, prove your skills in
+            a graded challenge and hear back within a week. Hiring? Post a verified role
+            and get applicants ranked by what they can do.
           </p>
         </div>
 

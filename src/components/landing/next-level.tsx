@@ -110,9 +110,9 @@ export function NextLevel() {
             How it works
           </p>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-            Next-Level Opportunities,
+            Prove, Apply, Hear Back.
             <br />
-            <span className="text-gradient">All In One Place</span>
+            <span className="text-gradient">No Black Holes.</span>
           </h2>
           <ol className="mt-10 space-y-7">
             {steps.map((step) => {

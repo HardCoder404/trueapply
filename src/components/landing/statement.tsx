@@ -6,10 +6,10 @@ export function Statement() {
           Why TrueApply
         </p>
         <p className="mx-auto mt-6 max-w-4xl text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl lg:text-[2.5rem] lg:leading-[1.2]">
-          We believe{" "}
-          <span className="text-gradient">creating a clearer path for job seekers</span>{" "}
-          and connecting employers with the right talent is essential for building a more
-          intelligent workforce in the future.
+          We believe hiring works when{" "}
+          <span className="text-gradient">both sides prove something</span>: companies
+          prove the role is real and candidates prove the skill is real. Nobody has to
+          take anyone&apos;s word for it.
         </p>
       </div>
     </section>

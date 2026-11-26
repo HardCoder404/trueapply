@@ -132,12 +132,12 @@ export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
     <section id="categories" className="relative scroll-mt-20 py-20 sm:py-28">
       <div className="relative mx-auto max-w-2xl px-5 text-center sm:px-8">
         <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-          Explore Careers Across <span className="text-gradient">Every Field</span>
+          Browse Roles Across <span className="text-gradient">Every Discipline</span>
         </h2>
         <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
-          Discover a wide range of roles across every engineering discipline — from
-          frontend and data to security and fintech. Find roles that match your skills,
-          and see the salary and Reality Score before you apply.
+          Eleven engineering disciplines, from frontend and data to security and fintech.
+          Every role in every one of them shows its salary and Reality Score before you
+          apply.
         </p>
       </div>
 

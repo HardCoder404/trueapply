@@ -33,12 +33,12 @@ export function Help() {
       <div className="ink-panel grid gap-12 rounded-[2.5rem] px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16 lg:px-16">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-            We&apos;re Here To Help
+            Still Have A Question?
           </h2>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75">
-            Have questions, feedback, or just want to say hi? The team is ready to support
-            you — whether you&apos;re a job seeker, a recruiter, or just curious about how
-            the Reality Score works.
+            TrueApply is built in public. Ask how the Reality Score works, report a
+            listing that looks wrong or request a feature, and the answer lands on the
+            project&apos;s GitHub where everyone can see it.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild size="lg" className="h-12 px-9 text-[15px]">

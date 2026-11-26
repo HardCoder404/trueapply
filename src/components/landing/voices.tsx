@@ -40,11 +40,13 @@ export function Voices() {
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-20 pb-10 sm:px-8 sm:pt-28 sm:pb-14">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-            What Our Users Say
+            True Jobs. True Skills.
+            <br />
+            True Hiring.
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
-            Three sides of hiring, one set of rules. Here is what each one gets out of
-            TrueApply.
+            Three promises, the same on every listing. Here is what each one means in
+            practice.
           </p>
         </div>
 
