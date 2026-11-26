@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LiveRefresh } from "@/features/applications/components/live-refresh";
 import { StageBadge } from "@/features/applications/components/stage-badge";
@@ -13,6 +14,7 @@ import {
   seekerApplicationsVersion,
 } from "@/features/applications/queries";
 import { requireRole } from "@/features/auth/queries";
+import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { recruiterResponseWindowDays } from "@/lib/constants";
 import { daysSince, formatDate } from "@/lib/format";
 
@@ -31,9 +33,9 @@ async function Applications() {
 
   if (!rows.length) {
     return (
-      <div className="rounded-2xl border border-border p-10 text-center">
-        <p className="font-medium">No applications yet.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="gradient-ring rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
+        <p className="text-xl font-bold tracking-tight">No applications yet.</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Take a role&apos;s challenges, then apply with the score.
         </p>
         <Button asChild className="mt-6 h-11 px-5 text-sm">
@@ -52,35 +54,44 @@ async function Applications() {
           const open =
             application.status !== "rejected" && application.status !== "offered";
           return (
-            <li key={application.id} className="rounded-2xl border border-border">
+            <li
+              key={application.id}
+              className="rounded-3xl border border-border bg-card shadow-soft"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
-                <div className="min-w-0">
-                  <h2 className="font-bold tracking-tight">
-                    <Link
-                      href={`/jobs/${application.job.slug}`}
-                      className="tap-target underline-offset-4 hover:underline"
-                    >
-                      {application.job.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {application.job.company.name} · applied{" "}
-                    {formatDate(application.appliedAt)}
-                    {application.skillScore != null &&
-                      ` · score ${application.skillScore}`}
-                  </p>
+                <div className="flex min-w-0 items-center gap-4">
+                  <CompanyMark name={application.job.company.name} />
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold tracking-tight">
+                      <Link
+                        href={`/jobs/${application.job.slug}`}
+                        className="tap-target transition-colors hover:text-primary"
+                      >
+                        {application.job.title}
+                      </Link>
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {application.job.company.name} · applied{" "}
+                      {formatDate(application.appliedAt)}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {application.skillScore != null && (
+                    <Badge variant="secondary" className="tabular-nums">
+                      Score {application.skillScore}
+                    </Badge>
+                  )}
                   <StageBadge stage={application.status} />
                 </div>
               </div>
 
-              <div className="grid gap-4 border-t p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
+              <div className="grid gap-5 border-t border-border p-5 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-6">
                 <div className="sm:w-44">
-                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {open ? "Since last update" : "Closed after"}
                   </p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
+                  <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
                     {waiting}
                     <span className="text-sm font-normal text-muted-foreground">
                       {" "}
@@ -88,7 +99,7 @@ async function Applications() {
                     </span>
                   </p>
                   {open && waiting >= recruiterResponseWindowDays && (
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-2 text-xs leading-relaxed text-warning-foreground">
                       Past the {recruiterResponseWindowDays}-day window. This company is
                       marked as a slow responder.
                     </p>
@@ -108,11 +119,9 @@ export default function ApplicationsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Applications
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Where each one stands.
+        <Badge className="h-7 px-3 font-semibold">Applications</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Where each one <span className="text-gradient-hero">stands</span>.
         </h1>
         <p className="mt-3 max-w-xl text-muted-foreground">
           Updates land here live, with the reason the company gave. No black holes.

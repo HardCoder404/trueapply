@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/features/auth/queries";
 import { Chat } from "@/features/coach/components/chat";
 import { CoachShell } from "@/features/coach/components/coach-shell";
@@ -59,11 +60,9 @@ export default function ConversationPage({ params }: ConversationPageProps) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Career coach
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Advice with receipts.
+        <Badge className="h-7 px-3 font-semibold">Career coach</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Advice with <span className="text-gradient-hero">receipts</span>.
         </h1>
       </div>
       <Suspense fallback={<DashboardSkeleton />}>

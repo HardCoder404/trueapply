@@ -7,6 +7,7 @@ import { BarList } from "@/components/charts/bar-list";
 import { LineChart } from "@/components/charts/line-chart";
 import { Stat } from "@/components/charts/stat";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { seekerInsights } from "@/features/analytics/queries";
 import { requireRole } from "@/features/auth/queries";
@@ -16,6 +17,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+const label = "h-7 px-3 font-semibold";
+
 async function Insights() {
   await connection();
   const account = await requireRole("seeker");
@@ -24,9 +27,9 @@ async function Insights() {
 
   if (!data.percentiles.length && !applications.total) {
     return (
-      <div className="rounded-2xl border border-border p-10 text-center">
-        <p className="font-medium">Nothing to measure yet.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="gradient-ring rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
+        <p className="text-xl font-bold tracking-tight">Nothing to measure yet.</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Take one graded challenge and this page fills with your standing, your progress
           and what the market pays for your skills.
         </p>
@@ -40,12 +43,9 @@ async function Insights() {
   return (
     <div className="space-y-10">
       <section aria-labelledby="apps-heading">
-        <h2
-          id="apps-heading"
-          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-        >
-          Applications
-        </h2>
+        <Badge asChild className={label}>
+          <h2 id="apps-heading">Applications</h2>
+        </Badge>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Sent" value={applications.total} />
           <Stat
@@ -71,18 +71,18 @@ async function Insights() {
 
       {data.percentiles.length > 0 && (
         <section aria-labelledby="standing-heading">
-          <h2
-            id="standing-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
-            Where you stand
-          </h2>
-          <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <Badge asChild className={label}>
+            <h2 id="standing-heading">Where you stand</h2>
+          </Badge>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.percentiles.map((p) => (
-              <li key={p.skill} className="bg-background p-5">
-                <p className="font-medium">{p.skill}</p>
+              <li
+                key={p.skill}
+                className="rounded-3xl border border-border bg-card p-5 shadow-soft"
+              >
+                <p className="font-semibold">{p.skill}</p>
                 <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">
-                  top {p.topPercent}%
+                  <span className="text-gradient-brand">top {p.topPercent}%</span>
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {p.score}/100 ·{" "}
@@ -98,23 +98,20 @@ async function Insights() {
 
       {data.history.length > 0 && (
         <section aria-labelledby="progress-heading">
-          <h2
-            id="progress-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
-            Progress per skill
-          </h2>
+          <Badge asChild className={label}>
+            <h2 id="progress-heading">Progress per skill</h2>
+          </Badge>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {data.history.map((row) => (
               <div
                 key={row.skill}
                 className="rounded-3xl border border-border bg-card p-5 shadow-soft"
               >
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-medium">{row.skill}</p>
-                  <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                <div className="flex items-center justify-between gap-4">
+                  <p className="font-semibold">{row.skill}</p>
+                  <Badge variant="secondary" className="tabular-nums">
                     {row.points.length} graded
-                  </p>
+                  </Badge>
                 </div>
                 <div className="mt-4">
                   <LineChart title={`${row.skill} score over time`} points={row.points} />
@@ -130,12 +127,9 @@ async function Insights() {
 
       {data.demand.length > 0 && (
         <section aria-labelledby="demand-heading">
-          <h2
-            id="demand-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
-            Market demand for your verified skills
-          </h2>
+          <Badge asChild className={label}>
+            <h2 id="demand-heading">Market demand</h2>
+          </Badge>
           <div className="mt-4 rounded-3xl border border-border bg-card p-5 shadow-soft">
             <BarList
               rows={data.demand.map((d) => ({
@@ -147,8 +141,8 @@ async function Insights() {
             />
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Open roles on TrueApply asking for each skill, with the median of their salary
-            bands. Ask the coach what to learn next.
+            Open roles on TrueApply asking for each of your verified skills, with the
+            median of their salary bands. Ask the coach what to learn next.
           </p>
         </section>
       )}
@@ -160,11 +154,9 @@ export default function InsightsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Insights
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Your numbers, in context.
+        <Badge className={label}>Insights</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Your numbers, <span className="text-gradient-hero">in context</span>.
         </h1>
       </div>
       <Suspense fallback={<DashboardSkeleton />}>

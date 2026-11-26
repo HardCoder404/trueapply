@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { retryEvaluation } from "@/features/challenges/actions";
@@ -18,6 +19,8 @@ export const metadata: Metadata = {
 };
 
 type ResultPageProps = PageProps<"/challenges/[id]/result">;
+
+const card = "rounded-3xl border border-border bg-card p-6 shadow-soft";
 
 async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
   await connection();
@@ -32,10 +35,10 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <Badge className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal">
           {challenge.job.company.name} · {challenge.job.title} · {challenge.skill}
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+        </Badge>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
           {challenge.title}
         </h1>
       </div>
@@ -49,13 +52,13 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           breakdown={submission.breakdown}
         />
       ) : submission.code ? (
-        <div className="rounded-2xl border border-border p-6">
-          <p className="font-medium">Grading did not complete.</p>
+        <div className={card}>
+          <p className="text-lg font-bold tracking-tight">Grading did not complete.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Your answer is saved. The grader was unavailable for a moment, so run it
             again.
           </p>
-          <form action={retryEvaluation} className="mt-4">
+          <form action={retryEvaluation} className="mt-5">
             <input type="hidden" name="challengeId" value={challenge.id} />
             <Button type="submit" className="h-11 px-5 text-sm">
               Grade again
@@ -63,8 +66,10 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           </form>
         </div>
       ) : (
-        <div className="rounded-2xl border border-border p-6">
-          <p className="font-medium">This attempt was closed without a submission.</p>
+        <div className={card}>
+          <p className="text-lg font-bold tracking-tight">
+            This attempt was closed without a submission.
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Each challenge allows one attempt.
           </p>
@@ -72,11 +77,12 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
       )}
 
       {submission.code && (
-        <details className="group rounded-2xl border border-border">
-          <summary className="cursor-pointer px-5 py-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <details className="group rounded-3xl border border-border bg-card shadow-soft">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             Your submission
+            <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>
-          <pre className="overflow-auto border-t p-5 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
+          <pre className="overflow-auto border-t border-border p-5 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
             {submission.code}
           </pre>
         </details>

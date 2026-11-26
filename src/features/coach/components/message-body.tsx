@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 const linkPattern =
   /\[([^\]]+)\]\((\/[^\s)]+|https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
 
+const linkClass = "font-medium text-primary underline underline-offset-4";
+
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
@@ -16,21 +18,11 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (label && href) {
       nodes.push(
         href.startsWith("/") ? (
-          <Link
-            key={key}
-            href={href}
-            className="underline underline-offset-4 hover:text-foreground"
-          >
+          <Link key={key} href={href} className={linkClass}>
             {label}
           </Link>
         ) : (
-          <a
-            key={key}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4 hover:text-foreground"
-          >
+          <a key={key} href={href} target="_blank" rel="noreferrer" className={linkClass}>
             {label}
           </a>
         ),
@@ -39,7 +31,10 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(<strong key={key}>{bold}</strong>);
     } else if (code) {
       nodes.push(
-        <code key={key} className="rounded bg-muted px-1 py-0.5 font-mono text-[13px]">
+        <code
+          key={key}
+          className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[13px]"
+        >
           {code}
         </code>,
       );
@@ -75,22 +70,22 @@ export function MessageBody({ text }: { text: string }) {
           return (
             <div
               key={blockIndex}
-              className="overflow-x-auto rounded-xl border border-border"
+              className="overflow-x-auto rounded-2xl border border-border"
             >
               <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
+                <thead className="bg-secondary/60">
+                  <tr className="border-b border-border">
                     {head.map((cell, cellIndex) => (
                       <th
                         key={cellIndex}
-                        className="px-3 py-2 text-left font-mono text-xs font-normal tracking-wide text-muted-foreground uppercase"
+                        className="px-3 py-2 text-left text-xs font-semibold text-muted-foreground"
                       >
                         {inline(cell, `${blockIndex}-h-${cellIndex}`)}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border">
                   {body.map((cells, rowIndex) => (
                     <tr key={rowIndex}>
                       {cells.map((cell, cellIndex) => (
@@ -112,7 +107,7 @@ export function MessageBody({ text }: { text: string }) {
           return (
             <Tag
               key={blockIndex}
-              className={`space-y-1.5 pl-5 ${ordered ? "list-decimal" : "list-disc"} marker:text-muted-foreground`}
+              className={`space-y-1.5 pl-5 ${ordered ? "list-decimal" : "list-disc"} marker:text-primary`}
             >
               {lines.map((line, lineIndex) => (
                 <li key={lineIndex}>
@@ -128,10 +123,7 @@ export function MessageBody({ text }: { text: string }) {
         const heading = block.match(/^#{1,3}\s+(.+)$/);
         if (heading) {
           return (
-            <p
-              key={blockIndex}
-              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-            >
+            <p key={blockIndex} className="pt-1 font-bold tracking-tight">
               {heading[1]}
             </p>
           );

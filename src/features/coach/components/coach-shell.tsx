@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CoachProvider, type ConversationSummary } from "./coach-context";
@@ -14,17 +15,18 @@ export function CoachShell({
 }) {
   return (
     <CoachProvider initialConversations={conversations} initialActiveId={activeId}>
-      <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
         <aside>
-          <details className="lg:hidden">
-            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <details className="group rounded-3xl border border-border bg-card shadow-soft lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               Conversations
+              <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
-            <div className="mt-3">
+            <div className="border-t border-border p-3">
               <ConversationList />
             </div>
           </details>
-          <div className="hidden lg:sticky lg:top-20 lg:block">
+          <div className="hidden lg:sticky lg:top-24 lg:block">
             <ConversationList />
           </div>
         </aside>

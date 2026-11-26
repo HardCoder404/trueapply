@@ -11,6 +11,7 @@ import {
   type ClipboardEvent,
 } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { submitChallenge, type SubmissionState } from "../actions";
@@ -102,11 +103,9 @@ export function SubmissionForm({
       <input type="hidden" name="challengeId" value={challengeId} />
       <input type="hidden" name="runOutput" value={runOutput} />
 
-      <div className="overflow-hidden rounded-2xl border border-border focus-within:border-ring">
-        <div className="flex items-center justify-between border-b px-3 py-1.5">
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {language ?? "written answer"}
-          </span>
+      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft focus-within:border-ring">
+        <div className="flex items-center justify-between border-b border-border px-4 py-2">
+          <Badge variant="secondary">{language ?? "written answer"}</Badge>
           {canRun && (
             <Button
               type="button"
@@ -134,7 +133,7 @@ export function SubmissionForm({
             onPaste={blockPaste}
             aria-label="Your answer"
             rows={14}
-            className="block w-full resize-y bg-background p-4 text-sm leading-relaxed outline-none"
+            className="block w-full resize-y bg-card p-4 text-sm leading-relaxed outline-none"
             placeholder="Write your answer here."
           />
         )}
@@ -156,16 +155,19 @@ export function SubmissionForm({
       )}
 
       {canRun && runOutput && (
-        <pre className="max-h-48 overflow-auto rounded-xl border border-border bg-card p-3 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
+        <pre className="max-h-48 overflow-auto rounded-2xl bg-secondary p-4 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
           {runOutput}
         </pre>
       )}
 
       {state?.errors?.answer?.[0] && (
-        <p className="text-sm text-muted-foreground">{state.errors.answer[0]}</p>
+        <p className="text-sm text-warning-foreground">{state.errors.answer[0]}</p>
       )}
       {state?.message && (
-        <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
+        <p
+          role="alert"
+          className="rounded-2xl bg-warning px-4 py-3 text-sm text-warning-foreground"
+        >
           {state.message}
         </p>
       )}

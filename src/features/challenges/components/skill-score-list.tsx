@@ -20,15 +20,20 @@ export function SkillScoreList({
     <ul className="flex flex-wrap gap-2">
       {scores.map((score) => (
         <li key={score.id}>
-          <Badge className="h-7 gap-1.5 px-3 font-normal">
+          <Badge className="h-8 gap-2 pr-1 pl-3 text-[13px]">
             {score.skill}
-            <span className="tabular-nums opacity-70">{score.score}</span>
+            <span className="grid h-6 min-w-6 place-items-center rounded-full bg-card px-1.5 text-[11px] font-bold tabular-nums">
+              {score.score}
+            </span>
           </Badge>
         </li>
       ))}
       {unverified.map((skill) => (
         <li key={skill}>
-          <Badge variant="outline" className="h-7 px-3 font-normal text-muted-foreground">
+          <Badge
+            variant="outline"
+            className="h-8 px-3 text-[13px] font-medium text-muted-foreground"
+          >
             {skill}
           </Badge>
         </li>

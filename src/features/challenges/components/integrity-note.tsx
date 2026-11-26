@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import type { IntegritySignals } from "@/db/schema";
 
 function minutes(seconds: number) {
@@ -19,33 +20,23 @@ export function IntegrityNote({
   const flagged = integrity.pasteAttempts > 0 || integrity.tabSwitches > 3;
 
   if (compact) {
-    return flagged ? (
-      <span className="rounded-full border border-dashed px-2 py-0.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-        Check
-      </span>
-    ) : null;
+    return flagged ? <Badge variant="warning">Check</Badge> : null;
   }
 
+  const cells = [
+    ["Active time", minutes(integrity.activeSeconds)],
+    ["Left the tab", `${integrity.tabSwitches}×`],
+    ["Paste attempts", String(integrity.pasteAttempts)],
+  ];
+
   return (
-    <dl className="grid grid-cols-3 gap-4 text-sm">
-      <div>
-        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Active time
-        </dt>
-        <dd className="mt-1 font-medium">{minutes(integrity.activeSeconds)}</dd>
-      </div>
-      <div>
-        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Left the tab
-        </dt>
-        <dd className="mt-1 font-medium">{integrity.tabSwitches}×</dd>
-      </div>
-      <div>
-        <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Paste attempts
-        </dt>
-        <dd className="mt-1 font-medium">{integrity.pasteAttempts}</dd>
-      </div>
+    <dl className="grid grid-cols-3 gap-3 text-sm">
+      {cells.map(([term, value]) => (
+        <div key={term} className="rounded-2xl bg-secondary px-3 py-2.5">
+          <dt className="text-xs font-medium text-muted-foreground">{term}</dt>
+          <dd className="mt-0.5 font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

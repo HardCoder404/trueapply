@@ -1,26 +1,32 @@
+import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
-
-import Link from "next/link";
-import { connection } from "next/server";
-
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ProfileCompletion } from "@/features/auth/components/profile-completion";
-import { seekerCompletion } from "@/features/auth/profile-completion";
 import { StageBadge } from "@/features/applications/components/stage-badge";
 import { listSeekerApplications } from "@/features/applications/queries";
+import { ProfileCompletion } from "@/features/auth/components/profile-completion";
+import { seekerCompletion } from "@/features/auth/profile-completion";
+import { requireRole } from "@/features/auth/queries";
+import { submissionStatusCopy } from "@/features/challenges/components/challenge-card";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import { listUserSkillScores, listUserSubmissions } from "@/features/challenges/queries";
+import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { countPendingInvites } from "@/features/talent/queries";
-import { requireRole } from "@/features/auth/queries";
 import { experienceLevelLabels } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   robots: { index: false },
 };
+
+const label = "h-7 px-3 font-semibold";
+const list =
+  "mt-4 divide-y divide-border rounded-3xl border border-border bg-card shadow-soft";
 
 async function SeekerDashboard() {
   await connection();
@@ -38,22 +44,23 @@ async function SeekerDashboard() {
   return (
     <div className="space-y-10">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Welcome
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Hi, {firstName}.
+        <Badge className={label}>Welcome back</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Hi, <span className="text-gradient-hero">{firstName}</span>.
         </h1>
         {profile?.headline && (
-          <p className="mt-2 text-muted-foreground">{profile.headline}</p>
+          <p className="mt-2 text-lg text-muted-foreground">{profile.headline}</p>
         )}
         {pendingInvites > 0 && (
-          <p className="mt-2">
-            <Link href="/seeker/invites" className="underline underline-offset-4">
-              {pendingInvites} interview invitation{pendingInvites === 1 ? "" : "s"}{" "}
-              waiting for your answer
-            </Link>
-          </p>
+          <Link
+            href="/seeker/invites"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 highlight-pill px-5 text-sm font-semibold"
+          >
+            <Sparkles className="size-4" />
+            {pendingInvites} interview invitation{pendingInvites === 1 ? "" : "s"} waiting
+            for your answer
+            <ArrowRight className="size-4" />
+          </Link>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild className="h-11 px-5 text-sm">
@@ -80,20 +87,17 @@ async function SeekerDashboard() {
           aria-labelledby="skills-heading"
           className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
         >
-          <div className="flex items-baseline justify-between gap-4">
-            <h2
-              id="skills-heading"
-              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-            >
-              Skills
-            </h2>
+          <div className="flex items-center justify-between gap-4">
+            <Badge asChild className={label}>
+              <h2 id="skills-heading">Skills</h2>
+            </Badge>
             {profile?.experienceLevel && (
-              <span className="text-sm text-muted-foreground">
+              <Badge variant="secondary">
                 {experienceLevelLabels[profile.experienceLevel]}
-              </span>
+              </Badge>
             )}
           </div>
-          <div className="mt-4">
+          <div className="mt-5">
             <SkillScoreList scores={scores} claimed={profile?.skills ?? []} />
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
@@ -105,28 +109,28 @@ async function SeekerDashboard() {
 
       {applications.length > 0 && (
         <section aria-labelledby="applications-heading">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2
-              id="applications-heading"
-              className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-            >
-              Applications
-            </h2>
+          <div className="flex items-center justify-between gap-4">
+            <Badge asChild className={label}>
+              <h2 id="applications-heading">Applications</h2>
+            </Badge>
             <Link
               href="/seeker/applications"
-              className="tap-target text-sm text-muted-foreground underline-offset-4 hover:underline"
+              className="tap-target text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               Track all
             </Link>
           </div>
-          <ul className="mt-4 divide-y rounded-2xl border border-border">
+          <ul className={list}>
             {applications.slice(0, 4).map((application) => (
-              <li
-                key={application.id}
-                className="flex items-center justify-between gap-4 p-4"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{application.job.title}</p>
+              <li key={application.id} className="flex items-center gap-4 p-4 sm:px-5">
+                <CompanyMark
+                  name={application.job.company.name}
+                  className="size-10 text-base"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold tracking-tight">
+                    {application.job.title}
+                  </p>
                   <p className="truncate text-sm text-muted-foreground">
                     {application.job.company.name}
                   </p>
@@ -140,27 +144,24 @@ async function SeekerDashboard() {
 
       {recent.length > 0 && (
         <section aria-labelledby="recent-heading">
-          <h2
-            id="recent-heading"
-            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-          >
-            Recent challenges
-          </h2>
-          <ul className="mt-4 divide-y rounded-2xl border border-border">
+          <Badge asChild className={label}>
+            <h2 id="recent-heading">Recent challenges</h2>
+          </Badge>
+          <ul className={list}>
             {recent.map((submission) => (
               <li
                 key={submission.id}
-                className="flex items-center justify-between gap-4 p-4"
+                className="flex items-center justify-between gap-4 p-4 sm:px-5"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium">
+                  <p className="truncate font-bold tracking-tight">
                     <Link
                       href={
                         submission.status === "started"
                           ? `/challenges/${submission.challengeId}`
                           : `/challenges/${submission.challengeId}/result`
                       }
-                      className="tap-target hover:underline"
+                      className="tap-target transition-colors hover:text-primary"
                     >
                       {submission.challenge.title}
                     </Link>
@@ -169,11 +170,19 @@ async function SeekerDashboard() {
                     {submission.challenge.job.title} · {submission.challenge.skill}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm tabular-nums">
-                  {submission.status === "evaluated"
-                    ? `${submission.score} / 100`
-                    : submission.status}
-                </span>
+                {submission.status === "evaluated" ? (
+                  <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
+                    {submission.score}
+                    <span className="text-sm font-normal text-muted-foreground">
+                      {" "}
+                      / 100
+                    </span>
+                  </span>
+                ) : (
+                  <Badge variant={submission.status === "failed" ? "outline" : "warning"}>
+                    {submissionStatusCopy[submission.status]}
+                  </Badge>
+                )}
               </li>
             ))}
           </ul>

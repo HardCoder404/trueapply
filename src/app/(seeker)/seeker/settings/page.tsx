@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerSettingsForm } from "@/features/settings/components/seeker-settings-form";
 
@@ -21,11 +22,9 @@ export default function SeekerSettingsPage() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Settings
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Your profile.
+        <Badge className="h-7 px-3 font-semibold">Settings</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Your <span className="text-gradient-hero">profile</span>.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           What companies and your public portfolio show. Email and password live in your

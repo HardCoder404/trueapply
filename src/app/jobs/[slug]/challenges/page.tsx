@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StageBadge } from "@/features/applications/components/stage-badge";
 import { getApplication } from "@/features/applications/queries";
@@ -21,6 +22,9 @@ export const metadata: Metadata = {
 };
 
 type ChallengesPageProps = PageProps<"/jobs/[slug]/challenges">;
+
+const note =
+  "rounded-3xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft";
 
 async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
   await connection();
@@ -37,7 +41,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
 
   if (account.role !== "seeker") {
     return (
-      <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+      <p className={note}>
         Challenges are for job seekers. You are signed in as a recruiter.
       </p>
     );
@@ -55,32 +59,32 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
     <>
       <Link
         href={`/jobs/${job.slug}`}
-        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         Back to the role
       </Link>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <Badge className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal">
             {job.company.name} · {job.title}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            Prove it, then apply.
+          </Badge>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Prove it, <span className="text-gradient-hero">then apply</span>.
           </h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
             Short work samples built from this role. Each one is graded on the spot and
             adds a verified score to your portfolio.
           </p>
         </div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <Badge variant="secondary" className="h-7 px-3 tabular-nums">
           {scored} / {challenges.length} scored
-        </p>
+        </Badge>
       </div>
 
       {(scored > 0 || application) && (
-        <div className="mt-8 flex flex-wrap items-center gap-3 rounded-3xl border border-border bg-card p-5 shadow-soft">
+        <div className="gradient-ring mt-8 flex flex-wrap items-center gap-3 rounded-3xl bg-card p-5 shadow-soft">
           {application ? (
             <>
               <StageBadge stage={application.status} />
@@ -94,7 +98,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
           ) : (
             <>
               <p className="text-sm">
-                <span className="font-medium">{scored} graded.</span>{" "}
+                <span className="font-semibold">{scored} graded.</span>{" "}
                 <span className="text-muted-foreground">
                   You can apply now, or do more to raise the score.
                 </span>
@@ -108,7 +112,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
       )}
 
       {challenges.length ? (
-        <div className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-border">
+        <div className="mt-8 grid gap-4">
           {challenges.map((challenge) => (
             <ChallengeCard
               key={challenge.id}
@@ -118,7 +122,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
           ))}
         </div>
       ) : (
-        <p className="mt-8 rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+        <p className={`mt-8 ${note}`}>
           The company has not generated challenges for this role yet. Check back soon.
         </p>
       )}

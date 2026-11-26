@@ -1,14 +1,18 @@
+import { MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
-import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
+import { Badge } from "@/components/ui/badge";
 import { getCachedPortfolio } from "@/features/challenges/cache";
+import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import { experienceLevelLabels, siteConfig } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 type PortfolioPageProps = PageProps<"/u/[handle]">;
+
+const label = "h-7 px-3 font-semibold";
 
 export async function generateMetadata({
   params,
@@ -34,28 +38,43 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
   return (
     <article className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Skill portfolio
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          {portfolio.name}
-        </h1>
-        {profile?.headline && (
-          <p className="mt-2 text-lg text-muted-foreground">{profile.headline}</p>
+        <Badge className={label}>Skill portfolio</Badge>
+        <div className="mt-5 flex items-center gap-4">
+          <span
+            aria-hidden
+            className="grid size-14 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-white shadow-glow sm:size-16 sm:text-2xl"
+          >
+            {portfolio.name.trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              {portfolio.name}
+            </h1>
+            {profile?.headline && (
+              <p className="mt-1 text-lg text-muted-foreground">{profile.headline}</p>
+            )}
+          </div>
+        </div>
+        {(profile?.location || profile?.experienceLevel) && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {profile.location && (
+              <Badge variant="secondary" className="h-7 px-3">
+                <MapPin data-icon="inline-start" />
+                {profile.location}
+              </Badge>
+            )}
+            {profile.experienceLevel && (
+              <Badge variant="secondary" className="h-7 px-3">
+                {experienceLevelLabels[profile.experienceLevel]}
+              </Badge>
+            )}
+          </div>
         )}
-        <p className="mt-3 text-sm text-muted-foreground">
-          {[
-            profile?.location,
-            profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
 
-        <section className="mt-10">
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Verified skills
-          </h2>
+        <section className="mt-10" aria-labelledby="verified-heading">
+          <Badge asChild className={label}>
+            <h2 id="verified-heading">Verified skills</h2>
+          </Badge>
           <div className="mt-4">
             <SkillScoreList
               scores={portfolio.skillScores}
@@ -68,10 +87,10 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
         </section>
 
         {profile?.bio && (
-          <section className="mt-10">
-            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              About
-            </h2>
+          <section className="mt-10" aria-labelledby="about-heading">
+            <Badge asChild className={label}>
+              <h2 id="about-heading">About</h2>
+            </Badge>
             <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line">
               {profile.bio}
             </p>
@@ -79,34 +98,28 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
         )}
       </div>
 
-      <aside className="h-fit rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-        <dl className="grid grid-cols-2 gap-5 text-sm">
+      <aside className="ink-panel h-fit rounded-3xl p-6 sm:p-7">
+        <dl className="grid grid-cols-2 gap-6">
           <div>
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Verified skills
-            </dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">
+            <dt className="text-xs font-medium text-white/60">Verified skills</dt>
+            <dd className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
               {portfolio.skillScores.length}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Challenges graded
-            </dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">
+            <dt className="text-xs font-medium text-white/60">Challenges graded</dt>
+            <dd className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
               {portfolio.evaluatedCount}
             </dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Last verified
-            </dt>
-            <dd className="mt-1 font-medium">
+            <dt className="text-xs font-medium text-white/60">Last verified</dt>
+            <dd className="mt-1 text-lg font-semibold">
               {latest ? formatDate(latest.verifiedAt) : "—"}
             </dd>
           </div>
         </dl>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-6 text-xs leading-relaxed text-white/60">
           Scores come from timed, one-attempt work samples graded against a rubric.
           Companies on {siteConfig.name} see the same numbers.
         </p>

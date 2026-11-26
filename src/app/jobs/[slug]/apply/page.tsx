@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ApplyForm } from "@/features/applications/components/apply-form";
 import { StageBadge } from "@/features/applications/components/stage-badge";
@@ -21,6 +22,8 @@ export const metadata: Metadata = {
 
 type ApplyPageProps = PageProps<"/jobs/[slug]/apply">;
 
+const card = "mt-8 rounded-3xl bg-card p-5 shadow-soft sm:p-6";
+
 async function Apply({ params }: Pick<ApplyPageProps, "params">) {
   await connection();
   const { slug } = await params;
@@ -33,7 +36,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
   if (!account) redirect("/onboarding");
   if (account.role !== "seeker") {
     return (
-      <p className="rounded-2xl border border-border p-8 text-center text-sm text-muted-foreground">
+      <p className="rounded-3xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
         Only job seekers can apply.
       </p>
     );
@@ -48,34 +51,44 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
     <div className="mx-auto w-full max-w-2xl">
       <Link
         href={`/jobs/${job.slug}`}
-        className="tap-target inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {job.title}
       </Link>
 
-      <p className="mt-6 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        {job.company.name} · {job.title}
-      </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        {existing ? "You have applied." : "Apply with your score."}
+      <div className="mt-4">
+        <Badge className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal">
+          {job.company.name} · {job.title}
+        </Badge>
+      </div>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        {existing ? (
+          <>
+            You have <span className="text-gradient-hero">applied</span>.
+          </>
+        ) : (
+          <>
+            Apply with your <span className="text-gradient-hero">score</span>.
+          </>
+        )}
       </h1>
 
       {existing ? (
-        <div className="mt-8 rounded-2xl border border-border p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className={`border border-border ${card}`}>
+          <div className="flex flex-wrap items-center gap-2">
             <StageBadge stage={existing.status} />
-            <span className="text-sm tabular-nums">
+            <Badge variant="secondary" className="tabular-nums">
               Skill score {existing.skillScore ?? "—"}
-            </span>
+            </Badge>
           </div>
           <Button asChild variant="outline" className="mt-6 h-11 px-5 text-sm">
             <Link href="/seeker/applications">Track this application</Link>
           </Button>
         </div>
       ) : challenges.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-border p-6">
-          <p className="font-medium">Complete a challenge first.</p>
+        <div className={`gradient-ring ${card}`}>
+          <p className="text-lg font-bold tracking-tight">Complete a challenge first.</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Applications here carry a verified score, so at least one graded challenge for
             this role is required.
@@ -86,29 +99,32 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
         </div>
       ) : (
         <>
-          <div className="mt-8 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                Your verified score
-              </h2>
+          <div className={`gradient-ring ${card}`}>
+            <div className="flex items-center justify-between gap-4">
+              <Badge asChild className="h-7 px-3 font-semibold">
+                <h2>Your verified score</h2>
+              </Badge>
               <span className="text-3xl font-bold tracking-tight tabular-nums">
-                {score}
-                <span className="text-base text-muted-foreground"> / 100</span>
+                <span className="text-gradient-brand">{score}</span>
+                <span className="text-base font-normal text-muted-foreground">
+                  {" "}
+                  / 100
+                </span>
               </span>
             </div>
-            <ul className="mt-4 divide-y text-sm">
+            <ul className="mt-5 divide-y divide-border text-sm">
               {challenges.map((challenge) => (
                 <li
                   key={challenge.title}
-                  className="flex items-center justify-between gap-4 py-2.5"
+                  className="flex items-center justify-between gap-4 py-3"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate">{challenge.title}</span>
+                    <span className="block truncate font-medium">{challenge.title}</span>
                     <span className="text-xs text-muted-foreground">
                       {challenge.skill}
                     </span>
                   </span>
-                  <span className="tabular-nums">{challenge.score}</span>
+                  <span className="font-semibold tabular-nums">{challenge.score}</span>
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import { Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -5,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { abandonChallenge } from "@/features/challenges/actions";
@@ -37,19 +39,29 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
     <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
       <div className="space-y-6">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            <Link href={`/jobs/${challenge.job.slug}`} className="hover:text-foreground">
+          <Badge
+            asChild
+            className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal"
+          >
+            <Link href={`/jobs/${challenge.job.slug}`}>
               {challenge.job.company.name} · {challenge.job.title}
             </Link>
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          </Badge>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
             {challenge.title}
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>{challenge.skill}</span>
-            <span>{challenge.difficulty}</span>
-            <span>{challenge.timeLimitMinutes} min</span>
-            <span className="inline-flex items-center gap-2 text-foreground">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Badge variant="secondary" className="h-7 px-3">
+              {challenge.skill}
+            </Badge>
+            <Badge variant="secondary" className="h-7 px-3 capitalize">
+              {challenge.difficulty}
+            </Badge>
+            <Badge variant="secondary" className="h-7 px-3 tabular-nums">
+              {challenge.timeLimitMinutes} min
+            </Badge>
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-foreground">
+              <Clock className="size-3.5" />
               Time left <ChallengeTimer endsAt={endsAt.toISOString()} />
             </span>
           </div>
@@ -59,16 +71,16 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
           {challenge.description}
         </div>
 
-        <div>
-          <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Graded on
-          </h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+          <Badge asChild className="h-7 px-3 font-semibold">
+            <h2>Graded on</h2>
+          </Badge>
+          <ul className="mt-3 space-y-2 text-sm">
             {challenge.rubric.map((item) => (
-              <li key={item} className="flex gap-2">
+              <li key={item} className="flex gap-2.5">
                 <span
                   aria-hidden
-                  className="mt-2 size-1 shrink-0 rounded-full bg-primary"
+                  className="mt-2 size-1.5 shrink-0 rounded-full bg-brand"
                 />
                 {item}
               </li>

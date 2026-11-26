@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { InviteCard } from "@/features/talent/components/invite-card";
@@ -22,9 +23,9 @@ async function Invites() {
 
   if (!rows.length) {
     return (
-      <div className="rounded-2xl border border-border p-10 text-center">
-        <p className="font-medium">No invitations yet.</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="gradient-ring rounded-3xl bg-card px-6 py-12 text-center shadow-soft">
+        <p className="text-xl font-bold tracking-tight">No invitations yet.</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           {discoverable
             ? "Companies find you through graded challenges. Every verified skill raises your odds."
             : "You are hidden from the talent pool. Turn on discovery in settings to receive invitations."}
@@ -51,11 +52,9 @@ export default function SeekerInvitesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Invitations
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Companies that came to you.
+        <Badge className="h-7 px-3 font-semibold">Invitations</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+          Companies that <span className="text-gradient-hero">came to you</span>.
         </h1>
         <p className="mt-3 max-w-xl text-muted-foreground">
           They saw your scores, not your name. Accept to reveal your profile and jump

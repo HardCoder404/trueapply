@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -156,19 +156,21 @@ export function Chat({
     <div className="flex min-h-[60vh] flex-col">
       <div className="flex-1 space-y-6">
         {empty && (
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-            <p className="font-medium">Ask about roles, pay, or what to learn.</p>
+          <div className="gradient-ring rounded-3xl bg-card p-5 shadow-soft sm:p-6">
+            <p className="text-lg font-bold tracking-tight">
+              Ask about roles, pay, or what to learn.
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Every answer is pulled from live postings and your verified scores, not from
               generic advice.
             </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {starters.map((starter) => (
                 <li key={starter}>
                   <button
                     type="button"
                     onClick={() => void send(starter)}
-                    className="w-full rounded-xl border border-border px-3 py-2.5 text-left text-sm transition-colors hover:border-foreground"
+                    className="min-h-11 w-full rounded-full border border-border bg-card px-4 py-2.5 text-left text-sm font-medium transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
                   >
                     {starter}
                   </button>
@@ -186,7 +188,7 @@ export function Chat({
           <div className="space-y-3">
             {streaming.status && (
               <p
-                className="text-xs font-semibold tracking-wider text-muted-foreground uppercase motion-safe:animate-pulse"
+                className="inline-flex h-7 items-center rounded-full bg-accent px-3 text-xs font-semibold text-accent-foreground motion-safe:animate-pulse"
                 aria-live="polite"
               >
                 {streaming.status}…
@@ -206,7 +208,10 @@ export function Chat({
         )}
 
         {error && (
-          <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
+          <p
+            role="alert"
+            className="rounded-2xl bg-warning px-4 py-3 text-sm text-warning-foreground"
+          >
             {error}
           </p>
         )}
@@ -214,7 +219,7 @@ export function Chat({
       </div>
 
       <form onSubmit={onSubmit} className="sticky bottom-0 mt-8 bg-background pt-3 pb-2">
-        <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-soft focus-within:border-ring">
+        <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-lift focus-within:border-ring">
           <label htmlFor="coach-input" className="sr-only">
             Message the coach
           </label>
@@ -234,7 +239,7 @@ export function Chat({
               left > 0 ? "Ask the coach…" : "Daily limit reached. Back tomorrow."
             }
             disabled={!!streaming || left <= 0}
-            className="min-h-11 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
+            className="min-h-11 flex-1 resize-none bg-transparent px-3 py-2 text-sm outline-none"
           />
           <Button
             type="submit"
@@ -246,7 +251,7 @@ export function Chat({
             <ArrowUp />
           </Button>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 px-2 text-xs text-muted-foreground">
           {left} message{left === 1 ? "" : "s"} left today. The coach reads your verified
           scores and live postings only.
         </p>
@@ -266,22 +271,30 @@ function Message({ message }: { message: ChatMessage }) {
     );
   }
   return (
-    <div className="max-w-[95%] space-y-3">
-      <MessageBody text={message.content} />
-      {message.sources?.length ? (
-        <ul className="flex flex-wrap gap-1.5">
-          {message.sources.map((source) => (
-            <li key={source.slug}>
-              <Link
-                href={`/jobs/${source.slug}`}
-                className="inline-flex h-7 items-center rounded-full border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-              >
-                {source.title} · {source.company}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+    <div className="flex max-w-[95%] gap-3">
+      <span
+        aria-hidden
+        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-brand text-white"
+      >
+        <Sparkles className="size-3.5" />
+      </span>
+      <div className="min-w-0 space-y-3">
+        <MessageBody text={message.content} />
+        {message.sources?.length ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {message.sources.map((source) => (
+              <li key={source.slug}>
+                <Link
+                  href={`/jobs/${source.slug}`}
+                  className="inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  {source.title} · {source.company}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
     </div>
   );
 }

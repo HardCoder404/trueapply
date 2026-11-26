@@ -15,7 +15,7 @@ export function ChallengeTimer({ endsAt }: { endsAt: string }) {
     () => null,
   );
 
-  if (seconds === null) return <span className="text-sm tabular-nums">--:--</span>;
+  if (seconds === null) return <span className="tabular-nums">--:--</span>;
 
   const minutes = Math.floor(seconds / 60);
   const label = `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -24,7 +24,7 @@ export function ChallengeTimer({ endsAt }: { endsAt: string }) {
     <span
       role="timer"
       aria-live="off"
-      className={`text-sm tabular-nums ${seconds === 0 ? "text-muted-foreground line-through" : seconds < 120 ? "animate-pulse" : ""}`}
+      className={`tabular-nums ${seconds === 0 ? "line-through opacity-60" : seconds < 120 ? "animate-pulse" : ""}`}
     >
       {label}
     </span>

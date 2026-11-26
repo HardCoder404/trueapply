@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import type { EvaluationBreakdown } from "@/db/schema";
 
 const dimensions: Array<{ key: keyof EvaluationBreakdown; label: string; max: number }> =
@@ -19,34 +20,34 @@ export function EvaluationSummary({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-      <div className="flex flex-col items-start justify-center rounded-3xl border border-border bg-card p-6 shadow-soft lg:w-56">
-        <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <div className="ink-panel flex flex-col items-start justify-center rounded-3xl p-6 sm:p-7 lg:w-60">
+        <span className="inline-flex h-7 items-center rounded-full bg-white/10 px-3 text-xs font-semibold">
           Skill score
         </span>
-        <span className="mt-2 text-6xl font-bold tracking-tight tabular-nums">
-          {score}
+        <span className="mt-4 text-6xl font-bold tracking-tight tabular-nums">
+          <span className="text-gradient">{score}</span>
         </span>
-        <span className="text-sm text-muted-foreground">out of 100</span>
+        <span className="mt-1 text-sm text-white/60">out of 100</span>
       </div>
 
       <div className="space-y-6">
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {dimensions.map(({ key, label, max }) => {
             const value = breakdown[key] as number;
             return (
-              <li key={key} className="space-y-1.5">
+              <li key={key} className="space-y-2">
                 <div className="flex items-baseline justify-between text-sm">
-                  <span>{label}</span>
+                  <span className="font-medium">{label}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {value} / {max}
                   </span>
                 </div>
                 <div
-                  className="h-1 w-full overflow-hidden rounded-full bg-muted"
+                  className="h-2 w-full overflow-hidden rounded-full bg-muted"
                   aria-hidden
                 >
                   <div
-                    className="h-full bg-brand"
+                    className="h-full rounded-full bg-brand"
                     style={{ width: `${(value / max) * 100}%` }}
                   />
                 </div>
@@ -58,25 +59,33 @@ export function EvaluationSummary({
         <p className="text-[15px] leading-relaxed">{feedback}</p>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Notes title="What worked" items={breakdown.strengths} />
-          <Notes title="What to tighten" items={breakdown.gaps} />
+          <Notes title="What worked" tone="success" items={breakdown.strengths} />
+          <Notes title="What to tighten" tone="warning" items={breakdown.gaps} />
         </div>
       </div>
     </div>
   );
 }
 
-function Notes({ title, items }: { title: string; items: string[] }) {
+function Notes({
+  title,
+  tone,
+  items,
+}: {
+  title: string;
+  tone: "success" | "warning";
+  items: string[];
+}) {
   if (!items.length) return null;
   return (
     <div>
-      <h3 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        {title}
-      </h3>
-      <ul className="mt-2 space-y-1.5 text-sm">
+      <Badge asChild variant={tone} className="h-7 px-3 font-semibold">
+        <h3>{title}</h3>
+      </Badge>
+      <ul className="mt-3 space-y-2 text-sm">
         {items.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
+          <li key={item} className="flex gap-2.5">
+            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
             {item}
           </li>
         ))}

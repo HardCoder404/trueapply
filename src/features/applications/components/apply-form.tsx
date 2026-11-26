@@ -28,7 +28,10 @@ export function ApplyForm({ slug }: { slug: string }) {
         <Textarea id="note" name="note" rows={3} maxLength={300} />
       </Field>
       {state?.message && (
-        <p role="alert" className="rounded-xl border border-border px-3 py-2 text-sm">
+        <p
+          role="alert"
+          className="rounded-2xl bg-warning px-4 py-3 text-sm text-warning-foreground"
+        >
           {state.message}
         </p>
       )}
