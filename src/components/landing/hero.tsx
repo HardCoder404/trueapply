@@ -25,7 +25,7 @@ export function Hero() {
       <WaveArt
         variant="crest"
         sizes="24rem"
-        className="absolute top-[54%] -right-12 hidden w-[18rem] lg:block xl:w-[22rem]"
+        className="absolute top-[52%] -right-10 hidden w-[20rem] lg:block xl:w-[24rem]"
       />
 
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
