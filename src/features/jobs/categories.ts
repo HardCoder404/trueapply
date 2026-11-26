@@ -19,6 +19,8 @@ export type JobCategory = {
   q: string;
   tone: CategoryTone;
   icon: CategoryIcon;
+  blurb: string;
+  skills: string[];
   keywords: string[];
 };
 
@@ -31,6 +33,8 @@ export const jobCategories: JobCategory[] = [
     q: "frontend",
     tone: "blue",
     icon: "code",
+    blurb: "Interfaces people touch every day, from design systems to performance work.",
+    skills: ["React", "TypeScript", "Next.js"],
     keywords: [
       "frontend",
       "front-end",
@@ -47,6 +51,8 @@ export const jobCategories: JobCategory[] = [
     q: "backend",
     tone: "orange",
     icon: "server",
+    blurb: "The services, queues and APIs that keep a product running under load.",
+    skills: ["Node.js", "Go", "PostgreSQL"],
     keywords: [
       "backend",
       "back-end",
@@ -65,6 +71,8 @@ export const jobCategories: JobCategory[] = [
     q: "data",
     tone: "purple",
     icon: "chart",
+    blurb: "Pipelines, warehouses and the analysis behind real decisions.",
+    skills: ["SQL", "Spark", "Airflow"],
     keywords: ["data", "analytics", "sql", "spark", "airflow", "etl", "warehouse"],
   },
   {
@@ -73,6 +81,9 @@ export const jobCategories: JobCategory[] = [
     q: "design",
     tone: "green",
     icon: "pen",
+    blurb:
+      "Shape the product itself: research, flows, prototypes and the calls behind them.",
+    skills: ["Figma", "UX research", "Prototyping"],
     keywords: ["design", "designer", "product manager", "figma", "ux", "ui/ux"],
   },
   {
@@ -81,6 +92,8 @@ export const jobCategories: JobCategory[] = [
     q: "devops",
     tone: "green",
     icon: "cloud",
+    blurb: "Infrastructure, deploys and reliability across the big cloud platforms.",
+    skills: ["AWS", "Kubernetes", "Terraform"],
     keywords: ["devops", "cloud", "aws", "gcp", "azure", "kubernetes", "docker", "sre"],
   },
   {
@@ -89,6 +102,8 @@ export const jobCategories: JobCategory[] = [
     q: "security",
     tone: "blue",
     icon: "shield",
+    blurb: "Find and fix the weak spots before anyone else does.",
+    skills: ["AppSec", "Pentesting", "SOC"],
     keywords: ["security", "appsec", "soc", "pentest", "compliance"],
   },
   {
@@ -97,6 +112,8 @@ export const jobCategories: JobCategory[] = [
     q: "mobile",
     tone: "pink",
     icon: "phone",
+    blurb: "Native and cross-platform apps for the phones people actually carry.",
+    skills: ["Flutter", "Kotlin", "Swift"],
     keywords: ["mobile", "android", "ios", "flutter", "react native", "swift", "kotlin"],
   },
   {
@@ -105,6 +122,8 @@ export const jobCategories: JobCategory[] = [
     q: "qa",
     tone: "pink",
     icon: "check",
+    blurb: "Test automation and release confidence for teams that ship often.",
+    skills: ["Playwright", "Cypress", "Selenium"],
     keywords: [
       "qa",
       "test",
@@ -121,6 +140,8 @@ export const jobCategories: JobCategory[] = [
     q: "machine learning",
     tone: "purple",
     icon: "brain",
+    blurb: "Models, evaluation and the plumbing that gets them into production.",
+    skills: ["PyTorch", "LLMs", "NLP"],
     keywords: ["machine learning", "ml", "ai", "llm", "nlp", "pytorch", "tensorflow"],
   },
   {
@@ -129,6 +150,8 @@ export const jobCategories: JobCategory[] = [
     q: "payments",
     tone: "orange",
     icon: "bank",
+    blurb: "Payments, ledgers and lending systems where correctness is everything.",
+    skills: ["UPI", "Ledgers", "KYC"],
     keywords: ["fintech", "payments", "banking", "upi", "lending", "ledger"],
   },
   {
@@ -137,6 +160,8 @@ export const jobCategories: JobCategory[] = [
     q: "full-stack",
     tone: "blue",
     icon: "layers",
+    blurb: "Own a feature end to end, from the database to the browser.",
+    skills: ["TypeScript", "React", "Node.js"],
     keywords: ["full-stack", "fullstack", "full stack", "typescript"],
   },
 ];
