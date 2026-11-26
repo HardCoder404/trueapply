@@ -79,7 +79,7 @@ function MobileMenu() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 transition-[background-color,backdrop-filter] duration-300 data-[scrolled=true]:bg-background/85 data-[scrolled=true]:backdrop-blur-md">
+    <header className="sticky top-0 z-40 transition-[background-color,backdrop-filter] duration-300 data-[scrolled=true]:bg-background/85 data-[scrolled=true]:backdrop-blur-md print:hidden">
       <HeaderScrollState />
       <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center justify-between px-5 sm:px-8 lg:h-[4.5rem]">
         <Wordmark />

@@ -69,7 +69,7 @@ const ticker = [
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden border-t">
+    <footer className="overflow-hidden border-t print:hidden">
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-14">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
           <div>

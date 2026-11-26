@@ -38,7 +38,6 @@ export const metadata: Metadata = {
 
 type ApplicantsPageProps = PageProps<"/recruiter/jobs/[id]/applicants">;
 
-
 function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters }) {
   return (
     <form
@@ -71,11 +70,7 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
       <label className="sr-only" htmlFor="level">
         Experience
       </label>
-      <Select
-        id="level"
-        name="level"
-        defaultValue={filters.level ?? ""}
-      >
+      <Select id="level" name="level" defaultValue={filters.level ?? ""}>
         <option value="">Any experience</option>
         {experienceLevels.map((level) => (
           <option key={level} value={level}>
@@ -86,11 +81,7 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
       <label className="sr-only" htmlFor="stage">
         Stage
       </label>
-      <Select
-        id="stage"
-        name="stage"
-        defaultValue={filters.stage ?? ""}
-      >
+      <Select id="stage" name="stage" defaultValue={filters.stage ?? ""}>
         <option value="">Any stage</option>
         {applicationStages.map((stage) => (
           <option key={stage} value={stage}>
@@ -224,6 +215,20 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                     <p className="mt-3 text-xs text-muted-foreground">
                       Applied {formatDate(application.appliedAt)}
                       {application.reason && ` · last reason: “${application.reason}”`}
+                      {profile?.resumeUrl && (
+                        <>
+                          {" · "}
+                          <a
+                            href={profile.resumeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tap-target font-medium text-primary underline-offset-4 hover:underline"
+                          >
+                            Resume
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </a>
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className="order-last flex basis-full items-center justify-between gap-4 border-t border-border pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">

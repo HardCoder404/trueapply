@@ -20,6 +20,14 @@ export const seekerSettingsSchema = z.object({
   experienceLevel: z.enum(experienceLevels, "Pick your experience level"),
   preferredRoles: z.array(z.string().trim().min(1).max(60)).max(5, "Keep it to 5 roles"),
   discoverable: z.boolean(),
+  resumeUrl: z
+    .union([
+      z.literal(""),
+      z
+        .url({ protocol: /^https?$/, error: "Use a full link starting with https://" })
+        .max(300, "Keep the link under 300 characters"),
+    ])
+    .transform((value) => value || null),
 });
 
 export const recruiterSettingsSchema = z.object({

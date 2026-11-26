@@ -53,6 +53,7 @@ export async function saveSeekerSettings(
       .getAll("preferredRoles")
       .filter((s): s is string => typeof s === "string"),
     discoverable: formData.get("discoverable") === "on",
+    resumeUrl: text(formData, "resumeUrl").trim(),
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
@@ -85,6 +86,7 @@ function profileValues(data: z.infer<typeof seekerSettingsSchema>) {
     experienceLevel: data.experienceLevel,
     preferredRoles: data.preferredRoles,
     discoverable: data.discoverable,
+    resumeUrl: data.resumeUrl,
   };
 }
 

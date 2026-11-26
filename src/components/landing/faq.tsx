@@ -15,7 +15,7 @@ const questions = [
   },
   {
     q: "Do I need a resume?",
-    a: "No. Your verified skill scores and public portfolio replace the keyword games. You can still describe what you have built in your profile, but nobody has to take your word for it.",
+    a: "Not to apply. Your verified scores and public portfolio carry the application, and companies see them before anything else. You can add a resume link to your profile for recruiters who want the full history, and print a CV from your portfolio that carries your verified scores.",
   },
   {
     q: "What happens if a recruiter never replies?",

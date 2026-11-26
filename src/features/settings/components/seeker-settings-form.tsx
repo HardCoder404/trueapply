@@ -138,6 +138,24 @@ export function SeekerSettingsForm({
               defaultValue={profile?.bio ?? ""}
             />
           </Field>
+
+          <Field
+            id="resumeUrl"
+            label="Resume link"
+            optional
+            hint="A Google Drive, Dropbox or personal-site link. Companies see it after your verified scores, once you have applied or taken their challenge. It never appears on your public portfolio."
+            error={errors.resumeUrl?.[0]}
+          >
+            <Input
+              id="resumeUrl"
+              name="resumeUrl"
+              type="url"
+              inputMode="url"
+              placeholder="https://"
+              defaultValue={profile?.resumeUrl ?? ""}
+              maxLength={300}
+            />
+          </Field>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Printer } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -120,9 +121,17 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
           </div>
         </dl>
         <p className="mt-6 text-xs leading-relaxed text-white/60">
-          Scores come from timed, one-attempt work samples graded against a rubric.
-          Companies on {siteConfig.name} see the same numbers.
+          Scores come from timed, one-attempt work samples graded against a rubric, then
+          defended in an explain-your-code round. Companies on {siteConfig.name} see the
+          same numbers.
         </p>
+        <Link
+          href={`/u/${portfolio.handle}/cv`}
+          className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          <Printer className="size-4" aria-hidden />
+          Printable CV
+        </Link>
       </aside>
     </article>
   );

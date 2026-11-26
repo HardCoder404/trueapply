@@ -255,3 +255,16 @@
   border-radius: 9999px;
   color: #0d0d14;
 }
+
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  main {
+    padding: 0 !important;
+  }
+  a {
+    text-decoration: none;
+  }
+}

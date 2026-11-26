@@ -83,6 +83,7 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
               skills: true,
               experienceLevel: true,
               location: true,
+              resumeUrl: true,
             },
           },
         },
