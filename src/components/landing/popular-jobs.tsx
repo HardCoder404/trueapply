@@ -1,10 +1,19 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { ResponseStats } from "@/features/applications/queries";
 import { JobCard } from "@/features/jobs/components/job-card";
 import type { JobWithCompany } from "@/features/jobs/types";
 import { cn } from "@/lib/utils";
+
+const quickFilters = [
+  { label: "All roles", href: "/jobs" },
+  { label: "Remote", href: "/jobs?remote=1" },
+  { label: "Frontend", href: "/jobs?q=frontend" },
+  { label: "Backend", href: "/jobs?q=backend" },
+  { label: "Data", href: "/jobs?q=data" },
+  { label: "Design", href: "/jobs?q=design" },
+];
 
 export function PopularJobs({
   jobs,
@@ -25,6 +34,20 @@ export function PopularJobs({
           Verified companies are hiring now — and you could be their next great hire.
           Every opening below shows its salary and Reality Score up front.
         </p>
+        <nav
+          aria-label="Quick filters"
+          className="mt-8 flex flex-wrap justify-center gap-2"
+        >
+          {quickFilters.map((filter) => (
+            <Link
+              key={filter.label}
+              href={filter.href}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              {filter.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
       <ul className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
@@ -34,6 +57,7 @@ export function PopularJobs({
               job={job}
               response={responses[job.companyId]}
               featured={index === 1}
+              tone={index === 1 ? "ink" : "card"}
             />
           </li>
         ))}
