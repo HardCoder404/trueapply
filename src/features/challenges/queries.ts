@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
@@ -12,7 +12,11 @@ import {
 
 export function listJobChallenges(jobId: string) {
   return getDb().query.challenges.findMany({
-    where: and(eq(challenges.jobId, jobId), eq(challenges.active, true)),
+    where: and(
+      eq(challenges.jobId, jobId),
+      eq(challenges.active, true),
+      isNull(challenges.liveForUserId),
+    ),
     orderBy: [asc(challenges.position)],
   });
 }
@@ -69,7 +73,12 @@ export async function submissionsForJob(jobId: string, userId: string) {
     .where(eq(challenges.jobId, jobId));
   const [allChallenges, rows] = await db.batch([
     db.query.challenges.findMany({
-      where: eq(challenges.jobId, jobId),
+      // The role's own challenges, plus a live round if it was sent to this
+      // candidate.
+      where: and(
+        eq(challenges.jobId, jobId),
+        or(isNull(challenges.liveForUserId), eq(challenges.liveForUserId, userId)),
+      ),
       orderBy: [
         desc(challenges.active),
         asc(challenges.createdAt),
@@ -110,6 +119,9 @@ export async function listJobSubmissions(jobId: string) {
           language: true,
           active: true,
           rubric: true,
+          mode: true,
+          answerKey: true,
+          liveForUserId: true,
         },
       },
       user: {
@@ -132,8 +144,13 @@ export async function listJobSubmissions(jobId: string) {
     byUser.set(row.userId, entry);
   }
 
+  // Ranked on the self-paced work everyone did; a live round is one
+  // candidate's extra reading.
   const best = (list: Row[]) =>
-    list.reduce((max, row) => Math.max(max, row.score ?? -1), -1);
+    list.reduce(
+      (max, row) => (row.challenge.liveForUserId ? max : Math.max(max, row.score ?? -1)),
+      -1,
+    );
   return [...byUser.values()].sort((a, b) => best(b.submissions) - best(a.submissions));
 }
 

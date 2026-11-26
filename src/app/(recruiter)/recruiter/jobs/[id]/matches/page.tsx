@@ -9,6 +9,7 @@ import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
+import { AiTag } from "@/features/challenges/components/ai-tag";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { rankCandidates } from "@/features/talent/actions";
 import { MatchFactors } from "@/features/talent/components/match-factors";
@@ -150,6 +151,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                         <li key={skill.skill}>
                           <Badge className="h-7 gap-1.5 px-3">
                             {skill.skill}
+                            {skill.mode === "ai_allowed" && <AiTag />}
                             <span className="tabular-nums opacity-70">{skill.score}</span>
                           </Badge>
                         </li>

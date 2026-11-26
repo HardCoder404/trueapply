@@ -18,6 +18,7 @@ import {
 } from "@/features/challenges/authorship";
 import { ChallengeTimer } from "@/features/challenges/components/challenge-timer";
 import { DefenseForm } from "@/features/challenges/components/defense-form";
+import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
 import { getChallenge, getSubmission, lastSnapshot } from "@/features/challenges/queries";
 
@@ -58,6 +59,8 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
   // A reload or a crashed tab picks up from the last autosave, not the
   // starter code.
   const draft = await lastSnapshot(submission.id);
+  const live = challenge.liveForUserId !== null;
+  const aiAllowed = challenge.mode === "ai_allowed";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
@@ -75,6 +78,8 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
             {challenge.title}
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            {live && <Badge className="h-7 px-3">Live round</Badge>}
+            {aiAllowed && <Badge className="h-7 px-3">AI allowed</Badge>}
             <Badge variant="secondary" className="h-7 px-3">
               {challenge.skill}
             </Badge>
@@ -90,6 +95,20 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
             </span>
           </div>
         </div>
+
+        {live && (
+          <p className="rounded-2xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
+            {challenge.job.company.name} asked for this live round. It was written for
+            this round, runs {challenge.timeLimitMinutes} minutes in one sitting, and the
+            result goes to this company only.
+          </p>
+        )}
+        {aiAllowed && (
+          <p className="rounded-2xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
+            AI tools are allowed on this one and pasting is on. You are graded on what you
+            catch and fix, and you still explain your answer afterwards in your own words.
+          </p>
+        )}
 
         <div className="text-[15px] leading-relaxed whitespace-pre-line">
           {challenge.description}
@@ -129,6 +148,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
         language={challenge.language}
         initialCode={draft?.code ?? challenge.starterCode ?? ""}
         restored={draft !== null && draft.code !== (challenge.starterCode ?? "")}
+        allowPaste={aiAllowed}
       />
     </div>
   );
@@ -146,9 +166,11 @@ function DefenseRound({
 }) {
   const total = defense.questions.length * defenseMinutesPerQuestion;
   const endsAt = new Date(defenseEndsAt(defense.askedAt, defense.questions.length));
+  // The round opened without questions because the writer was busy.
+  const pending = defense.questions.length === 0;
   const waiting = defense.answeredAt !== null;
   const expired = !waiting && defenseExpired(defense);
-  const open = !waiting && !expired;
+  const open = !pending && !waiting && !expired;
 
   return (
     <div className="space-y-8">
@@ -179,12 +201,26 @@ function DefenseRound({
           )}
         </div>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-pretty">
-          Your code is graded. Before that score counts, answer {defense.questions.length}{" "}
-          questions about it in your own words, within {total} minutes. Pasting is off and
-          leaving the tab is recorded. Nobody expects polish, only evidence that you know
-          what your own code does.
+          {pending
+            ? "Your code is graded. Before that score counts, you answer a few questions about it in your own words, against the clock."
+            : `Your code is graded. Before that score counts, answer ${defense.questions.length} questions about it in your own words, within ${total} minutes.`}{" "}
+          Pasting is off and leaving the tab is recorded. Nobody expects polish, only
+          evidence that you know what your own code does.
         </p>
       </div>
+
+      {pending && (
+        <div className={card}>
+          <p className="text-lg font-bold tracking-tight">
+            Your questions are not ready yet.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The question writer was busy when your code was graded. Fetch them when you
+            are ready. The clock starts only once they appear.
+          </p>
+          <PrepareDefenseButton challengeId={challenge.id} />
+        </div>
+      )}
 
       {waiting && (
         <div className={card}>

@@ -20,10 +20,15 @@ import { getDb } from "@/db";
 import { requireRole } from "@/features/auth/queries";
 import { countJobApplicantsQuery } from "@/features/applications/queries";
 import { regenerateChallenges } from "@/features/challenges/actions";
+import { AiTaskButton } from "@/features/challenges/components/ai-task-button";
 import {
   countJobSubmissionsQuery,
   listJobChallenges,
 } from "@/features/challenges/queries";
+import {
+  challengeLanguageLabels,
+  type ChallengeLanguage,
+} from "@/features/challenges/schemas";
 import { closeJob, publishJob } from "@/features/jobs/actions";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
@@ -158,6 +163,11 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
                       </Link>
                     </Button>
                   )}
+                  {job.status !== "archived" &&
+                    challenges.length > 0 &&
+                    !challenges.some((challenge) => challenge.mode === "ai_allowed") && (
+                      <AiTaskButton jobId={job.id} />
+                    )}
                   {job.status !== "archived" && (
                     <form action={regenerateChallenges}>
                       <input type="hidden" name="jobId" value={job.id} />
@@ -183,6 +193,9 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
                         {challenge.description}
                       </p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
+                        {challenge.mode === "ai_allowed" && (
+                          <Badge variant="outline">AI allowed</Badge>
+                        )}
                         <Badge>{challenge.skill}</Badge>
                         <Badge variant="secondary" className="capitalize">
                           {challenge.difficulty}
@@ -192,8 +205,10 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
                           {challenge.timeLimitMinutes} min
                         </Badge>
                         {challenge.language && (
-                          <Badge variant="outline" className="capitalize">
-                            {challenge.language}
+                          <Badge variant="outline">
+                            {challengeLanguageLabels[
+                              challenge.language as ChallengeLanguage
+                            ] ?? challenge.language}
                           </Badge>
                         )}
                       </div>

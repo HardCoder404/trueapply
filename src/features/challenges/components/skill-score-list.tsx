@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 
 import type { SkillScore } from "../types";
+import { AiTag } from "./ai-tag";
 
 export function SkillScoreList({
   scores,
@@ -22,6 +23,7 @@ export function SkillScoreList({
         <li key={score.id}>
           <Badge className="h-8 gap-2 pr-1 pl-3 text-[13px]">
             {score.skill}
+            {score.mode === "ai_allowed" && <AiTag />}
             <span className="grid h-6 min-w-6 place-items-center rounded-full bg-card px-1.5 text-[11px] font-bold tabular-nums">
               {score.score}
             </span>

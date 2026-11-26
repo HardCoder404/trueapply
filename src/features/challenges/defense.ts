@@ -1,4 +1,5 @@
 import { completeJson } from "@/lib/ai/groq";
+import type { ChallengeMode } from "@/lib/constants";
 
 import { defenseQuestionCount } from "./authorship";
 import { defenseGrading, defenseQuestions } from "./schemas";
@@ -33,6 +34,7 @@ type ChallengeContext = {
   description: string;
   skill: string;
   language: string | null;
+  mode?: ChallengeMode;
 };
 
 export async function generateDefenseQuestions({
@@ -48,6 +50,11 @@ export async function generateDefenseQuestions({
       `Task: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
       `Brief:\n${challenge.description.slice(0, 3000)}`,
       `Submission:\n${code.slice(0, 12000)}`,
+      ...(challenge.mode === "ai_allowed"
+        ? [
+            "The candidate was allowed to use AI tools on this task, so do not ask how they wrote it. Ask why a change they made was needed, and what the original draft did wrong on a concrete input.",
+          ]
+        : []),
     ].join("\n\n"),
     schema: defenseQuestions,
     maxTokens: 600,

@@ -16,16 +16,18 @@ import {
 } from "@/db/schema";
 import { embedOne } from "@/lib/ai/embeddings";
 
+import type { ChallengeMode } from "@/lib/constants";
+
 import { candidateLabel } from "./anonymous";
 import type { TalentFilters } from "./schemas";
 
 export const talentPageSize = 20;
 
-type VerifiedSkill = { skill: string; score: number };
+type VerifiedSkill = { skill: string; score: number; mode: ChallengeMode };
 
 const verifiedSkills = sql<
   VerifiedSkill[]
->`coalesce((select json_agg(json_build_object('skill', ss.skill, 'score', ss.score) order by ss.score desc) from skill_scores ss where ss.user_id = ${users.id}), '[]'::json)`;
+>`coalesce((select json_agg(json_build_object('skill', ss.skill, 'score', ss.score, 'mode', ss.mode) order by ss.score desc) from skill_scores ss where ss.user_id = ${users.id}), '[]'::json)`;
 const averageScore = sql<number>`(select coalesce(avg(ss.score), 0)::int from skill_scores ss where ss.user_id = ${users.id})`;
 const gradedCount = sql<number>`(select count(*)::int from submissions s where s.user_id = ${users.id} and s.status = 'evaluated')`;
 const hasVerified = sql`exists (select 1 from skill_scores ss where ss.user_id = ${users.id})`;
@@ -118,7 +120,11 @@ export const getCandidate = cache(async (userId: string) => {
     .select({ graded: gradedCount })
     .from(users)
     .where(eq(users.id, userId));
-  const verified = user.skillScores.map((s) => ({ skill: s.skill, score: s.score }));
+  const verified = user.skillScores.map((s) => ({
+    skill: s.skill,
+    score: s.score,
+    mode: s.mode,
+  }));
   return {
     id: user.id,
     label: candidateLabel(user.id),
@@ -158,7 +164,11 @@ export async function listJobMatches(jobId: string) {
   return rows.map((row) => ({
     ...row,
     label: candidateLabel(row.userId),
-    verified: row.user.skillScores.map((s) => ({ skill: s.skill, score: s.score })),
+    verified: row.user.skillScores.map((s) => ({
+      skill: s.skill,
+      score: s.score,
+      mode: s.mode,
+    })),
     profile: row.user.seekerProfile,
   }));
 }

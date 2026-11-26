@@ -4,8 +4,10 @@ import { getDb } from "@/db";
 import { skillScores, submissions, users, type Defense } from "@/db/schema";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 import { GroqUnavailableError } from "@/lib/ai/groq";
+import type { ChallengeMode } from "@/lib/constants";
 
 import {
+  aiAllowedAuthorship,
   authorshipScore,
   defensePenalty,
   defenseStaleMs,
@@ -22,22 +24,27 @@ type ChallengeContext = {
   description: string;
   skill: string;
   language: string | null;
+  mode: ChallengeMode;
+  liveForUserId: string | null;
 };
 
+// The best score per skill wins, and it carries the track it was earned on.
 export async function recordSkillScore(
   userId: string,
   skill: string,
   score: number,
   challengeId: string,
+  mode: ChallengeMode,
 ) {
   await getDb()
     .insert(skillScores)
-    .values({ userId, skill, score, challengeId })
+    .values({ userId, skill, score, challengeId, mode })
     .onConflictDoUpdate({
       target: [skillScores.userId, skillScores.skill],
       set: {
         score: sql`greatest(${skillScores.score}, excluded.score)`,
         challengeId: sql`case when excluded.score >= ${skillScores.score} then excluded.challenge_id else ${skillScores.challengeId} end`,
+        mode: sql`case when excluded.score >= ${skillScores.score} then excluded.mode else ${skillScores.mode} end`,
         verifiedAt: sql`now()`,
       },
     });
@@ -81,18 +88,25 @@ export async function settleSubmission({
   if (row.code && row.submittedAt)
     points.push({ chars: row.code.length, takenAt: row.submittedAt });
 
-  const authorship = authorshipScore({
-    process: processScore(row.integrity),
-    flow: flowScore(points),
-    defense: defense ? (defense.score ?? 0) : null,
-  });
+  const round = defense ? (defense.score ?? 0) : null;
+  const authorship =
+    challenge.mode === "ai_allowed"
+      ? aiAllowedAuthorship(round)
+      : authorshipScore({
+          process: processScore(row.integrity),
+          flow: flowScore(points),
+          defense: round,
+        });
   const score = verifiedScore(codeScore, authorship);
 
   await db
     .update(submissions)
     .set({ status: "evaluated", score, codeScore, authorship, defense })
     .where(eq(submissions.id, submissionId));
-  await recordSkillScore(userId, challenge.skill, score, challenge.id);
+  // A live round is a separate reading for one company. It sits beside the
+  // application and leaves the portfolio alone.
+  if (!challenge.liveForUserId)
+    await recordSkillScore(userId, challenge.skill, score, challenge.id, challenge.mode);
 }
 
 function skipped(defense: Defense): Defense {
@@ -153,7 +167,7 @@ export async function gradeDefenseAndSettle({
 }
 
 // Defences nobody came back to: answered but never graded (grader was down),
-// or never answered at all. Called by the expiry cron.
+// never answered, or never given their questions. Called by the expiry cron.
 export async function settleStaleDefenses(now = new Date()) {
   const db = getDb();
   const cutoff = new Date(now.getTime() - defenseStaleMs).toISOString();
@@ -174,24 +188,27 @@ export async function settleStaleDefenses(now = new Date()) {
   let settled = 0;
   for (const row of rows) {
     if (!row.defense || row.codeScore == null) continue;
-    const ok = row.defense.answeredAt
-      ? await gradeDefenseAndSettle({
-          submissionId: row.id,
-          userId: row.userId,
-          challenge: row.challenge,
-          codeScore: row.codeScore,
-          code: row.code ?? "",
-          defense: row.defense,
-        })
-      : (await settleSubmission({
-          submissionId: row.id,
-          userId: row.userId,
-          challenge: row.challenge,
-          codeScore: row.codeScore,
-          defense: skipped(row.defense),
-        }),
-        true);
-    if (ok) settled += 1;
+    const base = {
+      submissionId: row.id,
+      userId: row.userId,
+      challenge: row.challenge,
+      codeScore: row.codeScore,
+    };
+    if (row.defense.answeredAt) {
+      const graded = await gradeDefenseAndSettle({
+        ...base,
+        code: row.code ?? "",
+        defense: row.defense,
+      });
+      if (!graded) continue;
+    } else if (row.defense.questions.length) {
+      await settleSubmission({ ...base, defense: skipped(row.defense) });
+    } else {
+      // The questions never got written in a whole day. That is on us, so the
+      // submission settles on the attempt alone instead of scoring a zero round.
+      await settleSubmission({ ...base, defense: null });
+    }
+    settled += 1;
   }
   return settled;
 }

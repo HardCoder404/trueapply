@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/features/auth/queries";
+import { AiTag } from "@/features/challenges/components/ai-tag";
 import { listCompanyJobs } from "@/features/jobs/queries";
 import { InviteForm } from "@/features/talent/components/invite-form";
 import {
@@ -117,6 +118,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
                 <li key={skill.skill}>
                   <Badge className="h-7 gap-1.5 px-3">
                     {skill.skill}
+                    {skill.mode === "ai_allowed" && <AiTag />}
                     <span className="tabular-nums opacity-70">{skill.score}</span>
                   </Badge>
                 </li>

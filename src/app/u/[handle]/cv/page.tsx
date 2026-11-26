@@ -87,7 +87,14 @@ async function Cv({ params }: Pick<CvPageProps, "params">) {
             <tbody className="divide-y divide-border">
               {portfolio.skillScores.map((score) => (
                 <tr key={score.id}>
-                  <td className="py-2.5 font-medium">{score.skill}</td>
+                  <td className="py-2.5 font-medium">
+                    {score.skill}
+                    {score.mode === "ai_allowed" && (
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        AI tools allowed
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2.5 text-right font-semibold tabular-nums">
                     {score.score}
                     <span className="font-normal text-muted-foreground"> / 100</span>

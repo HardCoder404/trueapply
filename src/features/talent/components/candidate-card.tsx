@@ -2,6 +2,7 @@ import { UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { AiTag } from "@/features/challenges/components/ai-tag";
 import { experienceLevelLabels } from "@/lib/constants";
 
 import type { TalentRow } from "../queries";
@@ -60,6 +61,7 @@ export function CandidateCard({
           <li key={skill.skill}>
             <Badge className="gap-1.5">
               {skill.skill}
+              {skill.mode === "ai_allowed" && <AiTag />}
               <span className="tabular-nums opacity-70">{skill.score}</span>
             </Badge>
           </li>

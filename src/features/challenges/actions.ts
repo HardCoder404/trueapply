@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -14,13 +14,14 @@ import { GroqUnavailableError } from "@/lib/ai/groq";
 
 import { generateDefenseQuestions } from "./defense";
 import { evaluateSubmission } from "./evaluator";
-import { generateChallenges } from "./generator";
+import { generateAiReviewChallenge, generateChallenges } from "./generator";
 import {
   countJobSubmissions,
   getChallenge,
   getSubmission,
   getSubmissionForCompany,
   lastSnapshot,
+  listJobChallenges,
   listSnapshots,
 } from "./queries";
 import {
@@ -30,7 +31,7 @@ import {
   submissionSchema,
 } from "./schemas";
 import { defenseExpired } from "./authorship";
-import { gradeDefenseAndSettle, settleSubmission } from "./settle";
+import { gradeDefenseAndSettle } from "./settle";
 
 export type SubmissionState = {
   errors?: Record<string, string[] | undefined>;
@@ -72,6 +73,16 @@ export async function createChallengesForJob(job: {
   return generated.length;
 }
 
+// What regenerating replaces: the generated set. Briefs the company wrote and
+// live rounds already sent to a candidate stay.
+function generatedForJob(jobId: string) {
+  return and(
+    eq(challenges.jobId, jobId),
+    eq(challenges.custom, false),
+    isNull(challenges.liveForUserId),
+  );
+}
+
 export async function regenerateChallenges(formData: FormData) {
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;
@@ -81,16 +92,44 @@ export async function regenerateChallenges(formData: FormData) {
 
   const db = getDb();
   if ((await countJobSubmissions(job.id)) > 0) {
-    await db
-      .update(challenges)
-      .set({ active: false })
-      .where(and(eq(challenges.jobId, job.id), eq(challenges.custom, false)));
+    await db.update(challenges).set({ active: false }).where(generatedForJob(job.id));
   } else {
-    await db
-      .delete(challenges)
-      .where(and(eq(challenges.jobId, job.id), eq(challenges.custom, false)));
+    await db.delete(challenges).where(generatedForJob(job.id));
   }
   await createChallengesForJob(job);
+
+  revalidatePath(`/recruiter/jobs/${job.id}`);
+  revalidatePath(`/jobs/${job.slug}/challenges`);
+  redirect(`/recruiter/jobs/${job.id}`);
+}
+
+// Adds one task from the AI-allowed track to a role: a draft an assistant
+// wrote, with planted defects for the candidate to find.
+export async function addAiChallenge(
+  _previous: SubmissionState,
+  formData: FormData,
+): Promise<SubmissionState> {
+  const { isAuthenticated } = await auth();
+  const account = isAuthenticated ? await getCurrentUser() : null;
+  const company = account?.role === "recruiter" ? account.company : null;
+  const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
+  if (!job || job.status === "archived")
+    return { message: "This role cannot take new challenges." };
+
+  const existing = await listJobChallenges(job.id);
+  if (!existing.some((challenge) => challenge.mode === "ai_allowed")) {
+    let task: Awaited<ReturnType<typeof generateAiReviewChallenge>>;
+    try {
+      task = await generateAiReviewChallenge(job);
+    } catch (error) {
+      if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
+        throw error;
+      return { message: "The task writer is busy. Try again in a moment." };
+    }
+    await getDb()
+      .insert(challenges)
+      .values({ ...task, jobId: job.id, position: existing.length });
+  }
 
   revalidatePath(`/recruiter/jobs/${job.id}`);
   revalidatePath(`/jobs/${job.slug}/challenges`);
@@ -100,7 +139,13 @@ export async function regenerateChallenges(formData: FormData) {
 export async function startChallenge(formData: FormData) {
   const account = await seekerAccount();
   const challenge = await getChallenge(text(formData, "challengeId"));
-  if (!account || !challenge || !challenge.active || challenge.job.status !== "open")
+  if (!account || !challenge || !challenge.active) return;
+
+  // A live round belongs to one candidate, and stays open to them after the
+  // role stops taking new applicants.
+  const live = challenge.liveForUserId !== null;
+  if (live && challenge.liveForUserId !== account.id) return;
+  if (live ? challenge.job.status === "archived" : challenge.job.status !== "open")
     return;
 
   const existing = await getSubmission(challenge.id, account.id);
@@ -113,10 +158,26 @@ export async function startChallenge(formData: FormData) {
   redirect(`/challenges/${challenge.id}`);
 }
 
+type LoadedChallenge = NonNullable<Awaited<ReturnType<typeof getChallenge>>>;
+
+// The questions for the explain-your-code round, or null when the writer is
+// unavailable.
+async function writeQuestions(challenge: LoadedChallenge, code: string) {
+  try {
+    return await generateDefenseQuestions({ challenge, code });
+  } catch (error) {
+    if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
+      throw error;
+    return null;
+  }
+}
+
+const asked = (questions: string[]) =>
+  questions.map((question) => ({ question, answer: null, score: null, note: null }));
+
 async function gradeAndStore(
   submissionId: string,
-  challenge: NonNullable<Awaited<ReturnType<typeof getChallenge>>>,
-  userId: string,
+  challenge: LoadedChallenge,
   answer: string,
   runOutput: string | null,
 ) {
@@ -133,42 +194,22 @@ async function gradeAndStore(
       .where(eq(submissions.id, submissionId));
 
     // The code is graded; now the candidate has to explain it. If the
-    // question writer is down, settle on the attempt signals alone rather
-    // than leave them waiting on our outage.
-    let questions: string[] | null = null;
-    try {
-      questions = await generateDefenseQuestions({ challenge, code: answer });
-    } catch (error) {
-      if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
-        throw error;
-    }
-    if (questions) {
-      const defense: Defense = {
-        questions: questions.map((question) => ({
-          question,
-          answer: null,
-          score: null,
-          note: null,
-        })),
-        askedAt: new Date().toISOString(),
-        answeredAt: null,
-        integrity: null,
-        score: null,
-        summary: null,
-      };
-      await db
-        .update(submissions)
-        .set({ status: "defending", defense })
-        .where(eq(submissions.id, submissionId));
-    } else {
-      await settleSubmission({
-        submissionId,
-        userId,
-        challenge,
-        codeScore: result.score,
-        defense: null,
-      });
-    }
+    // question writer is down the round still opens, without questions, and
+    // the candidate fetches them when the writer is back (prepareDefense).
+    // Skipping the round instead would let a busy model wave everyone through.
+    const questions = await writeQuestions(challenge, answer);
+    const defense: Defense = {
+      questions: asked(questions ?? []),
+      askedAt: new Date().toISOString(),
+      answeredAt: null,
+      integrity: null,
+      score: null,
+      summary: null,
+    };
+    await db
+      .update(submissions)
+      .set({ status: "defending", defense })
+      .where(eq(submissions.id, submissionId));
     return true;
   } catch (error) {
     if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
@@ -222,13 +263,7 @@ export async function submitChallenge(
     })
     .where(eq(submissions.id, submission.id));
 
-  await gradeAndStore(
-    submission.id,
-    challenge,
-    account.id,
-    parsed.data.answer,
-    runOutput,
-  );
+  await gradeAndStore(submission.id, challenge, parsed.data.answer, runOutput);
 
   revalidatePath("/seeker/dashboard");
   // Graded submissions continue on the challenge page with the defence round;
@@ -253,7 +288,8 @@ export async function submitDefense(
   ) {
     return { message: "There is no defence round waiting on this challenge." };
   }
-  if (submission.defense.answeredAt) redirect(`/challenges/${challenge.id}`);
+  if (submission.defense.answeredAt || !submission.defense.questions.length)
+    redirect(`/challenges/${challenge.id}`);
 
   // Answers that arrive after the deadline (plus grace) do not count.
   const expired = defenseExpired(submission.defense);
@@ -291,6 +327,42 @@ export async function submitDefense(
   );
 }
 
+// Fetches the questions for a round that opened without them because the
+// writer was busy. The clock starts once they exist.
+export async function prepareDefense(
+  _previous: SubmissionState,
+  formData: FormData,
+): Promise<SubmissionState> {
+  const account = await seekerAccount();
+  const challenge = await getChallenge(text(formData, "challengeId"));
+  if (!account || !challenge) return { message: "Sign in as a job seeker to continue." };
+
+  const submission = await getSubmission(challenge.id, account.id);
+  if (
+    !submission ||
+    submission.status !== "defending" ||
+    !submission.defense ||
+    !submission.code
+  ) {
+    return { message: "There is no defence round waiting on this challenge." };
+  }
+  if (submission.defense.questions.length) redirect(`/challenges/${challenge.id}`);
+
+  const questions = await writeQuestions(challenge, submission.code);
+  if (!questions) return { message: "Still busy. Give it a moment and try again." };
+
+  const defense: Defense = {
+    ...submission.defense,
+    questions: asked(questions),
+    askedAt: new Date().toISOString(),
+  };
+  await getDb()
+    .update(submissions)
+    .set({ defense })
+    .where(eq(submissions.id, submission.id));
+  redirect(`/challenges/${challenge.id}`);
+}
+
 // Settles a defence that is answered but ungraded (the grader was down) or
 // that ran out of time without answers.
 export async function finalizeDefense(formData: FormData) {
@@ -306,6 +378,7 @@ export async function finalizeDefense(formData: FormData) {
     submission.codeScore == null
   )
     return;
+  if (!submission.defense.questions.length) return;
   if (!submission.defense.answeredAt && !defenseExpired(submission.defense)) return;
 
   const defense: Defense = submission.defense.answeredAt
@@ -387,13 +460,7 @@ export async function retryEvaluation(formData: FormData) {
   )
     return;
 
-  await gradeAndStore(
-    submission.id,
-    challenge,
-    account.id,
-    submission.code,
-    submission.runOutput,
-  );
+  await gradeAndStore(submission.id, challenge, submission.code, submission.runOutput);
   revalidatePath("/seeker/dashboard");
   redirect(`/challenges/${challenge.id}/result`);
 }

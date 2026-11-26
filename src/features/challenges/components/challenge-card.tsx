@@ -34,6 +34,8 @@ export function ChallengeCard({
     <article className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap gap-1.5">
+          {challenge.liveForUserId && <Badge>Live round</Badge>}
+          {challenge.mode === "ai_allowed" && <Badge>AI allowed</Badge>}
           <Badge variant="secondary">{challenge.skill}</Badge>
           <Badge variant="secondary" className="capitalize">
             {challenge.difficulty}

@@ -18,7 +18,9 @@ export function defenseDeadline(askedAt: string | Date, questions: number) {
   return defenseEndsAt(askedAt, questions) + defenseGraceMs;
 }
 
+// A round still waiting for its questions has no clock running.
 export function defenseExpired(defense: { askedAt: string; questions: unknown[] }) {
+  if (!defense.questions.length) return false;
   return Date.now() > defenseDeadline(defense.askedAt, defense.questions.length);
 }
 
@@ -79,6 +81,13 @@ export function authorshipScore({ process, flow, defense }: AuthorshipInputs): n
   const attempt = flow === null ? process : Math.round((process + flow) / 2);
   if (defense === null) return attempt;
   return Math.round(0.4 * attempt + 0.6 * defense);
+}
+
+// On the AI-allowed track pasting and leaving the tab are part of the job, so
+// only the explain-your-code round says anything about understanding. With no
+// round at all there is no evidence either way.
+export function aiAllowedAuthorship(defense: number | null): number {
+  return defense ?? 70;
 }
 
 // The score that ranks: the full code score for a convincing attempt (85+),

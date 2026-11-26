@@ -141,8 +141,15 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                               " · retired challenge"} · {formatDate(submission.startedAt)}
                           </span>
                         </span>
-                        <span className="flex items-center gap-3">
-                          <IntegrityNote integrity={submission.integrity} compact />
+                        <span className="flex flex-wrap items-center justify-end gap-3">
+                          {submission.challenge.liveForUserId && (
+                            <Badge>Live round</Badge>
+                          )}
+                          {submission.challenge.mode === "ai_allowed" ? (
+                            <Badge variant="secondary">AI allowed</Badge>
+                          ) : (
+                            <IntegrityNote integrity={submission.integrity} compact />
+                          )}
                           {submission.authorship != null &&
                             submission.authorship < 50 && (
                               <Badge variant="warning">Low authorship</Badge>
@@ -172,6 +179,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                             score={submission.score}
                             codeScore={submission.codeScore}
                             authorship={submission.authorship}
+                            aiAllowed={submission.challenge.mode === "ai_allowed"}
                             feedback={submission.feedback ?? ""}
                             breakdown={submission.breakdown}
                           />
@@ -189,11 +197,43 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                           <DefenseSummary defense={submission.defense} forRecruiter />
                         )}
 
+                        {submission.challenge.mode === "ai_allowed" &&
+                          submission.challenge.answerKey && (
+                            <div>
+                              <Eyebrow as="h3">Planted defects</Eyebrow>
+                              <ul className="mt-3 space-y-2 text-sm">
+                                {submission.challenge.answerKey
+                                  .split("\n")
+                                  .filter(Boolean)
+                                  .map((defect) => (
+                                    <li key={defect} className="flex gap-2.5">
+                                      <span
+                                        aria-hidden
+                                        className="mt-2 size-1.5 shrink-0 rounded-full bg-brand"
+                                      />
+                                      {defect}
+                                    </li>
+                                  ))}
+                              </ul>
+                              <p className="mt-2 text-xs text-muted-foreground">
+                                The grader&apos;s key for this AI-written draft.
+                                Candidates never see it.
+                              </p>
+                            </div>
+                          )}
+
                         <div>
                           <Eyebrow as="h3">How the attempt went</Eyebrow>
                           <div className="mt-3">
                             <IntegrityNote integrity={submission.integrity} />
                           </div>
+                          {submission.challenge.mode === "ai_allowed" && (
+                            <p className="mt-3 text-sm text-muted-foreground">
+                              AI tools were allowed on this task, so these signals are
+                              context only. Authorship comes from the explain-your-code
+                              round.
+                            </p>
+                          )}
                           {submission.code && (
                             <div className="mt-4 space-y-3">
                               <p className="text-sm text-muted-foreground">

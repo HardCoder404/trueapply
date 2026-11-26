@@ -13,12 +13,14 @@ export function EvaluationSummary({
   score,
   codeScore,
   authorship,
+  aiAllowed = false,
   feedback,
   breakdown,
 }: {
   score: number;
   codeScore?: number | null;
   authorship?: number | null;
+  aiAllowed?: boolean;
   feedback: string;
   breakdown: EvaluationBreakdown;
 }) {
@@ -77,10 +79,11 @@ export function EvaluationSummary({
 
         {verified && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            The rubric scores the code. Authorship is how sure the platform is that the
-            candidate wrote and understands it, from how the attempt went and the
-            explain-your-code round. The verified score is the code score scaled by that
-            confidence, and it is the number that ranks.
+            {aiAllowed
+              ? "The rubric scores the review: the defects caught in the AI draft and how they were fixed. AI tools were allowed, so authorship comes from the explain-your-code round alone."
+              : "The rubric scores the code. Authorship is how sure the platform is that the candidate wrote and understands it, from how the attempt went and the explain-your-code round."}{" "}
+            The verified score is the code score scaled by that confidence, and it is the
+            number that ranks.
           </p>
         )}
 

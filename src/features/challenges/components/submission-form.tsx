@@ -27,6 +27,8 @@ type SubmissionFormProps = {
   language: string | null;
   initialCode: string;
   restored: boolean;
+  // On the AI-allowed track pasting is part of the job.
+  allowPaste?: boolean;
 };
 
 export function SubmissionForm({
@@ -34,6 +36,7 @@ export function SubmissionForm({
   language,
   initialCode,
   restored,
+  allowPaste = false,
 }: SubmissionFormProps) {
   const [state, formAction, pending] = useActionState<SubmissionState, FormData>(
     submitChallenge,
@@ -147,12 +150,13 @@ export function SubmissionForm({
             language={language}
             onChange={changeAnswer}
             onPasteBlocked={onPasteBlocked}
+            allowPaste={allowPaste}
           />
         ) : (
           <textarea
             value={answer}
             onChange={(event) => changeAnswer(event.target.value)}
-            onPaste={blockPaste}
+            onPaste={allowPaste ? undefined : blockPaste}
             aria-label="Your answer"
             rows={14}
             className="block w-full resize-y bg-card p-4 text-sm leading-relaxed outline-none"

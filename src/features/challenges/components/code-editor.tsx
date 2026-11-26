@@ -13,6 +13,7 @@ type CodeEditorProps = {
   language: string;
   onChange: (value: string) => void;
   onPasteBlocked: () => void;
+  allowPaste?: boolean;
 };
 
 const theme = EditorView.theme(
@@ -70,6 +71,7 @@ export function CodeEditor({
   language,
   onChange,
   onPasteBlocked,
+  allowPaste = false,
 }: CodeEditorProps) {
   const extensions = useMemo(() => {
     const lang =
@@ -88,8 +90,14 @@ export function CodeEditor({
         return true;
       },
     });
-    return [lang, theme, monochrome, blockPaste, EditorView.lineWrapping];
-  }, [language, onPasteBlocked]);
+    return [
+      lang,
+      theme,
+      monochrome,
+      ...(allowPaste ? [] : [blockPaste]),
+      EditorView.lineWrapping,
+    ];
+  }, [language, onPasteBlocked, allowPaste]);
 
   return (
     <CodeMirror

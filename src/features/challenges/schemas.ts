@@ -31,6 +31,28 @@ export const generatedChallenges = z.object({
     .max(3),
 });
 
+const generatedTask = {
+  title: z.string().min(4).max(100),
+  skill: z.string().min(1).max(40),
+  type: z.enum(challengeTypes),
+  difficulty: z.enum(challengeDifficulties),
+  language: z.enum(challengeLanguages),
+  brief: z.string().min(80).max(4000),
+  starter_code: z.string().min(40).max(5000),
+  rubric: z.array(z.string().min(3).max(200)).min(2).max(6),
+};
+
+// One task for the AI-allowed track: an assistant's draft with planted
+// defects, plus the grader's key to them.
+export const generatedAiReview = z.object({
+  ...generatedTask,
+  time_limit_minutes: z.number().int().min(15).max(45),
+  planted_defects: z.array(z.string().min(8).max(400)).min(2).max(4),
+});
+
+// One short task for a finalist's live round. The time limit is fixed.
+export const generatedLive = z.object(generatedTask);
+
 export const evaluation = z.object({
   correctness: z.number().int().min(0).max(40),
   quality: z.number().int().min(0).max(25),

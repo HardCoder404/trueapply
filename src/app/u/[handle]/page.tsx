@@ -84,6 +84,8 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             Filled badges are graded work samples. Outlined ones are self-reported.
+            {portfolio.skillScores.some((score) => score.mode === "ai_allowed") &&
+              " Scores tagged AI were earned with AI tools allowed and grade review and judgment."}
           </p>
         </section>
 

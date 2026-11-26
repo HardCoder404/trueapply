@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, cosineDistance, eq, inArray, sql } from "drizzle-orm";
+import { and, cosineDistance, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { getDb } from "@/db";
@@ -21,6 +21,7 @@ import {
   experienceLevelLabels,
   experienceLevels,
   type ExperienceLevel,
+  type ChallengeMode,
 } from "@/lib/constants";
 import { formatSalaryRange } from "@/lib/format";
 
@@ -231,17 +232,21 @@ export async function rankCandidatesForJob(job: JobForMatching) {
         and(
           eq(challenges.jobId, job.id),
           eq(submissions.status, "evaluated"),
+          isNull(challenges.liveForUserId),
           inArray(submissions.userId, ids),
         ),
       )
       .groupBy(submissions.userId),
   ]);
 
-  const verifiedBy = new Map<string, Array<{ skill: string; score: number }>>();
+  const verifiedBy = new Map<
+    string,
+    Array<{ skill: string; score: number; mode: ChallengeMode }>
+  >();
   for (const row of verifiedRows) {
     verifiedBy.set(row.userId, [
       ...(verifiedBy.get(row.userId) ?? []),
-      { skill: row.skill, score: row.score },
+      { skill: row.skill, score: row.score, mode: row.mode },
     ]);
   }
   const roleScoreBy = new Map(roleRows.map((r) => [r.userId, Number(r.avg)]));

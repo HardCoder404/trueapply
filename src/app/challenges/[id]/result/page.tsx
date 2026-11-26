@@ -33,6 +33,8 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
   if (!submission) redirect(`/jobs/${challenge.job.slug}/challenges`);
   if (submission.status === "started" || submission.status === "defending")
     redirect(`/challenges/${challenge.id}`);
+  const live = challenge.liveForUserId !== null;
+  const aiAllowed = challenge.mode === "ai_allowed";
 
   return (
     <div className="space-y-8">
@@ -43,6 +45,18 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
         <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
           {challenge.title}
         </h1>
+        {(live || aiAllowed) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {live && <Badge className="h-7 px-3">Live round</Badge>}
+            {aiAllowed && <Badge className="h-7 px-3">AI allowed</Badge>}
+          </div>
+        )}
+        {live && (
+          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+            {challenge.job.company.name} sees this result beside your application. It does
+            not change your portfolio.
+          </p>
+        )}
       </div>
 
       {submission.status === "evaluated" &&
@@ -52,6 +66,7 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           score={submission.score}
           codeScore={submission.codeScore}
           authorship={submission.authorship}
+          aiAllowed={aiAllowed}
           feedback={submission.feedback ?? ""}
           breakdown={submission.breakdown}
         />
