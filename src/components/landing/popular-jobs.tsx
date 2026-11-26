@@ -52,7 +52,7 @@ export function PopularJobs({
 
       <ul className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
         {jobs.map((job, index) => (
-          <li key={job.id} className={cn(index === 1 && "lg:-mt-10")}>
+          <li key={job.id} className={cn("min-w-0", index === 1 && "lg:-mt-10")}>
             <JobCard
               job={job}
               response={responses[job.companyId]}

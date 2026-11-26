@@ -35,7 +35,7 @@ async function JobResults({ searchParams }: Pick<JobsPageProps, "searchParams">)
       {jobs.length ? (
         <ul className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {jobs.map((job) => (
-            <li key={job.id}>
+            <li key={job.id} className="min-w-0">
               <JobCard job={job} response={responses[job.companyId]} />
             </li>
           ))}
