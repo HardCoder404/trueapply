@@ -4,6 +4,8 @@
 
 TrueApply is a hiring platform that puts a trust layer between job seekers and recruiters. Candidates prove skills through short, role-specific challenges instead of resumes. Companies prove their roles are real instead of ghosting applicants. AI scores both sides and keeps the pipeline transparent.
 
+The interface follows the JobNest job-portal design (light, Inter, gradient pill buttons, gradient-ring cards, wave-line decorations). Everything decorative is CSS or inline SVG; no raster assets.
+
 ## Stack
 
 - Next.js 16 (App Router, Server Components, Server Actions)
@@ -68,8 +70,11 @@ src/
 │   ├── (seeker)/      /seeker/*
 │   └── (recruiter)/   /recruiter/*
 ├── components/
-│   ├── ui/        shadcn primitives
-│   ├── layout/    header, footer, wordmark
+│   ├── ui/        shadcn primitives restyled (pill buttons, rounded cards)
+│   ├── layout/    headers, footer, wordmark, skeletons, error state
+│   ├── landing/   landing page sections
+│   ├── decor/     wave-line SVG bundles, GitHub mark
+│   ├── charts/    stat tiles, line chart, bar list (plain SVG)
 │   └── motion/    client-side animation wrappers
 ├── features/      domain code grouped by feature (auth, jobs, challenges, coach, talent)
 ├── db/            Drizzle schema and Neon client

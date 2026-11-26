@@ -95,11 +95,14 @@ for (const u of clerkUsers) {
 }
 
 // --- roles ------------------------------------------------------------------
-const signals = (domain, salary, description, deadline) => [
-  { key: "domain", label: "Company domain verified", points: domain, max: 25, detail: "Recruiter email matches the company domain" },
-  { key: "salary", label: "Salary band is realistic", points: salary, max: 25, detail: "Band is within market range for the level" },
-  { key: "description", label: "Description is specific", points: description, max: 30, detail: "Names the team, stack and first projects" },
-  { key: "deadline", label: "Deadline and posting history", points: deadline, max: 20, detail: "Role closes within 60 days; company answers applicants" },
+// Same six signals and weights as src/features/jobs/reality-score.ts.
+const signals = (description, descriptionDetail, deadlineDays) => [
+  { key: "description", label: "Description is specific", points: description, max: 20, detail: descriptionDetail },
+  { key: "salary", label: "Salary range disclosed", points: 20, max: 20, detail: "A tight, published range." },
+  { key: "deadline", label: "Realistic deadline", points: 10, max: 10, detail: `Closes in ${deadlineDays} days.` },
+  { key: "domain", label: "Verified company domain", points: 15, max: 15, detail: "The recruiter signed up with a company email." },
+  { key: "response-rate", label: "Company responds to applicants", points: 10, max: 20, detail: "No applicant history on TrueApply yet, so this starts at half credit." },
+  { key: "hires", label: "Has hired through TrueApply", points: 0, max: 15, detail: "No completed hires on the platform yet." },
 ];
 
 async function insertJob(job) {
@@ -115,7 +118,7 @@ const frontendJob = await insertJob({
     "We are a 14-person team building invoicing software for Indian SMEs. You will own the web app: a React 19 + TypeScript codebase with a design system, Playwright coverage and a weekly release train.\n\nFirst three months: ship the new invoice editor, cut the dashboard's LCP under 2 s on mid-range Android phones, and pair with two mid-level engineers on reviews.\n\nYou will work directly with the founders and the two backend engineers. We pay on time, answer every applicant, and publish the salary band because we expect you to negotiate from it.",
   salaryMin: lakhs(28), salaryMax: lakhs(36), location: "Bengaluru", remote: true,
   skills: ["React", "TypeScript", "Playwright", "CSS", "Performance"],
-  deadlineDays: 24, publishedDaysAgo: 6, realityScore: 73, breakdown: signals(25, 20, 18, 10),
+  deadlineDays: 24, publishedDaysAgo: 6, realityScore: 73, breakdown: signals(18, "Names the team size, the stack, the first three months and how reviews work.", 24),
 });
 const backendJob = await insertJob({
   title: "Backend Engineer, Payments",
@@ -123,7 +126,7 @@ const backendJob = await insertJob({
     "Own the payments service: Node.js, Postgres and a Stripe/Razorpay integration that moves about ₹40 crore a month. You will design idempotent APIs, reconcile settlements and keep the ledger correct under retries.\n\nExpect to write migrations, read query plans and own on-call for your service one week in four. We review every PR within a day.",
   salaryMin: lakhs(26), salaryMax: lakhs(38), location: "Bengaluru", remote: false,
   skills: ["Node.js", "Postgres", "TypeScript", "Playwright", "System design"],
-  deadlineDays: 31, publishedDaysAgo: 4, realityScore: 74, breakdown: signals(25, 22, 17, 10),
+  deadlineDays: 31, publishedDaysAgo: 4, realityScore: 74, breakdown: signals(19, "Names the service, the volume it handles, the on-call rota and the review turnaround.", 31),
 });
 const dataJob = await insertJob({
   title: "Data Engineer",
@@ -131,7 +134,7 @@ const dataJob = await insertJob({
     "Build the pipelines behind our reporting: Python, SQL and Airflow on top of Postgres and a small warehouse. First project is replacing nightly CSV exports with incremental models that finance can trust.",
   salaryMin: lakhs(18), salaryMax: lakhs(30), location: "Remote (India)", remote: true,
   skills: ["Python", "SQL", "Airflow", "Postgres"],
-  deadlineDays: 40, publishedDaysAgo: 2, realityScore: 61, breakdown: signals(25, 14, 12, 10),
+  deadlineDays: 40, publishedDaysAgo: 2, realityScore: 61, breakdown: signals(6, "Names the stack and the first project but nothing about the team or how work is reviewed.", 40),
 });
 
 // --- challenges ---------------------------------------------------------------
@@ -187,11 +190,11 @@ async function insertSubmission(challengeId, score, submittedDaysAgo, code, feed
 await insertSubmission(reactChallenge, 94, 5,
   "import { useMemo } from 'react';\n\nexport function useInvoiceTotals(items) {\n  return useMemo(() => {\n    const subtotal = items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);\n    const taxable = items.filter((i) => i.taxable).reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);\n    const gst = Math.round(taxable * 18) / 100;\n    return { subtotal: round(subtotal), gst, total: round(subtotal + gst) };\n  }, [items]);\n}\n\nconst round = (n) => Math.round(n * 100) / 100;\n",
   "Correct and memoised. Rounds once per figure and handles non-taxable lines. Tests described clearly.",
-  breakdown(96, 92, 94, 95, ["Memoised on items identity", "Rounding handled once"], ["Could guard against negative quantities"]));
+  breakdown(38, 23, 19, 14, ["Memoised on items identity", "Rounding handled once"], ["Could guard against negative quantities"]));
 await insertSubmission(nodeChallenge, 68, 3,
   "export async function capturePayment(db, { paymentId, idempotencyKey, amount }) {\n  await db.query('BEGIN');\n  const seen = await db.query('select result from captures where key = $1', [idempotencyKey]);\n  if (seen.rows[0]) { await db.query('COMMIT'); return seen.rows[0].result; }\n  const result = { paymentId, amount, status: 'captured' };\n  await db.query('insert into captures(key, result) values ($1, $2)', [idempotencyKey, result]);\n  await db.query('COMMIT');\n  return result;\n}\n",
   "The happy path is right, but two concurrent calls with the same key can both pass the select before either inserts. A unique constraint on key plus handling the conflict, or a row lock on the payment, would close that gap. No rollback on failure.",
-  breakdown(60, 70, 55, 85, ["Clear structure", "Idempotency table is the right idea"], ["Race between select and insert", "No rollback on error", "Amount never validated"]));
+  breakdown(24, 18, 12, 14, ["Clear structure", "Idempotency table is the right idea"], ["Race between select and insert", "No rollback on error", "Amount never validated"]));
 await sql`insert into skill_scores (user_id, skill, score, challenge_id, verified_at) values (${seekerId}, ${"React"}, 94, ${reactChallenge}, ${daysAgo(5)})`;
 await sql`insert into skill_scores (user_id, skill, score, challenge_id, verified_at) values (${seekerId}, ${"Node.js"}, 68, ${nodeChallenge}, ${daysAgo(3)})`;
 

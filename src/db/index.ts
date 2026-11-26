@@ -24,6 +24,18 @@ const agent = new Agent({
   bodyTimeout: 20_000,
 });
 
+function causeChain(error: unknown) {
+  const parts: string[] = [];
+  let current: unknown = error;
+  for (let depth = 0; current instanceof Error && depth < 5; depth++) {
+    const code =
+      "code" in current && typeof current.code === "string" ? ` ${current.code}` : "";
+    parts.push(`${current.name}${code}: ${current.message}`);
+    current = current.cause;
+  }
+  return parts.join(" <- ");
+}
+
 export function getDb(): Database {
   if (db) return db;
 
@@ -42,6 +54,13 @@ export function getDb(): Database {
         ...(init as Record<string, unknown>),
         dispatcher: agent,
       });
+    } catch (error) {
+      // undici reports every transport failure as "fetch failed"; the cause
+      // chain is what says whether it was DNS, a timeout or a dropped socket.
+      console.error(
+        `[db] request failed after ${Date.now() - started} ms: ${causeChain(error)}`,
+      );
+      throw error;
     } finally {
       if (log) console.log(`[db] round trip ${Date.now() - started} ms`);
     }
