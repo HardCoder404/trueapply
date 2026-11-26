@@ -46,7 +46,21 @@ function SkillChart() {
 export function HeroCards() {
   return (
     <div className="relative left-1/2 mt-12 h-[27rem] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] px-5 sm:mt-16 sm:px-8">
-      <article className="absolute top-44 left-[2%] hidden w-60 -rotate-[9deg] rounded-3xl border border-border bg-card p-5 shadow-lift xl:block">
+      <article className="absolute top-52 right-[calc(50%+40rem)] hidden w-56 -rotate-[12deg] rounded-3xl border border-border bg-card p-5 shadow-lift 2xl:block">
+        <p className="font-bold">Reality check</p>
+        <ul className="mt-3 space-y-2 text-sm text-foreground/80">
+          {["Salary range posted", "Closes in 24 days", "Company domain verified"].map(
+            (item) => (
+              <li key={item} className="flex items-center gap-2">
+                <Check className="size-4 text-success-foreground" strokeWidth={2.5} />
+                {item}
+              </li>
+            ),
+          )}
+        </ul>
+      </article>
+
+      <article className="absolute top-44 right-[calc(50%+27rem)] hidden w-60 -rotate-[9deg] rounded-3xl border border-border bg-card p-5 shadow-lift xl:block">
         <div className="flex items-center gap-3">
           <CompanyMark name="Northwind Labs" />
           <div>
@@ -59,7 +73,7 @@ export function HeroCards() {
         </p>
       </article>
 
-      <article className="absolute top-24 left-[13%] hidden w-80 -rotate-6 rounded-3xl border border-border bg-card p-5 shadow-lift lg:block">
+      <article className="absolute top-24 right-[calc(50%+11rem)] hidden w-80 -rotate-6 rounded-3xl border border-border bg-card p-5 shadow-lift lg:block">
         <p className="text-lg font-bold">Highest-Paying Skills</p>
         <div className="mt-3">
           <SkillChart />
@@ -116,21 +130,7 @@ export function HeroCards() {
         </p>
       </article>
 
-      <article className="absolute top-8 left-[29%] hidden w-56 -rotate-3 rounded-3xl border border-border bg-card p-5 shadow-lift min-[1800px]:block">
-        <p className="font-bold">Reality check</p>
-        <ul className="mt-3 space-y-2 text-sm text-foreground/80">
-          {["Salary range posted", "Closes in 24 days", "Company domain verified"].map(
-            (item) => (
-              <li key={item} className="flex items-center gap-2">
-                <Check className="size-4 text-success-foreground" strokeWidth={2.5} />
-                {item}
-              </li>
-            ),
-          )}
-        </ul>
-      </article>
-
-      <article className="absolute top-6 right-[29%] hidden w-56 rotate-3 rounded-3xl border border-border bg-card p-5 shadow-lift min-[1800px]:block">
+      <article className="absolute top-52 left-[calc(50%+40rem)] hidden w-56 rotate-[12deg] rounded-3xl border border-border bg-card p-5 shadow-lift 2xl:block">
         <div className="flex items-center gap-3">
           <CompanyMark name="Northwind Labs" />
           <div>
@@ -143,20 +143,20 @@ export function HeroCards() {
         </span>
       </article>
 
-      <article className="absolute top-28 right-[13%] hidden w-80 rotate-6 rounded-3xl border border-border bg-card p-5 shadow-lift lg:block">
+      <article className="absolute top-28 left-[calc(50%+11rem)] hidden w-80 rotate-6 rounded-3xl border border-border bg-card p-5 shadow-lift lg:block">
         <Search className="mx-auto size-8" strokeWidth={1.75} />
         <p className="mt-2 text-center text-lg font-bold">Verified This Week</p>
         <ul className="mt-4 space-y-2 text-sm">
           {verifiedRoles.map(([company, role]) => (
             <li key={role} className="flex justify-between gap-3">
-              <span className="font-semibold">{company}</span>
-              <span className="text-foreground/75">{role}</span>
+              <span className="shrink-0 font-semibold">{company}</span>
+              <span className="text-right text-foreground/75">{role}</span>
             </li>
           ))}
         </ul>
       </article>
 
-      <article className="absolute top-48 right-[2%] hidden w-60 rotate-[10deg] rounded-3xl border border-border bg-card p-5 shadow-lift xl:block">
+      <article className="absolute top-48 left-[calc(50%+27rem)] hidden w-60 rotate-[10deg] rounded-3xl border border-border bg-card p-5 shadow-lift xl:block">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-full bg-brand text-sm font-bold text-white">
             You
