@@ -84,7 +84,7 @@ export function HeroCards() {
         <div className="flex items-center gap-4">
           <CompanyMark name="Northwind Labs" size="lg" />
           <div>
-            <p className="text-2xl font-bold">Northwind Labs</p>
+            <p className="text-xl font-bold">Northwind Labs</p>
             <p className="mt-0.5 flex items-center gap-1 text-[15px] text-foreground/70">
               <MapPin className="size-4" />
               Bengaluru, India

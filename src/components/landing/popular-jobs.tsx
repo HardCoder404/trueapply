@@ -16,16 +16,18 @@ export function PopularJobs({
   if (!jobs.length) return null;
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+    <section className="mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-3xl text-center">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Popular Jobs</h2>
-        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75 sm:text-base">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+          Popular Jobs
+        </h2>
+        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
           Verified companies are hiring now — and you could be their next great hire.
           Every opening below shows its salary and Reality Score up front.
         </p>
       </div>
 
-      <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
+      <ul className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
         {jobs.map((job, index) => (
           <li key={job.id} className={cn(index === 1 && "lg:-mt-10")}>
             <JobCard
@@ -38,7 +40,7 @@ export function PopularJobs({
       </ul>
 
       <div className="mt-12 flex justify-center">
-        <Button asChild variant="outline" size="lg" className="h-13 px-10 text-base">
+        <Button asChild variant="outline" size="lg" className="h-12 px-9 text-[15px]">
           <Link href="/jobs">Explore All</Link>
         </Button>
       </div>

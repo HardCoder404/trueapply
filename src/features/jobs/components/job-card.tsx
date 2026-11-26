@@ -37,9 +37,9 @@ export function JobCard({
       )}
     >
       <div className="flex items-center gap-4">
-        <CompanyMark name={job.company.name} className="size-14 text-xl" />
+        <CompanyMark name={job.company.name} className="size-12 text-lg" />
         <div className="min-w-0">
-          <p className="truncate text-xl font-bold">{job.company.name}</p>
+          <p className="truncate text-lg font-bold">{job.company.name}</p>
           <p className="mt-0.5 flex items-center gap-1 text-[15px] text-foreground/70">
             <MapPin className="size-4 shrink-0" />
             <span className="truncate">
@@ -50,7 +50,7 @@ export function JobCard({
         </div>
       </div>
 
-      <h2 className="mt-6 text-xl font-bold">
+      <h2 className="mt-5 text-lg font-bold">
         <Link href={`/jobs/${job.slug}`} className="after:absolute after:inset-0">
           {job.title}
         </Link>

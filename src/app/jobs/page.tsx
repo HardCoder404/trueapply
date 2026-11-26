@@ -123,10 +123,10 @@ export default function JobsPage({ searchParams }: JobsPageProps) {
   return (
     <>
       <div className="mx-auto mb-10 max-w-3xl text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+        <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
           Open Roles, <span className="text-gradient-hero">Scored For Realness</span>
         </h1>
-        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75 sm:text-base">
+        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
           Salary is always shown. Every listing carries a Reality Score built from signals
           the company cannot fake.
         </p>

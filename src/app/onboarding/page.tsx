@@ -58,9 +58,8 @@ export default function OnboardingPage() {
   return (
     <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
       <WaveLines
-        variant="sweep"
-        id="onboarding"
-        className="absolute -top-24 -left-24 w-[30rem] sm:w-[40rem]"
+        variant="arc"
+        className="absolute -top-8 -left-8 h-[22rem] w-[30rem] sm:h-[32rem] sm:w-[44rem]"
       />
       <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-3 sm:px-8">
         <Wordmark />

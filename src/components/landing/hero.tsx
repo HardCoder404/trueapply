@@ -17,24 +17,22 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <WaveLines
-        variant="sweep"
-        id="hero"
-        className="absolute -top-20 -left-24 w-[30rem] sm:-top-28 sm:w-[44rem] lg:-top-36 lg:w-[58rem]"
+        variant="arc"
+        className="absolute -top-6 -left-6 h-[24rem] w-[30rem] sm:h-[34rem] sm:w-[46rem] lg:-top-12 lg:-left-10 lg:h-[46rem] lg:w-[64rem]"
       />
       <WaveLines
-        variant="ribbon"
-        id="hero-right"
-        className="absolute top-48 -right-44 hidden w-[44rem] opacity-60 lg:block"
+        variant="loop"
+        className="absolute top-[44%] -right-6 hidden h-[36rem] w-[28rem] lg:block xl:w-[36rem]"
       />
 
-      <div className="relative mx-auto w-full max-w-7xl px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-[2.75rem] leading-[1.04] font-bold tracking-tight text-balance sm:text-6xl lg:text-[4.75rem]">
+          <h1 className="text-[2.5rem] leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
             Your Next Job Is
             <br />
             Just <span className="text-gradient-hero">One Click</span> Away
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-foreground/75 sm:text-lg">
+          <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/75 sm:text-base lg:text-[17px]">
             Find opportunities that match your passion, not just your resume. Let&apos;s
             build the career you deserve — starting today.
           </p>
@@ -70,7 +68,7 @@ export function Hero() {
           <Button
             type="submit"
             size="lg"
-            className="h-12 px-8 text-base sm:h-14 sm:px-10"
+            className="h-12 px-8 text-[15px] sm:h-13 sm:px-9"
           >
             Search
           </Button>
@@ -82,13 +80,13 @@ export function Hero() {
               <span
                 key={avatar.initials}
                 aria-hidden
-                className={`grid size-11 place-items-center rounded-full bg-gradient-to-br ${avatar.tone} text-xs font-bold text-white ring-[3px] ring-background`}
+                className={`grid size-10 place-items-center rounded-full bg-gradient-to-br ${avatar.tone} text-xs font-bold text-white ring-[3px] ring-background`}
               >
                 {avatar.initials}
               </span>
             ))}
           </div>
-          <p className="text-[15px] text-foreground/80">
+          <p className="text-sm text-foreground/80">
             Trusted By{" "}
             <strong className="font-bold text-foreground">
               job seekers and recruiters

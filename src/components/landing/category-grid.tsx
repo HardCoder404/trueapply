@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { WaveLines } from "@/components/decor/wave-lines";
 import { Button } from "@/components/ui/button";
 import {
   jobCategories,
@@ -48,33 +47,33 @@ export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
   return (
     <section
       id="categories"
-      className="relative mx-auto w-full max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
+      className="relative mx-auto w-full max-w-[100rem] scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
     >
-      <WaveLines
-        variant="ribbon"
-        id="categories"
-        className="absolute top-1/2 -left-48 hidden w-[36rem] -translate-y-1/4 lg:block"
-      />
-
-      <div className="relative mx-auto max-w-3xl text-center">
-        <h2 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+      <div className="relative mx-auto max-w-2xl text-center">
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
           Explore Careers Across Every Field
         </h2>
-        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75 sm:text-base">
+        <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
           Discover a wide range of roles across every engineering discipline — from
           frontend and data to security and fintech. Find roles that match your skills,
           and see the salary and Reality Score before you apply.
         </p>
       </div>
 
-      <ul className="relative mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-8">
+      <ul className="relative mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 xl:grid-cols-8">
         {jobCategories.map((category, index) => {
           const Icon = icons[category.icon];
           const count = counts[category.slug] ?? 0;
           return (
             <li
               key={category.slug}
-              className={index === 4 ? "lg:[grid-column:2/span_2]" : "lg:col-span-2"}
+              className={
+                index === 9
+                  ? "lg:[grid-column:2/span_2] xl:[grid-column:auto/span_2]"
+                  : index === 4
+                    ? "lg:col-span-2 xl:[grid-column:2/span_2]"
+                    : "lg:col-span-2"
+              }
             >
               <Link
                 href={`/jobs?q=${encodeURIComponent(category.q)}`}
@@ -82,17 +81,17 @@ export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
               >
                 <span
                   className={cn(
-                    "grid size-[4.5rem] shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_10px_22px_rgb(255_255_255_/_0.35)] sm:size-20",
+                    "grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_10px_22px_rgb(255_255_255_/_0.35)] sm:size-[4.5rem] lg:size-16 xl:size-[4.5rem]",
                     tones[category.tone],
                   )}
                 >
-                  <Icon className="size-8" strokeWidth={1.75} />
+                  <Icon className="size-7" strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-lg leading-tight font-bold text-balance">
+                  <span className="block text-[17px] leading-tight font-bold text-balance">
                     {category.title}
                   </span>
-                  <span className="mt-2 block text-[15px] text-foreground/70">
+                  <span className="mt-1.5 block text-sm text-foreground/70">
                     {count} Job{count === 1 ? "" : "s"} Available
                   </span>
                 </span>
@@ -103,7 +102,7 @@ export function CategoryGrid({ counts }: { counts: Record<string, number> }) {
       </ul>
 
       <div className="mt-12 flex justify-center">
-        <Button asChild size="lg" className="h-13 px-10 text-base">
+        <Button asChild size="lg" className="h-12 px-9 text-[15px]">
           <Link href="/jobs">Explore All</Link>
         </Button>
       </div>

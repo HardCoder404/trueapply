@@ -1,6 +1,5 @@
 import { Briefcase, Code, User } from "lucide-react";
 
-import { WaveLines } from "@/components/decor/wave-lines";
 import { cn } from "@/lib/utils";
 
 const voices = [
@@ -37,18 +36,13 @@ const voices = [
 // avatar wears the gradient ring, so the section ships no client JavaScript.
 export function Voices() {
   return (
-    <section className="relative overflow-hidden">
-      <WaveLines
-        variant="ribbon"
-        id="voices"
-        className="absolute -top-16 -right-40 w-[30rem] opacity-70 sm:w-[44rem]"
-      />
-      <div className="relative mx-auto w-full max-w-7xl px-5 py-20 text-center sm:px-8 sm:py-28">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
+    <section className="relative">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 py-20 text-center sm:px-8 sm:py-28">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
           What Our Users Say
         </h2>
 
-        <div className="mx-auto mt-10 max-w-3xl">
+        <div className="mx-auto mt-10 max-w-2xl">
           {voices.map((voice, index) => (
             <input
               key={voice.id}
@@ -74,23 +68,23 @@ export function Voices() {
               <blockquote className="relative px-6 sm:px-12">
                 <span
                   aria-hidden
-                  className="absolute top-0 left-0 text-gradient-brand text-6xl leading-none font-black"
+                  className="absolute top-0 left-0 text-gradient-brand text-5xl leading-none font-black"
                 >
                   &ldquo;
                 </span>
-                <p className="pt-6 text-lg leading-relaxed text-foreground/85 sm:text-xl">
+                <p className="pt-6 text-base leading-relaxed text-foreground/85 sm:text-lg">
                   {voice.quote}
                 </p>
                 <span
                   aria-hidden
-                  className="absolute right-0 -bottom-8 text-gradient-brand text-6xl leading-none font-black"
+                  className="absolute right-0 -bottom-7 text-gradient-brand text-5xl leading-none font-black"
                 >
                   &rdquo;
                 </span>
               </blockquote>
               <figcaption className="mt-14">
-                <p className="text-xl font-bold">{voice.name}</p>
-                <p className="mt-1 text-[15px] text-foreground/70">{voice.role}</p>
+                <p className="text-lg font-bold">{voice.name}</p>
+                <p className="mt-1 text-sm text-foreground/70">{voice.role}</p>
               </figcaption>
             </figure>
           ))}
@@ -103,7 +97,7 @@ export function Voices() {
                   key={voice.id}
                   htmlFor={`voice-${voice.id}`}
                   className={cn(
-                    "grid size-16 cursor-pointer place-items-center rounded-full bg-gradient-to-br text-white ring-4 ring-transparent transition-[transform,box-shadow] hover:scale-105 sm:size-20",
+                    "grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br text-white ring-4 ring-transparent transition-[transform,box-shadow] hover:scale-105 sm:size-16",
                     voice.tone,
                     voice.id === "seekers" &&
                       "peer-checked/seekers:scale-110 peer-checked/seekers:ring-[#c4b5fd]",
@@ -113,7 +107,7 @@ export function Voices() {
                       "peer-checked/recruiters:scale-110 peer-checked/recruiters:ring-[#c4b5fd]",
                   )}
                 >
-                  <Icon className="size-7" strokeWidth={1.75} />
+                  <Icon className="size-6" strokeWidth={1.75} />
                   <span className="sr-only">{voice.name}</span>
                 </label>
               );

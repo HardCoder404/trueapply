@@ -9,7 +9,7 @@ export function Wordmark({ className }: { className?: string }) {
       href="/"
       aria-label={`${siteConfig.name} home`}
       className={cn(
-        "inline-flex items-center py-2.5 text-[1.4rem] leading-none font-bold tracking-tight",
+        "inline-flex items-center py-2.5 text-[1.3rem] leading-none font-bold tracking-tight",
         className,
       )}
     >

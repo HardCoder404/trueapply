@@ -21,16 +21,16 @@ function AuthButtons() {
         <Button
           asChild
           variant="ghost"
-          className="hidden h-11 px-4 text-[15px] sm:inline-flex"
+          className="hidden h-11 px-4 text-sm sm:inline-flex md:h-10"
         >
           <Link href="/login">Log In</Link>
         </Button>
-        <Button asChild variant="dark" className="h-11 px-6 text-[15px]">
+        <Button asChild variant="dark" className="h-11 px-5 text-sm md:h-10">
           <Link href="/register">Sign Up</Link>
         </Button>
       </Show>
       <Show when="signed-in">
-        <Button asChild variant="ghost" className="h-11 px-4 text-[15px]">
+        <Button asChild variant="ghost" className="h-11 px-4 text-sm md:h-10">
           <Link href="/dashboard">Dashboard</Link>
         </Button>
         <UserButton />
@@ -79,7 +79,7 @@ function MobileMenu() {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-20">
+      <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center justify-between px-5 sm:px-8 lg:h-[4.5rem]">
         <Wordmark />
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">

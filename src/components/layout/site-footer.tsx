@@ -38,16 +38,16 @@ export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden border-t">
       <WaveLines
-        variant="fan"
-        id="footer"
-        className="absolute -bottom-24 -left-16 w-[26rem] opacity-80 sm:w-[34rem]"
+        variant="arc"
+        flip="y"
+        className="absolute -bottom-10 -left-10 h-[22rem] w-[28rem] opacity-80 sm:h-[28rem] sm:w-[40rem]"
       />
-      <div className="relative mx-auto w-full max-w-7xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
         <Wordmark />
 
         <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
-            <h2 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+            <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
               Stay Connected
               <br />
               With {siteConfig.name}

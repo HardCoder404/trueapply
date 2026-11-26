@@ -22,20 +22,20 @@ export function NextLevel() {
     <section id="how-it-works" className="ink-panel scroll-mt-20">
       <WaveLines
         variant="fan"
-        id="next-level"
-        className="absolute -bottom-40 -left-24 w-[34rem] opacity-60 sm:w-[44rem]"
+        flip="x"
+        className="absolute -bottom-24 -left-20 h-[36rem] w-[28rem] opacity-50 sm:w-[36rem]"
       />
-      <div className="relative mx-auto grid w-full max-w-7xl gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:items-center lg:gap-10">
+      <div className="relative mx-auto grid w-full max-w-[100rem] gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:items-center lg:gap-10">
         <div className="relative order-2 flex flex-col gap-4 lg:order-1 lg:block lg:h-[26rem]">
           <article className="rounded-3xl bg-card p-6 text-foreground shadow-lift lg:absolute lg:top-0 lg:left-0 lg:w-80">
             <div className="flex items-center gap-3">
               <CompanyMark name="Northwind Labs" />
               <div>
-                <p className="text-lg font-bold">Northwind Labs</p>
+                <p className="text-base font-bold">Northwind Labs</p>
                 <p className="text-sm text-foreground/70">Bengaluru, India</p>
               </div>
             </div>
-            <p className="mt-5 text-lg font-bold">Data Engineer</p>
+            <p className="mt-5 text-base font-bold">Data Engineer</p>
             <div className="mt-2 flex gap-2">
               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium">
                 Full Time
@@ -51,7 +51,7 @@ export function NextLevel() {
           </article>
 
           <article className="rounded-3xl bg-card p-6 text-foreground shadow-lift lg:absolute lg:bottom-0 lg:left-[28%] lg:w-[22rem]">
-            <p className="text-lg font-bold">Senior Frontend Engineer</p>
+            <p className="text-base font-bold">Senior Frontend Engineer</p>
             <div className="mt-5 grid grid-cols-2 gap-4">
               <div className="flex items-center gap-3">
                 <span className="grid size-10 place-items-center rounded-full bg-brand text-xs font-bold text-white">
@@ -83,7 +83,7 @@ export function NextLevel() {
         </div>
 
         <div className="order-1 lg:order-2">
-          <h2 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
             Next-Level Opportunities,
             <br />
             <span className="text-gradient">All In One Place</span>
@@ -92,17 +92,14 @@ export function NextLevel() {
             {points.map((point) => {
               const Icon = point.icon;
               return (
-                <li
-                  key={point.text}
-                  className="flex items-center gap-3 text-[15px] sm:text-base"
-                >
+                <li key={point.text} className="flex items-center gap-3 text-[15px]">
                   <Icon className="size-5 shrink-0" strokeWidth={1.75} />
                   {point.text}
                 </li>
               );
             })}
           </ul>
-          <Button asChild size="lg" className="mt-10 h-13 px-10 text-base">
+          <Button asChild size="lg" className="mt-10 h-12 px-9 text-[15px]">
             <Link href="/jobs">Start Exploring Now</Link>
           </Button>
         </div>
