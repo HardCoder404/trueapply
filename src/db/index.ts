@@ -14,8 +14,12 @@ let db: Database | undefined;
 // connection kept warm between page views multiplexes them instead.
 const agent = new Agent({
   allowH2: true,
-  keepAliveTimeout: 2 * 60_000,
-  keepAliveMaxTimeout: 10 * 60_000,
+  // Idle sockets past a minute tend to be dropped silently by NATs, and the
+  // next request on one only fails after the TCP retry window (about 11 s).
+  // Recycle sooner and let TCP keepalives notice a dead peer early.
+  keepAliveTimeout: 60_000,
+  keepAliveMaxTimeout: 5 * 60_000,
+  connect: { keepAlive: true, keepAliveInitialDelay: 20_000 },
   // A socket that died with the network (laptop sleep, Wi-Fi change) otherwise
   // hangs a page for the TCP retry window; fail fast and let the next request
   // reconnect instead.
@@ -23,6 +27,34 @@ const agent = new Agent({
   headersTimeout: 20_000,
   bodyTimeout: 20_000,
 });
+
+const transportCodes = new Set(["ETIMEDOUT", "ECONNRESET", "EPIPE", "UND_ERR_SOCKET"]);
+
+function isTransportError(error: unknown) {
+  let current: unknown = error;
+  for (let depth = 0; current instanceof Error && depth < 5; depth++) {
+    if (
+      "code" in current &&
+      typeof current.code === "string" &&
+      transportCodes.has(current.code)
+    ) {
+      return true;
+    }
+    current = current.cause;
+  }
+  return false;
+}
+
+// Only a plain SELECT is safe to send twice; a write that timed out may have landed.
+function isReadOnly(init?: RequestInit) {
+  if (typeof init?.body !== "string") return false;
+  try {
+    const { query } = JSON.parse(init.body) as { query?: unknown };
+    return typeof query === "string" && /^\s*select\b/i.test(query);
+  } catch {
+    return false;
+  }
+}
 
 function causeChain(error: unknown) {
   const parts: string[] = [];
@@ -49,17 +81,19 @@ export function getDb(): Database {
   const log = process.env.DB_LOG === "1";
   neonConfig.fetchFunction = async (url: string | URL, init?: RequestInit) => {
     const started = Date.now();
+    const send = () =>
+      undiciFetch(url, { ...(init as Record<string, unknown>), dispatcher: agent });
     try {
-      return await undiciFetch(url, {
-        ...(init as Record<string, unknown>),
-        dispatcher: agent,
-      });
+      return await send();
     } catch (error) {
       // undici reports every transport failure as "fetch failed"; the cause
       // chain is what says whether it was DNS, a timeout or a dropped socket.
+      // A dead kept-alive socket gets one more try on a fresh connection, for
+      // reads only.
       console.error(
         `[db] request failed after ${Date.now() - started} ms: ${causeChain(error)}`,
       );
+      if (isTransportError(error) && isReadOnly(init)) return await send();
       throw error;
     } finally {
       if (log) console.log(`[db] round trip ${Date.now() - started} ms`);
