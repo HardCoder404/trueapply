@@ -32,88 +32,60 @@ const voices = [
   },
 ];
 
-// CSS-only switcher: the hidden radios drive which quote is visible and which
-// avatar wears the gradient ring, so the section ships no client JavaScript.
+// All three voices side by side: a quote, then who is speaking.
 export function Voices() {
   return (
     <section className="relative">
-      <div className="relative mx-auto w-full max-w-[100rem] px-5 py-20 text-center sm:px-8 sm:py-28">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-          What Our Users Say
-        </h2>
-
-        <div className="mx-auto mt-10 max-w-2xl">
-          {voices.map((voice, index) => (
-            <input
-              key={voice.id}
-              type="radio"
-              name="voice"
-              id={`voice-${voice.id}`}
-              defaultChecked={index === 0}
-              className={cn("peer sr-only", `peer/${voice.id}`)}
-              aria-label={voice.name}
-            />
-          ))}
-
-          {voices.map((voice) => (
-            <figure
-              key={voice.id}
-              className={cn(
-                "hidden",
-                voice.id === "seekers" && "peer-checked/seekers:block",
-                voice.id === "skills" && "peer-checked/skills:block",
-                voice.id === "recruiters" && "peer-checked/recruiters:block",
-              )}
-            >
-              <blockquote className="relative px-6 sm:px-12">
-                <span
-                  aria-hidden
-                  className="absolute top-0 left-0 text-gradient-brand text-5xl leading-none font-black"
-                >
-                  &ldquo;
-                </span>
-                <p className="pt-6 text-base leading-relaxed text-foreground/85 sm:text-lg">
-                  {voice.quote}
-                </p>
-                <span
-                  aria-hidden
-                  className="absolute right-0 -bottom-7 text-gradient-brand text-5xl leading-none font-black"
-                >
-                  &rdquo;
-                </span>
-              </blockquote>
-              <figcaption className="mt-14">
-                <p className="text-lg font-bold">{voice.name}</p>
-                <p className="mt-1 text-sm text-foreground/70">{voice.role}</p>
-              </figcaption>
-            </figure>
-          ))}
-
-          <div className="mt-10 flex items-center justify-center gap-4 sm:gap-6">
-            {voices.map((voice) => {
-              const Icon = voice.icon;
-              return (
-                <label
-                  key={voice.id}
-                  htmlFor={`voice-${voice.id}`}
-                  className={cn(
-                    "grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br text-white ring-4 ring-transparent transition-[transform,box-shadow] hover:scale-105 sm:size-16",
-                    voice.tone,
-                    voice.id === "seekers" &&
-                      "peer-checked/seekers:scale-110 peer-checked/seekers:ring-[#c4b5fd]",
-                    voice.id === "skills" &&
-                      "peer-checked/skills:scale-110 peer-checked/skills:ring-[#c4b5fd]",
-                    voice.id === "recruiters" &&
-                      "peer-checked/recruiters:scale-110 peer-checked/recruiters:ring-[#c4b5fd]",
-                  )}
-                >
-                  <Icon className="size-6" strokeWidth={1.75} />
-                  <span className="sr-only">{voice.name}</span>
-                </label>
-              );
-            })}
-          </div>
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+            What Our Users Say
+          </h2>
+          <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
+            Three sides of hiring, one set of rules. Here is what each one gets out of
+            TrueApply.
+          </p>
         </div>
+
+        <ul className="mx-auto mt-14 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {voices.map((voice, index) => {
+            const Icon = voice.icon;
+            return (
+              <li
+                key={voice.id}
+                className={cn(index === 2 && "sm:col-span-2 lg:col-span-1")}
+              >
+                <figure className="gradient-ring relative flex h-full flex-col rounded-3xl bg-card p-7 shadow-soft transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-8">
+                  <span
+                    aria-hidden
+                    className="text-gradient-brand text-6xl leading-none font-black"
+                  >
+                    &ldquo;
+                  </span>
+                  <blockquote className="mt-3 text-[17px] leading-relaxed text-foreground/85">
+                    {voice.quote}
+                  </blockquote>
+                  <figcaption className="mt-auto flex items-center gap-4 pt-8">
+                    <span
+                      className={cn(
+                        "grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)]",
+                        voice.tone,
+                      )}
+                    >
+                      <Icon className="size-6" strokeWidth={1.75} />
+                    </span>
+                    <span>
+                      <span className="block text-lg font-bold">{voice.name}</span>
+                      <span className="mt-0.5 block text-sm text-foreground/70">
+                        {voice.role}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
