@@ -1,22 +1,32 @@
-import { Briefcase, Globe, Rocket } from "lucide-react";
+import { ArrowRight, BadgeCheck, Briefcase, Clock, Globe, Rocket } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-const points = [
+const steps = [
   {
     icon: Rocket,
-    text: "Build your profile to showcase real skills, not just job titles",
+    title: "Prove skills, not keywords",
+    text: "A short graded challenge puts a score on your profile that recruiters see first.",
   },
   {
     icon: Briefcase,
-    text: "Discover high-quality opportunities that match your potential",
+    title: "Apply to roles scored for realness",
+    text: "Every listing shows the salary and a Reality Score before you spend a minute on it.",
   },
-  { icon: Globe, text: "Connect with verified employers who reply within seven days" },
+  {
+    icon: Globe,
+    title: "Hear back within seven days",
+    text: "Verified employers reply inside a week, so no application disappears into a black hole.",
+  },
 ];
 
-// Flat MacBook Pro frame from PommePlate (CC0) with the job board on its screen.
-// The screen rect is 3072x1920, the same 16:10 as the capture.
+const chip =
+  "absolute hidden items-center gap-2 rounded-full bg-[#1b1b23] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_24px_48px_-16px_rgb(0_0_0_/_0.7)] ring-1 ring-white/15 animate-float motion-reduce:animate-none sm:flex";
+
+// Flat MacBook Pro frame from PommePlate (CC0) with the job board on its screen,
+// plus a few product chips floating around it. The screen rect is 3072x1920,
+// the same 16:10 as the capture.
 function Laptop() {
   return (
     <div className="relative mx-auto w-full max-w-[46rem]">
@@ -57,6 +67,32 @@ function Laptop() {
           <path fill="#747373" d="M1682 0h547c0 21-21 43-39 43h-469c-18 0-39-22-39-43z" />
         </g>
       </svg>
+
+      <div aria-hidden className={`${chip} top-[3%] -right-[2%]`}>
+        <BadgeCheck className="size-5 text-[#4ade80]" aria-hidden />
+        Verified employer
+      </div>
+      <div
+        aria-hidden
+        className={`${chip} top-[38%] -left-[2%] w-48 flex-col items-stretch gap-2 rounded-2xl px-4 py-3`}
+        style={{ animationDelay: "-2.5s" }}
+      >
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-white/75">Reality Score</span>
+          <span>92/100</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-white/15">
+          <div className="h-full w-[92%] rounded-full bg-brand" />
+        </div>
+      </div>
+      <div
+        aria-hidden
+        className={`${chip} right-[4%] bottom-[14%]`}
+        style={{ animationDelay: "-5s" }}
+      >
+        <Clock className="size-5 text-[#c4b5fd]" aria-hidden />
+        Replied in 2 days
+      </div>
     </div>
   );
 }
@@ -70,25 +106,44 @@ export function NextLevel() {
         </div>
 
         <div className="order-1 lg:order-2">
-          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+          <p className="text-sm font-semibold tracking-[0.2em] text-white/60 uppercase">
+            How it works
+          </p>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
             Next-Level Opportunities,
             <br />
             <span className="text-gradient">All In One Place</span>
           </h2>
-          <ul className="mt-8 space-y-5">
-            {points.map((point) => {
-              const Icon = point.icon;
+          <ol className="mt-10 space-y-7">
+            {steps.map((step) => {
+              const Icon = step.icon;
               return (
-                <li key={point.text} className="flex items-center gap-3 text-[15px]">
-                  <Icon className="size-5 shrink-0" strokeWidth={1.75} />
-                  {point.text}
+                <li key={step.title} className="flex gap-5">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5">
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <div>
+                    <p className="text-lg font-bold">{step.title}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-white/70">
+                      {step.text}
+                    </p>
+                  </div>
                 </li>
               );
             })}
-          </ul>
-          <Button asChild size="lg" className="mt-10 h-12 px-9 text-[15px]">
-            <Link href="/jobs">Start Exploring Now</Link>
-          </Button>
+          </ol>
+          <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Button asChild size="lg" className="h-12 px-9 text-[15px]">
+              <Link href="/jobs">Start Exploring Now</Link>
+            </Button>
+            <Link
+              href="/register?role=recruiter"
+              className="tap-target inline-flex items-center gap-1.5 text-[15px] font-semibold text-white/80 transition-colors hover:text-white"
+            >
+              Hiring? Post a role
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

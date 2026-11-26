@@ -163,6 +163,17 @@
   }
 }
 
+/* Slow bob for the chips floating around the laptop. */
+@utility animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 /* Brand gradient as a fill (buttons, progress bars, avatars). */
 @utility bg-brand {
   background-image: var(--gradient-brand);
