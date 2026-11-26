@@ -1,4 +1,4 @@
-import { Banknote, Briefcase, Check, MapPin, Search } from "lucide-react";
+import { Banknote, Briefcase, MapPin, Search } from "lucide-react";
 
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 
@@ -46,20 +46,6 @@ function SkillChart() {
 export function HeroCards() {
   return (
     <div className="relative left-1/2 mt-12 h-[27rem] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] px-5 sm:mt-16 sm:px-8">
-      <article className="absolute top-52 right-[calc(50%+40rem)] hidden w-56 -rotate-[12deg] rounded-3xl border border-border bg-card p-5 shadow-lift 2xl:block">
-        <p className="font-bold">Reality check</p>
-        <ul className="mt-3 space-y-2 text-sm text-foreground/80">
-          {["Salary range posted", "Closes in 24 days", "Company domain verified"].map(
-            (item) => (
-              <li key={item} className="flex items-center gap-2">
-                <Check className="size-4 text-success-foreground" strokeWidth={2.5} />
-                {item}
-              </li>
-            ),
-          )}
-        </ul>
-      </article>
-
       <article className="absolute top-44 right-[calc(50%+27rem)] hidden w-60 -rotate-[9deg] rounded-3xl border border-border bg-card p-5 shadow-lift xl:block">
         <div className="flex items-center gap-3">
           <CompanyMark name="Northwind Labs" />
@@ -128,19 +114,6 @@ export function HeroCards() {
           Own the design system and ship the next version of the dashboard with a small,
           senior team. Hybrid work available.
         </p>
-      </article>
-
-      <article className="absolute top-52 left-[calc(50%+40rem)] hidden w-56 rotate-[12deg] rounded-3xl border border-border bg-card p-5 shadow-lift 2xl:block">
-        <div className="flex items-center gap-3">
-          <CompanyMark name="Northwind Labs" />
-          <div>
-            <p className="font-bold">Northwind Labs</p>
-            <p className="text-sm text-foreground/70">Replied in 2 days</p>
-          </div>
-        </div>
-        <span className="mt-4 inline-flex rounded-full bg-success px-2.5 py-1 text-xs font-medium text-success-foreground">
-          Interview scheduled
-        </span>
       </article>
 
       <article className="absolute top-28 left-[calc(50%+11rem)] hidden w-80 rotate-6 rounded-3xl border border-border bg-card p-5 shadow-lift lg:block">

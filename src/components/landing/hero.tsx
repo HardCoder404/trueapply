@@ -15,7 +15,7 @@ const avatars = [
 
 export function Hero() {
   return (
-    <section className="relative -mt-16 overflow-hidden pt-16 lg:-mt-[4.5rem] lg:pt-[4.5rem]">
+    <section className="relative -mt-16 overflow-x-clip pt-16 lg:-mt-[4.5rem] lg:pt-[4.5rem]">
       <WaveArt
         variant="hero"
         eager
@@ -24,8 +24,8 @@ export function Hero() {
       />
       <WaveArt
         variant="crest"
-        sizes="24rem"
-        className="absolute top-[52%] -right-10 hidden w-[20rem] lg:block xl:w-[24rem]"
+        sizes="34rem"
+        className="absolute top-[26%] -right-16 hidden w-[28rem] lg:block xl:w-[34rem]"
       />
 
       <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
