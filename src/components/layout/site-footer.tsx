@@ -1,4 +1,13 @@
-import { ArrowUp, ArrowUpRight, Clock, Gauge, IndianRupee, Sparkles } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  BadgeCheck,
+  Clock,
+  Gauge,
+  IndianRupee,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import Link from "next/link";
 
 import { GithubIcon } from "@/components/decor/github-icon";
@@ -48,27 +57,29 @@ const columns = [
   },
 ];
 
-// The rules the product runs on, restated once more where people look for the fine print.
-const facts = [
+// The rules the product runs on, gliding past once more where people look for the fine print.
+const ticker = [
   { icon: IndianRupee, text: "Salary shown on every listing" },
   { icon: Gauge, text: "Reality Score on every role" },
   { icon: Clock, text: "Seven-day reply window" },
   { icon: Sparkles, text: "Free for job seekers" },
+  { icon: BadgeCheck, text: "Verified company domains" },
+  { icon: Trophy, text: "Graded challenges, not keywords" },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="overflow-hidden border-t">
-      <div className="mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-16">
+      <div className="mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-14">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
           <div>
             <Wordmark />
-            <h2 className="mt-7 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            <p className="mt-5 text-xl font-bold tracking-tight">
               Stay connected with {siteConfig.name}
-            </h2>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-              {siteConfig.name} is built in public. Follow the repository to catch new
-              verified roles, product updates and the occasional honest hiring tip.
+            </p>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+              Built in public. Follow the repository to catch new verified roles, product
+              updates and the occasional honest hiring tip.
             </p>
             <a
               href={repo}
@@ -77,7 +88,7 @@ export function SiteFooter() {
               className={buttonVariants({
                 variant: "outline",
                 size: "lg",
-                className: "mt-7 gap-2.5",
+                className: "mt-6 gap-2.5",
               })}
             >
               <GithubIcon className="size-5" />
@@ -86,82 +97,97 @@ export function SiteFooter() {
             </a>
           </div>
 
-          <div>
-            <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-              {columns.map((column) => (
-                <div key={column.title}>
-                  <p className="text-sm font-semibold">{column.title}</p>
-                  <ul className="mt-4 space-y-3">
-                    {column.links.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          className="tap-target text-[15px] text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <p className="text-sm font-semibold">{column.title}</p>
+                <ul className="mt-4 space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="tap-target text-[15px] text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+      </div>
 
-            <ul className="mt-10 grid gap-x-8 gap-y-4 border-t border-border pt-8 sm:grid-cols-2">
-              {facts.map((fact) => {
-                const Icon = fact.icon;
+      <div className="mt-12 overflow-x-clip bg-brand py-3.5 text-white sm:mt-14">
+        <div
+          className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
+          style={{ animationDuration: "48s" }}
+        >
+          {[0, 1, 2].map((copy) => (
+            <ul
+              key={copy}
+              aria-hidden={copy > 0 || undefined}
+              className="flex shrink-0 items-center"
+            >
+              {ticker.map((item) => {
+                const Icon = item.icon;
                 return (
                   <li
-                    key={fact.text}
-                    className="flex items-center gap-3 text-sm font-medium"
+                    key={item.text}
+                    className="flex items-center gap-2.5 px-5 text-[13px] font-semibold tracking-[0.16em] whitespace-nowrap uppercase"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                      <Icon className="size-4" strokeWidth={2} aria-hidden />
+                    <Icon className="size-4" strokeWidth={2} aria-hidden />
+                    {item.text}
+                    <span aria-hidden className="pl-5 text-white/60">
+                      &#10022;
                     </span>
-                    {fact.text}
                   </li>
                 );
               })}
             </ul>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; 2026 {siteConfig.name}. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a
-              href={repo}
-              target="_blank"
-              rel="noreferrer"
-              className="tap-target transition-colors hover:text-foreground"
-            >
-              GitHub
-            </a>
-            <a
-              href={`${repo}/issues`}
-              target="_blank"
-              rel="noreferrer"
-              className="tap-target transition-colors hover:text-foreground"
-            >
-              Report an issue
-            </a>
-            <a
-              href="#"
-              className="tap-target inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-            >
-              Back to top
-              <ArrowUp className="size-4" aria-hidden />
-            </a>
-          </div>
+          ))}
         </div>
       </div>
 
-      <p
-        aria-hidden
-        className="mt-6 -mb-[0.22em] text-gradient [mask-image:linear-gradient(to_bottom,black,transparent_85%)] text-center text-[clamp(4.5rem,15vw,17rem)] leading-none font-black tracking-tighter whitespace-nowrap opacity-20 select-none"
-      >
-        {siteConfig.name}
-      </p>
+      <div className="relative mt-4 overflow-hidden sm:mt-6">
+        <p
+          aria-hidden
+          className="-mb-[0.22em] hidden text-gradient [mask-image:linear-gradient(to_bottom,black,transparent_85%)] text-center text-[clamp(4.5rem,15vw,17rem)] leading-none font-black tracking-tighter whitespace-nowrap opacity-20 select-none sm:block"
+        >
+          {siteConfig.name}
+        </p>
+        <div className="sm:absolute sm:inset-x-0 sm:bottom-0">
+          <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-3 px-5 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p>&copy; 2026 {siteConfig.name}. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href={repo}
+                target="_blank"
+                rel="noreferrer"
+                className="tap-target transition-colors hover:text-foreground"
+              >
+                GitHub
+              </a>
+              <a
+                href={`${repo}/issues`}
+                target="_blank"
+                rel="noreferrer"
+                className="tap-target transition-colors hover:text-foreground"
+              >
+                Report an issue
+              </a>
+              <a
+                href="#"
+                className="tap-target inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+              >
+                Back to top
+                <ArrowUp className="size-4" aria-hidden />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }
