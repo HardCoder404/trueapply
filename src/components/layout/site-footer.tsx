@@ -42,12 +42,11 @@ export function SiteFooter() {
         sizes="24rem"
         className="absolute -bottom-12 -left-12 w-[18rem] sm:w-[24rem]"
       />
-      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
-        <Wordmark />
-
-        <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 pb-10 sm:px-8 sm:pt-16">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+            <Wordmark />
+            <h2 className="mt-8 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
               Stay Connected
               <br />
               With {siteConfig.name}
@@ -90,7 +89,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="mt-16 text-sm text-muted-foreground">
+        <p className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">
           Copyrights 2026 {siteConfig.name}. All rights reserved.
         </p>
       </div>

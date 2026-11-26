@@ -29,7 +29,7 @@ const paths = [
 
 export function Help() {
   return (
-    <section className="mx-auto w-full max-w-[100rem] px-5 pb-20 sm:px-8 sm:pb-28">
+    <section className="mx-auto w-full max-w-[100rem] px-5 pb-12 sm:px-8 sm:pb-16">
       <div className="ink-panel grid gap-12 rounded-[2.5rem] px-6 py-14 sm:px-12 sm:py-20 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16 lg:px-16">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">

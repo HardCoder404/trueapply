@@ -37,7 +37,7 @@ const voices = [
 export function Voices() {
   return (
     <section className="relative">
-      <div className="relative mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-20 pb-10 sm:px-8 sm:pt-28 sm:pb-14">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
             What Our Users Say
@@ -48,7 +48,7 @@ export function Voices() {
           </p>
         </div>
 
-        <ol className="mx-auto mt-10 max-w-5xl divide-y divide-border sm:mt-12">
+        <ol className="mx-auto mt-10 max-w-5xl divide-y divide-border border-y border-border sm:mt-12">
           {voices.map((voice, index) => {
             const Icon = voice.icon;
             return (
