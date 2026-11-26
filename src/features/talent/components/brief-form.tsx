@@ -8,7 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
-import { challengeLanguages } from "@/features/challenges/schemas";
+import {
+  challengeLanguageLabels,
+  challengeLanguages,
+} from "@/features/challenges/schemas";
 import { challengeDifficulties, challengeTypes } from "@/lib/constants";
 
 import { createBrief, type BriefState } from "../actions";
@@ -88,16 +91,11 @@ export function BriefForm({
         hint="Pick JavaScript to let candidates run code in the browser."
         error={errors.language?.[0]}
       >
-        <Select
-          id="language"
-          name="language"
-          defaultValue=""
-          className="w-full"
-        >
+        <Select id="language" name="language" defaultValue="" className="w-full">
           <option value="">Written answer</option>
           {challengeLanguages.map((language) => (
             <option key={language} value={language}>
-              {capitalise(language)}
+              {challengeLanguageLabels[language]}
             </option>
           ))}
         </Select>
