@@ -69,8 +69,8 @@ const ticker = [
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden border-t">
-      <div className="mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-14">
+    <footer className="border-t">
+      <div className="relative mx-auto w-full max-w-[100rem] px-5 pt-12 sm:px-8 sm:pt-14">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
           <div>
             <Wordmark />
@@ -117,9 +117,44 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
+
+        <div className="mt-10 flex flex-col gap-3 py-5 text-sm text-muted-foreground sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; 2026 {siteConfig.name}. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a
+              href={repo}
+              target="_blank"
+              rel="noreferrer"
+              className="tap-target transition-colors hover:text-foreground"
+            >
+              GitHub
+            </a>
+            <a
+              href={`${repo}/issues`}
+              target="_blank"
+              rel="noreferrer"
+              className="tap-target transition-colors hover:text-foreground"
+            >
+              Report an issue
+            </a>
+            <a
+              href="#"
+              className="tap-target inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              Back to top
+              <ArrowUp className="size-4" aria-hidden />
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-12 overflow-x-clip bg-brand py-3.5 text-white sm:mt-14">
+      <div className="relative overflow-x-clip bg-brand py-3.5 text-white">
+        <p
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-full -z-10 hidden translate-y-[0.135em] text-gradient text-center text-[clamp(4.5rem,15vw,17rem)] leading-none font-black tracking-tighter whitespace-nowrap opacity-10 select-none sm:block"
+        >
+          {siteConfig.name}
+        </p>
         <div
           className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
           style={{ animationDuration: "48s" }}
@@ -147,45 +182,6 @@ export function SiteFooter() {
               })}
             </ul>
           ))}
-        </div>
-      </div>
-
-      <div className="relative mt-4 overflow-hidden sm:mt-6">
-        <p
-          aria-hidden
-          className="-mb-[0.22em] hidden text-gradient [mask-image:linear-gradient(to_bottom,black,transparent_85%)] text-center text-[clamp(4.5rem,15vw,17rem)] leading-none font-black tracking-tighter whitespace-nowrap opacity-20 select-none sm:block"
-        >
-          {siteConfig.name}
-        </p>
-        <div className="sm:absolute sm:inset-x-0 sm:bottom-0">
-          <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-3 px-5 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-            <p>&copy; 2026 {siteConfig.name}. All rights reserved.</p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a
-                href={repo}
-                target="_blank"
-                rel="noreferrer"
-                className="tap-target transition-colors hover:text-foreground"
-              >
-                GitHub
-              </a>
-              <a
-                href={`${repo}/issues`}
-                target="_blank"
-                rel="noreferrer"
-                className="tap-target transition-colors hover:text-foreground"
-              >
-                Report an issue
-              </a>
-              <a
-                href="#"
-                className="tap-target inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-              >
-                Back to top
-                <ArrowUp className="size-4" aria-hidden />
-              </a>
-            </div>
-          </div>
         </div>
       </div>
     </footer>
