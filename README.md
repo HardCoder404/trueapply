@@ -2,7 +2,7 @@
 
 > True jobs. True skills. True hiring.
 
-TrueApply is a hiring platform that puts a trust layer between job seekers and recruiters. Candidates prove skills through short, role-specific challenges instead of resumes. Companies prove their roles are real instead of ghosting applicants. AI scores both sides and keeps the pipeline transparent.
+TrueApply is a hiring platform that puts a trust layer between job seekers and recruiters. Candidates prove skills through short, role-specific challenges, then explain their own code in a timed round so the score survives AI assistants; a resume link is optional. Companies prove their roles are real instead of ghosting applicants. AI scores both sides and keeps the pipeline transparent.
 
 The interface follows the JobNest job-portal design (light, Inter, gradient pill buttons, gradient-ring cards, string-art wave decorations). The waves are crops of the artwork from that Figma file in `public/decor/waves`, shown at 40% opacity; everything else decorative is CSS or inline SVG.
 
@@ -58,8 +58,8 @@ src/
 │   ├── onboarding/    role + profile setup after sign-up
 │   ├── dashboard/     routes a signed-in user to their role's dashboard
 │   ├── jobs/          public board, job pages, challenge list
-│   ├── challenges/    take a challenge, see the result
-│   ├── u/             public skill portfolios
+│   ├── challenges/    take a challenge, defend it in the explain-your-code round, see the result
+│   ├── u/             public skill portfolios and printable CVs (/u/[handle]/cv)
 │   ├── admin/         platform totals, detector accuracy, cron and service health
 │   ├── api/cron/      scheduled jobs (expiry, recruiter nudges)
 │   ├── api/applications/stream   live status updates (SSE)
