@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { HeaderScrollState } from "./header-scroll-state";
 import { Wordmark } from "./wordmark";
 
 const navLinks = [
@@ -78,7 +79,8 @@ function MobileMenu() {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 transition-[background-color,backdrop-filter] duration-300 data-[scrolled=true]:bg-background/85 data-[scrolled=true]:backdrop-blur-md">
+      <HeaderScrollState />
       <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center justify-between px-5 sm:px-8 lg:h-[4.5rem]">
         <Wordmark />
 
