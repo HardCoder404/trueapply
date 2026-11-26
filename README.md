@@ -73,7 +73,7 @@ src/
 │   ├── ui/        shadcn primitives restyled (pill buttons, rounded cards)
 │   ├── layout/    headers, footer, wordmark, skeletons, error state
 │   ├── landing/   landing page sections
-│   ├── decor/     wave artwork crops (next/image), GitHub mark
+│   ├── decor/     wave artwork crops (next/image), GitHub mark; public/decor also holds the job-board capture shown on the landing page's laptop
 │   ├── charts/    stat tiles, line chart, bar list (plain SVG)
 │   └── motion/    client-side animation wrappers
 ├── features/      domain code grouped by feature (auth, jobs, challenges, coach, talent)
