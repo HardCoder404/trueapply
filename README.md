@@ -75,7 +75,7 @@ src/
 │   ├── layout/    headers, footer, wordmark, skeletons, error state
 │   ├── landing/   landing page sections
 │   ├── decor/     wave artwork crops (next/image), GitHub mark; public/decor also holds the job-board capture shown on the landing page's laptop
-│   ├── charts/    stat tiles, line chart, bar list (plain SVG)
+│   ├── charts/    stat band, trend line, donut, columns, segmented bar, meter and bar lists (plain SVG, no chart library)
 │   └── motion/    client-side animation wrappers
 ├── features/      domain code grouped by feature (auth, jobs, challenges, coach, talent)
 ├── db/            Drizzle schema and Neon client
