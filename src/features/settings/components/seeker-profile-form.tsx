@@ -93,12 +93,15 @@ function Card({
   title,
   lead,
   locked = false,
+  aside,
   className,
   children,
 }: {
   id: string;
   title: string;
   lead: string;
+  // Shown at the right of the heading, such as a character count.
+  aside?: ReactNode;
   className?: string;
   // Everything on the card stays off the public portfolio.
   locked?: boolean;
@@ -123,8 +126,11 @@ function Card({
             Private
           </span>
         )}
+        {aside && <div className="ml-auto">{aside}</div>}
       </div>
-      <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>
+      <p id={`${id}-lead`} className="mt-1 text-sm text-pretty text-muted-foreground">
+        {lead}
+      </p>
       {children}
     </section>
   );
@@ -265,6 +271,7 @@ export function SeekerProfileForm({
     };
   }, []);
   const { completion } = draft;
+  const [bioLength, setBioLength] = useState(profile?.bio?.length ?? 0);
 
   return (
     <form
@@ -451,7 +458,7 @@ export function SeekerProfileForm({
               id="work"
               className="flex flex-col"
               title="Experience and preferences"
-              lead="How far along you are, when you could start and what you expect."
+              lead="How far along you are, when you could start and where you would work."
             >
               <div className="mt-6 space-y-5">
                 <Question
@@ -511,63 +518,69 @@ export function SeekerProfileForm({
                     }))}
                   />
                 </Question>
-                <Question
-                  id="ctc"
-                  title="CTC"
-                  tag={
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                      <Lock className="size-3" aria-hidden />
-                      Private · Optional
-                    </span>
-                  }
-                >
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <CtcField
-                      id="currentCtc"
-                      label="Current"
-                      placeholder="8.5"
-                      value={profile?.currentCtc}
-                      error={errors.currentCtc?.[0]}
-                    />
-                    <CtcField
-                      id="expectedCtc"
-                      label="Expected"
-                      placeholder="12"
-                      value={profile?.expectedCtc}
-                      error={errors.expectedCtc?.[0]}
-                    />
-                  </div>
-                  <p id="ctc-hint" className="text-xs text-muted-foreground">
-                    Lakhs a year, before tax. Companies see it only with your contact
-                    details.
-                  </p>
-                </Question>
               </div>
             </Card>
 
             <Card
               id="about"
               title="About"
-              lead="A few lines in your own words."
+              lead="What you build, what you care about and what you want next."
+              aside={
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {bioLength}/600
+                </span>
+              }
               className="flex flex-col"
             >
-              <Field
+              <Textarea
                 id="bio"
-                label="About you"
-                hint="What you build, what you care about, what you want next."
-                error={errors.bio?.[0]}
-                className="mt-6 flex flex-1 flex-col"
-              >
-                <Textarea
-                  id="bio"
-                  name="bio"
-                  rows={6}
-                  maxLength={600}
-                  defaultValue={profile?.bio ?? ""}
-                  aria-describedby={errors.bio ? "bio-error" : "bio-hint"}
-                  className="min-h-40 flex-1 resize-none"
-                />
-              </Field>
+                name="bio"
+                rows={5}
+                maxLength={600}
+                defaultValue={profile?.bio ?? ""}
+                onChange={(event) => setBioLength(event.target.value.length)}
+                aria-labelledby="about-heading"
+                aria-describedby={errors.bio ? "bio-error" : "about-lead"}
+                aria-invalid={Boolean(errors.bio)}
+                className="mt-4 min-h-40 grow basis-0 resize-none @[65rem]:min-h-20"
+              />
+              {errors.bio && (
+                <p id="bio-error" className="mt-2 text-sm text-muted-foreground">
+                  {errors.bio[0]}
+                </p>
+              )}
+
+              <div className="mt-5 border-t border-border pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-bold tracking-tight">CTC</h3>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    <Lock className="size-3" aria-hidden />
+                    Private · Optional
+                  </span>
+                </div>
+                <p
+                  id="ctc-hint"
+                  className="mt-1 text-sm text-pretty text-muted-foreground"
+                >
+                  Lakhs a year, before tax. Shown only with your contact details.
+                </p>
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  <CtcField
+                    id="currentCtc"
+                    label="Current"
+                    placeholder="8.5"
+                    value={profile?.currentCtc}
+                    error={errors.currentCtc?.[0]}
+                  />
+                  <CtcField
+                    id="expectedCtc"
+                    label="Expected"
+                    placeholder="12"
+                    value={profile?.expectedCtc}
+                    error={errors.expectedCtc?.[0]}
+                  />
+                </div>
+              </div>
             </Card>
           </div>
         </div>
