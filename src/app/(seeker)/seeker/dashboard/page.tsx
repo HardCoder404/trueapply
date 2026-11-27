@@ -1,5 +1,5 @@
 import { currentUser } from "@clerk/nextjs/server";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { DonutChart } from "@/components/charts/donut-chart";
 import { StatBand } from "@/components/charts/stat-band";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -173,13 +174,10 @@ async function SeekerDashboard() {
                   Hi, <span className="text-gradient">{firstName}</span>.
                 </span>
                 {verified && (
-                  <span
+                  <VerifiedTick
                     title="Verified: confirmed email and at least one skill proven in a graded challenge"
-                    className="grid size-6 shrink-0 place-items-center rounded-full bg-sky-500 sm:size-7"
-                  >
-                    <Check className="size-4 text-white" strokeWidth={3.5} aria-hidden />
-                    <span className="sr-only">Verified</span>
-                  </span>
+                    className="size-7 sm:size-8"
+                  />
                 )}
               </h1>
             </div>
