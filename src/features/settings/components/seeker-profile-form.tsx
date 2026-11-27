@@ -552,7 +552,7 @@ export function SeekerProfileForm({
 
               <div className="mt-5 border-t border-border pt-5">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-bold tracking-tight">CTC</h3>
+                  <h3 className="font-bold tracking-tight">Compensation</h3>
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                     <Lock className="size-3" aria-hidden />
                     Private · Optional
@@ -562,7 +562,7 @@ export function SeekerProfileForm({
                   id="ctc-hint"
                   className="mt-1 text-sm text-pretty text-muted-foreground"
                 >
-                  Lakhs a year, before tax. Shown only with your contact details.
+                  CTC in lakhs a year. Shown only with your contact details.
                 </p>
                 <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                   <CtcField
