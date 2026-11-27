@@ -43,3 +43,7 @@ next-env.d.ts
 
 # embedding model cache (warmed by scripts/fetch-model.mjs)
 .models/
+
+# playwright
+/test-results
+/playwright-report

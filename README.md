@@ -42,12 +42,20 @@ For local demo data, create the two test accounts first (`node --env-file=.env s
 | `npm run lint`        | ESLint                                          |
 | `npm run type-check`  | `tsc --noEmit`                                  |
 | `npm run format`      | Prettier over the repo                          |
-| `npm run verify`      | lint + type-check + build                       |
+| `npm run test`        | Unit tests (Vitest)                             |
+| `npm run test:e2e`    | End-to-end tests (Playwright) on the built app  |
+| `npm run verify`      | lint + type-check + unit tests + build          |
 | `npm run db:migrate`  | Apply `drizzle/` migrations to `DATABASE_URL`   |
 | `npm run db:seed`     | Seed demo data (`-- --reset` wipes first)       |
 | `npm run db:generate` | Generate SQL migrations from `src/db/schema.ts` |
 | `npm run db:push`     | Push the schema straight to the database        |
 | `npm run db:studio`   | Open Drizzle Studio                             |
+
+## Tests
+
+`npm run test` runs the unit tests in `tests/unit` with Vitest: the authorship and verified-score formulas, the dashboard maths, the verified-tick rule and the next-step lists.
+
+`npm run test:e2e` runs `tests/e2e` with Playwright against a production build, so run `npm run build` first (and `npx playwright install chromium` once). It starts the built app on port 3001 with email switched off, opens every public page signed out, then signs in as each of the two seeded test accounts and opens every page of that role. It needs the demo data (`npm run db:seed`) and the test accounts' password, read from `E2E_PASSWORD` or from the comment in `.env` that documents the accounts. Set `E2E_BASE_URL` to point it at a server that is already running.
 
 ## Project layout
 

@@ -9,6 +9,7 @@ import { Stat } from "@/components/charts/stat";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { standingLabel } from "@/features/analytics/overview";
 import { seekerInsights } from "@/features/analytics/queries";
 import { requireRole } from "@/features/auth/queries";
 
@@ -81,14 +82,17 @@ async function Insights() {
                 className="rounded-3xl border border-border bg-card p-5 shadow-soft"
               >
                 <p className="font-semibold">{p.skill}</p>
+                {/* A percentile only means something in a crowd: below five
+                    verified people the score leads and the line says how many. */}
                 <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">
-                  <span className="text-gradient-brand">top {p.topPercent}%</span>
+                  <span className="text-gradient-brand">
+                    {p.peers < 5 ? `${p.score}/100` : `top ${p.topPercent}%`}
+                  </span>
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {p.score}/100 ·{" "}
-                  {p.peers === 1
-                    ? "only you so far"
-                    : `among ${p.peers} verified candidates`}
+                  {p.peers < 5
+                    ? standingLabel(p)
+                    : `${p.score}/100 · among ${p.peers} verified candidates`}
                 </p>
               </li>
             ))}
