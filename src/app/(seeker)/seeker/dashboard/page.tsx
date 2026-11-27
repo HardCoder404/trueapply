@@ -4,11 +4,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { BarList } from "@/components/charts/bar-list";
 import { ChartEmpty, ChartPanel } from "@/components/charts/chart-panel";
 import { DonutChart } from "@/components/charts/donut-chart";
-import { MeterList } from "@/components/charts/meter-list";
-import { SegmentedBar } from "@/components/charts/segmented-bar";
 import { StatBand } from "@/components/charts/stat-band";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
@@ -21,18 +18,19 @@ import {
   stageCounts,
   standingLabel,
 } from "@/features/analytics/overview";
+import { NextSteps, seekerSteps } from "@/features/analytics/components/next-steps";
+import { SkillsMarket } from "@/features/analytics/components/skills-market";
 import { seekerInsights } from "@/features/analytics/queries";
 import { StageBadge, stageLabels } from "@/features/applications/components/stage-badge";
 import { listSeekerApplications } from "@/features/applications/queries";
-import { ProfileCompletion } from "@/features/auth/components/profile-completion";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import { requireRole } from "@/features/auth/queries";
-import { AiTag } from "@/features/challenges/components/ai-tag";
 import {
   submissionHref,
   submissionStatusCopy,
 } from "@/features/challenges/components/challenge-card";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
+import { CoachPrompt } from "@/features/coach/components/coach-prompt";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { countPendingInvites } from "@/features/talent/queries";
 import { experienceLevelLabels } from "@/lib/constants";
@@ -75,44 +73,66 @@ async function SeekerDashboard() {
     (skill) => !scores.some((score) => score.skill.toLowerCase() === skill.toLowerCase()),
   );
   const { responseRate, medianResponseHours } = insights.applications;
+  const demand = new Map(insights.demand.map((d) => [d.skill, d]));
+  const outcomes = attemptOutcomes(attempts.map((attempt) => attempt.status)).filter(
+    (outcome) => outcome.value > 0,
+  );
+  const steps = seekerSteps({
+    attempts,
+    appliedJobIds: applications.map((application) => application.job.id),
+    pendingInvites,
+    completion,
+    claims,
+  });
 
   return (
     <div className="space-y-8">
-      <div>
-        <Badge className="h-7 px-3 font-semibold">Welcome back</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Hi, <span className="text-gradient-hero">{firstName}</span>.
-        </h1>
-        {profile?.headline && (
-          <p className="mt-2 text-lg text-muted-foreground">{profile.headline}</p>
-        )}
-        {pendingInvites > 0 && (
-          <Link
-            href="/seeker/invites"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 highlight-pill px-5 text-sm font-semibold"
-          >
-            <Sparkles className="size-4" />
-            {pendingInvites} interview invitation{pendingInvites === 1 ? "" : "s"} waiting
-            for your answer
-            <ArrowRight className="size-4" />
-          </Link>
-        )}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild className="h-11 px-5 text-sm">
-            <Link href="/jobs">Browse open roles</Link>
-          </Button>
-          <Button asChild variant="outline" className="h-11 px-5 text-sm">
-            <Link href="/seeker/coach">Ask the coach</Link>
-          </Button>
-          <Button asChild variant="ghost" className="h-11 px-4 text-sm">
-            <Link href="/seeker/insights">Insights</Link>
-          </Button>
-          {account.handle && (
-            <Button asChild variant="outline" className="h-11 px-5 text-sm">
-              <Link href={`/u/${account.handle}`}>Public portfolio</Link>
-            </Button>
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1.55fr_1fr]">
+        <div className="flex flex-col justify-center py-2">
+          <Badge className="h-7 w-fit px-3 font-semibold">Welcome back</Badge>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Hi, <span className="text-gradient-hero">{firstName}</span>.
+          </h1>
+          {profile?.headline && (
+            <p className="mt-2 text-lg text-muted-foreground">{profile.headline}</p>
           )}
+          {pendingInvites > 0 && (
+            <Link
+              href="/seeker/invites"
+              className="mt-4 inline-flex min-h-11 w-fit items-center gap-2 highlight-pill px-5 text-sm font-semibold"
+            >
+              <Sparkles className="size-4" />
+              {pendingInvites} interview invitation{pendingInvites === 1 ? "" : "s"}{" "}
+              waiting for your answer
+              <ArrowRight className="size-4" />
+            </Link>
+          )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild className="h-11 px-5 text-sm">
+              <Link href="/jobs">Browse open roles</Link>
+            </Button>
+            {account.handle && (
+              <Button asChild variant="outline" className="h-11 px-5 text-sm">
+                <Link href={`/u/${account.handle}`}>Public portfolio</Link>
+              </Button>
+            )}
+            <Button asChild variant="ghost" className="h-11 px-4 text-sm">
+              <Link href="/seeker/insights">Insights</Link>
+            </Button>
+          </div>
         </div>
+
+        <CoachPrompt
+          questions={[
+            scores.length
+              ? "Which open roles fit my verified skills?"
+              : "Which roles should I try first?",
+            claims.length
+              ? `How do I get ${claims[0]} verified?`
+              : "Which skill should I learn next?",
+            "What salary can I ask for?",
+          ]}
+        />
       </div>
 
       <StatBand
@@ -224,104 +244,73 @@ async function SeekerDashboard() {
         </ChartPanel>
       </div>
 
-      <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
-        <ChartPanel
-          id="skills-heading"
-          title="Verified skills"
-          action={
-            profile?.experienceLevel && (
-              <Badge variant="secondary">
-                {experienceLevelLabels[profile.experienceLevel]}
-              </Badge>
-            )
-          }
-          note={
-            scores.length > 0 &&
-            "Scores come from graded challenges. Beside each is where you stand among everyone verified in that skill."
-          }
-        >
-          {scores.length ? (
-            <MeterList
-              rows={scores.map((score) => {
-                return {
-                  id: score.id,
-                  label: (
-                    <>
-                      <span className="truncate">{score.skill}</span>
-                      {score.mode === "ai_allowed" && <AiTag />}
-                    </>
-                  ),
-                  value: score.score,
-                  detail: standingLabel(standing.get(score.skill.toLowerCase())),
-                };
-              })}
-            />
-          ) : (
-            <ChartEmpty>
-              Nothing verified yet. Each graded challenge turns one claimed skill into a
-              score.
-            </ChartEmpty>
-          )}
-          {claims.length > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              <span className="text-xs font-medium text-muted-foreground">
-                Still claims
-              </span>
-              {claims.map((skill) => (
-                <Badge
-                  key={skill}
-                  variant="outline"
-                  className="font-medium text-muted-foreground"
-                >
-                  {skill}
-                </Badge>
-              ))}
-            </div>
-          )}
-        </ChartPanel>
-
-        <ChartPanel
-          id="demand-heading"
-          title="Demand for your skills"
-          note={
-            insights.demand.length > 0 &&
-            "Open roles on TrueApply that ask for each verified skill, with the median of their salary bands."
-          }
-        >
-          {insights.demand.length ? (
-            <BarList
-              rows={insights.demand.slice(0, 5).map((demand) => ({
-                label:
-                  scores.find((score) => score.skill.toLowerCase() === demand.skill)
-                    ?.skill ?? demand.skill,
-                value: demand.openings,
-                detail: `median ₹${demand.medianLakhs}L`,
-              }))}
-              unit={["role", "roles"]}
-            />
-          ) : (
-            <ChartEmpty>
-              {scores.length
-                ? "No open role asks for your verified skills right now."
-                : "Verify a skill and this shows how many open roles ask for it and what they pay."}
-            </ChartEmpty>
-          )}
-        </ChartPanel>
-      </div>
-
       <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1.55fr_1fr] lg:items-start">
-        <ChartPanel id="challenges-heading" title="Challenges">
-          {attempts.length ? (
-            <>
-              <SegmentedBar
-                title="Your attempts"
-                segments={attemptOutcomes(attempts.map((attempt) => attempt.status))}
+        <div className="space-y-4">
+          <ChartPanel
+            id="skills-heading"
+            title="Your skills and the market"
+            action={
+              profile?.experienceLevel && (
+                <Badge variant="secondary">
+                  {experienceLevelLabels[profile.experienceLevel]}
+                </Badge>
+              )
+            }
+            note={
+              scores.length > 0 &&
+              "Scores come from graded challenges. Under each: where you stand among everyone verified in that skill, and the open roles on TrueApply that ask for it."
+            }
+          >
+            {scores.length || claims.length ? (
+              <SkillsMarket
+                rows={[
+                  ...scores.map((score) => {
+                    const market = demand.get(score.skill.toLowerCase());
+                    return {
+                      skill: score.skill,
+                      score: score.score,
+                      ai: score.mode === "ai_allowed",
+                      standing: standingLabel(standing.get(score.skill.toLowerCase())),
+                      openings: market?.openings,
+                      medianLakhs: market?.medianLakhs,
+                    };
+                  }),
+                  ...claims.map((skill) => ({ skill, score: null })),
+                ]}
               />
-              <ul className="mt-5 divide-y divide-border border-t border-border">
+            ) : (
+              <ChartEmpty>
+                No skills on your profile yet. Add the ones you claim in settings, then
+                let a graded challenge turn each into a score.
+              </ChartEmpty>
+            )}
+          </ChartPanel>
+
+          <ChartPanel
+            id="challenges-heading"
+            title="Challenges"
+            action={
+              outcomes.length > 0 && (
+                <span className="flex flex-wrap gap-1.5">
+                  {outcomes.map((outcome) => (
+                    <Badge
+                      key={outcome.label}
+                      variant="secondary"
+                      className="tabular-nums"
+                    >
+                      {outcome.value} {outcome.label.toLowerCase()}
+                    </Badge>
+                  ))}
+                </span>
+              )
+            }
+          >
+            {attempts.length ? (
+              <ul className="-my-3.5 divide-y divide-border">
                 {attempts.slice(0, 5).map((attempt) => (
                   <li
                     key={attempt.id}
-                    className="flex items-center justify-between gap-4 py-3.5 last:pb-0"
+                    className="flex items-center justify-between gap-4 py-3.5"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-semibold tracking-tight">
@@ -355,17 +344,20 @@ async function SeekerDashboard() {
                   </li>
                 ))}
               </ul>
-            </>
-          ) : (
-            <ChartEmpty>
-              You have not started a challenge. Open a role and its challenges are one
-              click away.
-            </ChartEmpty>
-          )}
-        </ChartPanel>
+            ) : (
+              <ChartEmpty>
+                You have not started a challenge. Open a role and its challenges are one
+                click away.
+              </ChartEmpty>
+            )}
+          </ChartPanel>
+        </div>
 
         <div className="space-y-4">
-          <ProfileCompletion completion={completion} />
+          <ChartPanel id="steps-heading" title="Next steps">
+            <NextSteps steps={steps} />
+          </ChartPanel>
+
           {applications.length > 0 && (
             <ChartPanel
               id="applications-heading"

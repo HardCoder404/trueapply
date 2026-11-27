@@ -194,6 +194,9 @@ export function listUserAttempts(userId: string) {
       skill: challenges.skill,
       live: sql<boolean>`${challenges.liveForUserId} is not null`,
       jobTitle: jobs.title,
+      jobId: jobs.id,
+      jobSlug: jobs.slug,
+      jobStatus: jobs.status,
     })
     .from(submissions)
     .innerJoin(challenges, eq(submissions.challengeId, challenges.id))
