@@ -107,14 +107,8 @@ function CtcField({
           aria-describedby={`${id}-${error ? "error" : "hint"}`}
           aria-invalid={Boolean(error)}
           maxLength={6}
-          className="pr-14 pl-8"
+          className="pl-8"
         />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
-        >
-          LPA
-        </span>
       </div>
     </Field>
   );
