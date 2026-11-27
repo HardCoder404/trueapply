@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -35,12 +36,11 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
       <label className="sr-only" htmlFor="min">
         Minimum score
       </label>
-      <Input
+      <NumberInput
         id="min"
         name="min"
-        type="number"
-        min={0}
         max={100}
+        maxLength={3}
         placeholder="Min score"
         defaultValue={filters.min ?? ""}
         className="lg:w-32"
@@ -48,11 +48,7 @@ export function TalentFiltersForm({ filters }: { filters: TalentFilters }) {
       <label className="sr-only" htmlFor="level">
         Experience
       </label>
-      <Select
-        id="level"
-        name="level"
-        defaultValue={filters.level ?? ""}
-      >
+      <Select id="level" name="level" defaultValue={filters.level ?? ""}>
         <option value="">Any experience</option>
         {experienceLevels.map((level) => (
           <option key={level} value={level}>

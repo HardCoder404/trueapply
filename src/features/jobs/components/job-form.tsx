@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useActionState, useState } from "react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
 import { Button } from "@/components/ui/button";
@@ -61,13 +62,11 @@ export function JobForm({ job }: { job?: Job }) {
           label="Salary from (₹ lakhs / year)"
           error={errors.salaryMinLakhs?.[0]}
         >
-          <Input
+          <NumberInput
             id="salaryMinLakhs"
             name="salaryMinLakhs"
-            type="number"
-            inputMode="decimal"
-            step="0.5"
-            min="0.5"
+            kind="decimal"
+            max={1000}
             defaultValue={job ? inrToLakhs(job.salaryMin) : ""}
             placeholder="12"
             required
@@ -78,13 +77,11 @@ export function JobForm({ job }: { job?: Job }) {
           label="Salary to (₹ lakhs / year)"
           error={errors.salaryMaxLakhs?.[0]}
         >
-          <Input
+          <NumberInput
             id="salaryMaxLakhs"
             name="salaryMaxLakhs"
-            type="number"
-            inputMode="decimal"
-            step="0.5"
-            min="0.5"
+            kind="decimal"
+            max={1000}
             defaultValue={job ? inrToLakhs(job.salaryMax) : ""}
             placeholder="18"
             required

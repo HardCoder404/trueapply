@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { VerifiedTick } from "@/components/layout/verified-tick";
 import { isVerifiedPerson } from "@/features/auth/verified";
@@ -65,12 +66,11 @@ function Filters({ jobId, filters }: { jobId: string; filters: ApplicantFilters 
       <label className="sr-only" htmlFor="min">
         Minimum score
       </label>
-      <Input
+      <NumberInput
         id="min"
         name="min"
-        type="number"
-        min={0}
         max={100}
+        maxLength={3}
         placeholder="Min score"
         defaultValue={filters.min ?? ""}
         className="lg:w-32"

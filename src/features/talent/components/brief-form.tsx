@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
@@ -54,12 +55,11 @@ export function BriefForm({
           label="Time limit (minutes)"
           error={errors.timeLimitMinutes?.[0]}
         >
-          <Input
+          <NumberInput
             id="timeLimitMinutes"
             name="timeLimitMinutes"
-            type="number"
-            min={10}
             max={90}
+            maxLength={2}
             defaultValue={45}
             required
           />

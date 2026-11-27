@@ -19,8 +19,14 @@ export type TalentFilters = z.infer<typeof talentFiltersSchema>;
 export const inviteSchema = z
   .object({
     jobId: z.uuid("Pick a role"),
-    salaryMinLakhs: z.coerce.number().min(1, "Add a salary range").max(1000),
-    salaryMaxLakhs: z.coerce.number().min(1, "Add a salary range").max(1000),
+    salaryMinLakhs: z.coerce
+      .number()
+      .min(1, "Add a salary range")
+      .max(1000, "That is more than ₹10 crore, check the number"),
+    salaryMaxLakhs: z.coerce
+      .number()
+      .min(1, "Add a salary range")
+      .max(1000, "That is more than ₹10 crore, check the number"),
     message: z
       .string()
       .trim()
@@ -51,7 +57,11 @@ export const briefSchema = z.object({
   skill: z.string().trim().min(1, "Which skill does it test?").max(40),
   type: z.enum(challengeTypes, "Pick a type"),
   difficulty: z.enum(challengeDifficulties, "Pick a difficulty"),
-  timeLimitMinutes: z.coerce.number().int().min(10).max(90),
+  timeLimitMinutes: z.coerce
+    .number()
+    .int("Whole minutes")
+    .min(10, "Between 10 and 90 minutes")
+    .max(90, "Between 10 and 90 minutes"),
   language: blankToUndefined(z.enum(challengeLanguages)),
   description: z
     .string()

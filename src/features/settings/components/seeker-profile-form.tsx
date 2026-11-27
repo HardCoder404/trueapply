@@ -5,6 +5,7 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { SwitchRow } from "@/components/forms/switch-row";
@@ -95,10 +96,11 @@ function CtcField({
         >
           ₹
         </span>
-        <Input
+        <NumberInput
           id={id}
           name={id}
-          inputMode="decimal"
+          kind="decimal"
+          max={500}
           autoComplete="off"
           placeholder="8.5"
           defaultValue={value ? inrToLakhs(value) : ""}
@@ -524,11 +526,10 @@ export function SeekerProfileForm({
               hint="With the country code, so a company abroad can call too."
               error={errors.phone?.[0]}
             >
-              <Input
+              <NumberInput
                 id="phone"
                 name="phone"
-                type="tel"
-                inputMode="tel"
+                kind="phone"
                 autoComplete="tel"
                 placeholder="+91 98765 43210"
                 defaultValue={profile?.phone ?? ""}

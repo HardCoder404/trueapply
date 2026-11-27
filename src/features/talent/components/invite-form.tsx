@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 
+import { NumberInput } from "@/components/forms/number-input";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { inrToLakhs } from "@/lib/format";
@@ -73,13 +73,11 @@ export function InviteForm({
           label="Salary from (₹ lakhs)"
           error={errors.salaryMinLakhs?.[0]}
         >
-          <Input
+          <NumberInput
             id="salaryMinLakhs"
             name="salaryMinLakhs"
-            type="number"
-            inputMode="decimal"
-            min={1}
-            step="0.5"
+            kind="decimal"
+            max={1000}
             value={salary.min}
             onChange={(event) => setSalary((s) => ({ ...s, min: event.target.value }))}
             required
@@ -90,13 +88,11 @@ export function InviteForm({
           label="To (₹ lakhs)"
           error={errors.salaryMaxLakhs?.[0]}
         >
-          <Input
+          <NumberInput
             id="salaryMaxLakhs"
             name="salaryMaxLakhs"
-            type="number"
-            inputMode="decimal"
-            min={1}
-            step="0.5"
+            kind="decimal"
+            max={1000}
             value={salary.max}
             onChange={(event) => setSalary((s) => ({ ...s, max: event.target.value }))}
             required
