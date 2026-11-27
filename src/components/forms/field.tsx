@@ -1,6 +1,8 @@
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { Label } from "@/components/ui/label";
 
 type FieldProps = {
@@ -11,6 +13,7 @@ type FieldProps = {
   optional?: boolean;
   // Kept off the public portfolio; shown only to companies the person applies to.
   locked?: boolean;
+  className?: string;
   children: ReactNode;
 };
 
@@ -21,13 +24,14 @@ export function Field({
   error,
   optional,
   locked,
+  className,
   children,
 }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <div className="space-y-2">
+    <div className={cn("space-y-2", className)}>
       <div className="flex items-baseline justify-between">
         <Label htmlFor={id}>{label}</Label>
         {(optional || locked) && (

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { NumberInput } from "@/components/forms/number-input";
-import { ChoiceChips } from "@/components/forms/choice-chips";
+import { SegmentedChoice } from "@/components/forms/segmented-choice";
 import { Field } from "@/components/forms/field";
 import { SwitchRow } from "@/components/forms/switch-row";
 import { TagInput } from "@/components/forms/tag-input";
@@ -29,6 +29,7 @@ import {
 } from "@/lib/constants";
 
 import { inrToLakhs } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { keepTyped } from "@/lib/keep-typed";
 
 import { saveSeekerProfile, type SettingsState } from "../actions";
@@ -92,11 +93,13 @@ function Card({
   title,
   lead,
   locked = false,
+  className,
   children,
 }: {
   id: string;
   title: string;
   lead: string;
+  className?: string;
   // Everything on the card stays off the public portfolio.
   locked?: boolean;
   children: ReactNode;
@@ -105,7 +108,10 @@ function Card({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7"
+      className={cn(
+        "scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7",
+        className,
+      )}
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <h2 id={`${id}-heading`} className="text-lg font-bold tracking-tight">
@@ -124,8 +130,8 @@ function Card({
   );
 }
 
-// Cost to company, typed in lakhs a year and kept in rupees. The row around
-// it explains the unit and who sees it.
+// Cost to company, typed in lakhs a year and kept in rupees. Its label sits
+// inside the field, before the rupee sign, so the pair reads as one line.
 function CtcField({
   id,
   label,
@@ -140,14 +146,15 @@ function CtcField({
   error?: string;
 }) {
   return (
-    <Field id={id} label={label} error={error}>
+    <div>
       <div className="relative">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
+        <label
+          htmlFor={id}
+          className="absolute inset-y-0 left-4 flex items-center gap-3 text-sm text-muted-foreground"
         >
-          ₹
-        </span>
+          <span className="w-16">{label}</span>
+          <span aria-hidden>₹</span>
+        </label>
         <NumberInput
           id={id}
           name={id}
@@ -156,63 +163,50 @@ function CtcField({
           autoComplete="off"
           placeholder={placeholder}
           defaultValue={value ? inrToLakhs(value) : ""}
-          aria-describedby={error ? `${id}-error` : "ctc-lead"}
+          aria-describedby={error ? `${id}-error` : "ctc-hint"}
           aria-invalid={Boolean(error)}
           maxLength={6}
-          className="pl-8"
+          className="pl-[7.25rem]"
         />
       </div>
-    </Field>
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-sm text-muted-foreground">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
-// One line of a card: what is being asked on the left, the answer on the
-// right once the card is wide enough for the answer to stay on one line;
-// stacked before that.
-function Row({
+// One question in a card: its heading, an optional tag beside it, the answer
+// and any error under it.
+function Question({
   id,
   title,
-  lead,
-  private: isPrivate = false,
+  tag,
   error,
   children,
 }: {
   id: string;
   title: string;
-  lead: string;
-  private?: boolean;
+  tag?: ReactNode;
   error?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-x-8 gap-y-3 py-5 first:pt-0 last:pb-0 @4xl:grid-cols-[12rem_minmax(0,1fr)]">
-      <div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p id={`${id}-title`} className="text-sm font-semibold">
-            {title}
-          </p>
-          {isPrivate && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-              <Lock className="size-3" aria-hidden />
-              Private · Optional
-            </span>
-          )}
-        </div>
-        <p
-          id={`${id}-lead`}
-          className="mt-1 text-xs/relaxed text-pretty text-muted-foreground"
-        >
-          {lead}
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <p id={`${id}-title`} className="text-sm font-medium">
+          {title}
         </p>
+        {tag}
       </div>
-      <div className="min-w-0 @4xl:self-center">
-        {children}
-        {error && (
-          <p id={`${id}-error`} className="mt-2 text-sm text-muted-foreground">
-            {error}
-          </p>
-        )}
-      </div>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-muted-foreground">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -451,113 +445,132 @@ export function SeekerProfileForm({
           </div>
         </Card>
 
-        <Card
-          id="work"
-          title="Experience and preferences"
-          lead="How far along you are, when you could start and what you expect."
-        >
-          <div className="@container mt-6 divide-y divide-border">
-            <Row
-              id="experienceLevel"
-              title="Experience"
-              lead="How long you have worked."
-              error={errors.experienceLevel?.[0]}
+        <div className="@container">
+          <div className="grid gap-5 @[65rem]:grid-cols-2">
+            <Card
+              id="work"
+              className="flex flex-col"
+              title="Experience and preferences"
+              lead="How far along you are, when you could start and what you expect."
             >
-              <ChoiceChips
-                name="experienceLevel"
-                labelledBy="experienceLevel-title"
-                describedBy={
-                  errors.experienceLevel
-                    ? "experienceLevel-error"
-                    : "experienceLevel-lead"
-                }
-                defaultValue={profile?.experienceLevel}
-                choices={experienceLevels.map((level) => ({
-                  value: level,
-                  label: experienceLevelLabels[level],
-                }))}
-              />
-            </Row>
-            <Row
-              id="noticePeriod"
-              title="Notice period"
-              lead="How soon you could join."
-              error={errors.noticePeriod?.[0]}
-            >
-              <ChoiceChips
-                name="noticePeriod"
-                labelledBy="noticePeriod-title"
-                describedBy={
-                  errors.noticePeriod ? "noticePeriod-error" : "noticePeriod-lead"
-                }
-                defaultValue={profile?.noticePeriod}
-                choices={noticePeriods.map((period) => ({
-                  value: period,
-                  label: noticePeriodLabels[period],
-                }))}
-              />
-            </Row>
-            <Row
-              id="workMode"
-              title="Work preference"
-              lead="Where you would rather work."
-              error={errors.workMode?.[0]}
-            >
-              <ChoiceChips
-                name="workMode"
-                labelledBy="workMode-title"
-                describedBy={errors.workMode ? "workMode-error" : "workMode-lead"}
-                defaultValue={profile?.workMode}
-                choices={workModes.map((mode) => ({
-                  value: mode,
-                  label: workModeLabels[mode],
-                }))}
-              />
-            </Row>
-            <Row
-              id="ctc"
-              title="CTC"
-              private
-              lead="Lakhs a year, before tax. Companies see it only with your contact details."
-            >
-              <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-                <CtcField
-                  id="currentCtc"
-                  label="Current"
-                  placeholder="8.5"
-                  value={profile?.currentCtc}
-                  error={errors.currentCtc?.[0]}
-                />
-                <CtcField
-                  id="expectedCtc"
-                  label="Expected"
-                  placeholder="12"
-                  value={profile?.expectedCtc}
-                  error={errors.expectedCtc?.[0]}
-                />
+              <div className="mt-6 space-y-5">
+                <Question
+                  id="experienceLevel"
+                  title="Experience"
+                  error={errors.experienceLevel?.[0]}
+                >
+                  <SegmentedChoice
+                    name="experienceLevel"
+                    labelledBy="experienceLevel-title"
+                    describedBy={
+                      errors.experienceLevel ? "experienceLevel-error" : undefined
+                    }
+                    defaultValue={profile?.experienceLevel}
+                    choices={experienceLevels.map((level) => ({
+                      value: level,
+                      label:
+                        level === "intern" ? (
+                          <>
+                            Student<span className="sr-only"> or intern</span>
+                          </>
+                        ) : (
+                          experienceLevelLabels[level]
+                        ),
+                    }))}
+                  />
+                </Question>
+                <Question
+                  id="noticePeriod"
+                  title="Notice period"
+                  error={errors.noticePeriod?.[0]}
+                >
+                  <SegmentedChoice
+                    name="noticePeriod"
+                    labelledBy="noticePeriod-title"
+                    describedBy={errors.noticePeriod ? "noticePeriod-error" : undefined}
+                    defaultValue={profile?.noticePeriod}
+                    choices={noticePeriods.map((period) => ({
+                      value: period,
+                      label: noticePeriodLabels[period],
+                    }))}
+                  />
+                </Question>
+                <Question
+                  id="workMode"
+                  title="Work preference"
+                  error={errors.workMode?.[0]}
+                >
+                  <SegmentedChoice
+                    name="workMode"
+                    labelledBy="workMode-title"
+                    describedBy={errors.workMode ? "workMode-error" : undefined}
+                    defaultValue={profile?.workMode}
+                    choices={workModes.map((mode) => ({
+                      value: mode,
+                      label: workModeLabels[mode],
+                    }))}
+                  />
+                </Question>
+                <Question
+                  id="ctc"
+                  title="CTC"
+                  tag={
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                      <Lock className="size-3" aria-hidden />
+                      Private · Optional
+                    </span>
+                  }
+                >
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <CtcField
+                      id="currentCtc"
+                      label="Current"
+                      placeholder="8.5"
+                      value={profile?.currentCtc}
+                      error={errors.currentCtc?.[0]}
+                    />
+                    <CtcField
+                      id="expectedCtc"
+                      label="Expected"
+                      placeholder="12"
+                      value={profile?.expectedCtc}
+                      error={errors.expectedCtc?.[0]}
+                    />
+                  </div>
+                  <p id="ctc-hint" className="text-xs text-muted-foreground">
+                    Lakhs a year, before tax. Companies see it only with your contact
+                    details.
+                  </p>
+                </Question>
               </div>
-            </Row>
-          </div>
-        </Card>
+            </Card>
 
-        <Card id="about" title="About" lead="A few lines in your own words.">
-          <div className="mt-6">
-            <Field
-              id="bio"
-              label="About you"
-              hint="What you build, what you care about, what you want next."
-              error={errors.bio?.[0]}
+            <Card
+              id="about"
+              title="About"
+              lead="A few lines in your own words."
+              className="flex flex-col"
             >
-              <Textarea
+              <Field
                 id="bio"
-                name="bio"
-                rows={6}
-                maxLength={600}
-                defaultValue={profile?.bio ?? ""}
-              />
-            </Field>
+                label="About you"
+                hint="What you build, what you care about, what you want next."
+                error={errors.bio?.[0]}
+                className="mt-6 flex flex-1 flex-col"
+              >
+                <Textarea
+                  id="bio"
+                  name="bio"
+                  rows={6}
+                  maxLength={600}
+                  defaultValue={profile?.bio ?? ""}
+                  aria-describedby={errors.bio ? "bio-error" : "bio-hint"}
+                  className="min-h-40 flex-1 resize-none"
+                />
+              </Field>
+            </Card>
           </div>
-        </Card>
+        </div>
 
         <Card
           id="links"
