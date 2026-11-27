@@ -1,12 +1,12 @@
 "use client";
 
 import { useClerk } from "@clerk/nextjs";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { ArrowUpRight, Check, Lock } from "lucide-react";
 import Link from "next/link";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { NumberInput } from "@/components/forms/number-input";
-import { ChoiceGroup } from "@/components/forms/choice-group";
+import { ChoiceChips } from "@/components/forms/choice-chips";
 import { Field } from "@/components/forms/field";
 import { SwitchRow } from "@/components/forms/switch-row";
 import { TagInput } from "@/components/forms/tag-input";
@@ -14,7 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { seekerCompletion } from "@/features/auth/profile-completion";
+import {
+  seekerCompletion,
+  type CompletionProfile,
+} from "@/features/auth/profile-completion";
 import type { SeekerProfile, User } from "@/features/auth/types";
 import {
   experienceLevelLabels,
@@ -26,8 +29,10 @@ import {
 } from "@/lib/constants";
 
 import { inrToLakhs } from "@/lib/format";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { saveSeekerProfile, type SettingsState } from "../actions";
+import { profileLinks } from "../links";
 import { profileSections } from "../profile-sections";
 import { ExtraLinks } from "./extra-links";
 
@@ -36,6 +41,52 @@ const wide = "sm:col-span-2";
 
 // One card of the form. It can be linked to from the profile page, and stops
 // clear of the sticky header when it is.
+type Draft = {
+  completion: ReturnType<typeof seekerCompletion>;
+  // Optional sections that have something in them, by section id.
+  filled: Record<string, boolean>;
+};
+
+function savedDraft(profile: SeekerProfile | null): Draft {
+  return {
+    completion: seekerCompletion(profile),
+    filled: {
+      links: profileLinks(profile).length > 0,
+      resume: Boolean(profile?.resumeUrl),
+    },
+  };
+}
+
+function formDraft(values: FormData): Draft {
+  const text = (key: string) => {
+    const value = values.get(key);
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+  };
+  const list = (key: string) =>
+    values.getAll(key).filter((item): item is string => typeof item === "string");
+  return {
+    completion: seekerCompletion({
+      headline: text("headline"),
+      currentPosition: text("currentPosition"),
+      location: text("location"),
+      skills: list("skills"),
+      preferredRoles: list("preferredRoles"),
+      bio: text("bio"),
+      phone: text("phone"),
+      // Only presence counts here; the server checks the values.
+      experienceLevel: text("experienceLevel") as CompletionProfile["experienceLevel"],
+      noticePeriod: text("noticePeriod") as CompletionProfile["noticePeriod"],
+      workMode: text("workMode") as CompletionProfile["workMode"],
+    }),
+    filled: {
+      links:
+        ["websiteUrl", "githubUrl", "linkedinUrl", "xUrl"].some(text) ||
+        list("linkUrl").length > 0,
+      resume: Boolean(text("resumeUrl")),
+    },
+  };
+}
+
 function Card({
   id,
   title,
@@ -73,22 +124,23 @@ function Card({
   );
 }
 
-// Cost to company, typed in lakhs a year and kept in rupees.
+// Cost to company, typed in lakhs a year and kept in rupees. The row around
+// it explains the unit and who sees it.
 function CtcField({
   id,
   label,
-  hint,
+  placeholder,
   value,
   error,
 }: {
   id: string;
   label: string;
-  hint: string;
+  placeholder: string;
   value: number | null | undefined;
   error?: string;
 }) {
   return (
-    <Field id={id} label={label} hint={hint} error={error} optional locked>
+    <Field id={id} label={label} error={error}>
       <div className="relative">
         <span
           aria-hidden
@@ -102,15 +154,66 @@ function CtcField({
           kind="decimal"
           max={500}
           autoComplete="off"
-          placeholder="8.5"
+          placeholder={placeholder}
           defaultValue={value ? inrToLakhs(value) : ""}
-          aria-describedby={`${id}-${error ? "error" : "hint"}`}
+          aria-describedby={error ? `${id}-error` : "ctc-lead"}
           aria-invalid={Boolean(error)}
           maxLength={6}
           className="pl-8"
         />
       </div>
     </Field>
+  );
+}
+
+// One line of a card: what is being asked on the left, the answer on the
+// right once the card is wide enough for the answer to stay on one line;
+// stacked before that.
+function Row({
+  id,
+  title,
+  lead,
+  private: isPrivate = false,
+  error,
+  children,
+}: {
+  id: string;
+  title: string;
+  lead: string;
+  private?: boolean;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-x-8 gap-y-3 py-5 first:pt-0 last:pb-0 @4xl:grid-cols-[12rem_minmax(0,1fr)]">
+      <div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p id={`${id}-title`} className="text-sm font-semibold">
+            {title}
+          </p>
+          {isPrivate && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Lock className="size-3" aria-hidden />
+              Private · Optional
+            </span>
+          )}
+        </div>
+        <p
+          id={`${id}-lead`}
+          className="mt-1 text-xs/relaxed text-pretty text-muted-foreground"
+        >
+          {lead}
+        </p>
+      </div>
+      <div className="min-w-0 @4xl:self-center">
+        {children}
+        {error && (
+          <p id={`${id}-error`} className="mt-2 text-sm text-muted-foreground">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -135,12 +238,44 @@ export function SeekerProfileForm({
   );
   const errors = state?.errors ?? {};
   const hasErrors = Object.values(errors).some((messages) => messages?.length);
-  const completion = seekerCompletion(profile);
-  const left = (parts: readonly string[]) =>
-    parts.filter((part) => completion.missing.includes(part)).length;
+  // The sidebar follows the form as it is filled in, not the saved profile.
+  const form = useRef<HTMLFormElement>(null);
+  const [draft, setDraft] = useState(() => savedDraft(profile));
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    // Read once a frame, after React has handled the event. Reading inside the
+    // event would re-render before React sees the keystroke and undo it in
+    // controlled fields such as the tag inputs.
+    let frame = 0;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setDraft(formDraft(new FormData(element))));
+    };
+    // Typing and choosing fire input and change; tags and added links are
+    // hidden fields that React adds, removes or rewrites, so watch those too.
+    const observer = new MutationObserver(read);
+    observer.observe(element, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["value"],
+    });
+    element.addEventListener("input", read);
+    element.addEventListener("change", read);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      element.removeEventListener("input", read);
+      element.removeEventListener("change", read);
+    };
+  }, []);
+  const { completion } = draft;
 
   return (
     <form
+      onReset={keepTyped()}
+      ref={form}
       action={formAction}
       className="grid gap-5 *:min-w-0 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[18rem_minmax(0,1fr)]"
     >
@@ -156,14 +291,20 @@ export function SeekerProfileForm({
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
             >
               <div
-                className="h-full rounded-full bg-brand"
+                className="h-full rounded-full bg-brand transition-[width] duration-300"
                 style={{ width: `${completion.percent}%` }}
               />
             </div>
           </div>
           <ul className="space-y-0.5 border-t border-border pt-3">
             {profileSections.map((section) => {
-              const missing = left(section.parts);
+              const missing = section.parts.filter((part) =>
+                completion.missing.includes(part),
+              ).length;
+              // A section with nothing counted is done once anything is in it.
+              const done = section.parts.length
+                ? missing === 0
+                : Boolean(draft.filled[section.id]);
               return (
                 <li key={section.id}>
                   <a
@@ -177,9 +318,18 @@ export function SeekerProfileForm({
                     <span className="min-w-0 flex-1 truncate">
                       {section.label ?? section.title}
                     </span>
-                    {missing > 0 && (
+                    {done ? (
+                      <span className="grid size-5 shrink-0 place-items-center rounded-full bg-success-foreground text-white">
+                        <Check className="size-3" strokeWidth={3} aria-hidden />
+                        <span className="sr-only">, done</span>
+                      </span>
+                    ) : missing > 0 ? (
                       <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
                         {missing} to add
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        Optional
                       </span>
                     )}
                   </a>
@@ -306,56 +456,87 @@ export function SeekerProfileForm({
           title="Experience and preferences"
           lead="How far along you are, when you could start and what you expect."
         >
-          <div className="mt-6 space-y-6">
-            <ChoiceGroup
-              name="experienceLevel"
-              label="Experience"
-              columns={5}
-              defaultValue={profile?.experienceLevel ?? undefined}
-              choices={experienceLevels.map((level) => ({
-                value: level,
-                label: experienceLevelLabels[level],
-              }))}
+          <div className="@container mt-6 divide-y divide-border">
+            <Row
+              id="experienceLevel"
+              title="Experience"
+              lead="How long you have worked."
               error={errors.experienceLevel?.[0]}
-            />
-            <ChoiceGroup
-              name="noticePeriod"
-              label="Notice period"
-              columns={5}
-              defaultValue={profile?.noticePeriod ?? undefined}
-              choices={noticePeriods.map((period) => ({
-                value: period,
-                label: noticePeriodLabels[period],
-              }))}
+            >
+              <ChoiceChips
+                name="experienceLevel"
+                labelledBy="experienceLevel-title"
+                describedBy={
+                  errors.experienceLevel
+                    ? "experienceLevel-error"
+                    : "experienceLevel-lead"
+                }
+                defaultValue={profile?.experienceLevel}
+                choices={experienceLevels.map((level) => ({
+                  value: level,
+                  label: experienceLevelLabels[level],
+                }))}
+              />
+            </Row>
+            <Row
+              id="noticePeriod"
+              title="Notice period"
+              lead="How soon you could join."
               error={errors.noticePeriod?.[0]}
-            />
-            <ChoiceGroup
-              name="workMode"
-              label="Work preference"
-              columns={4}
-              defaultValue={profile?.workMode ?? undefined}
-              choices={workModes.map((mode) => ({
-                value: mode,
-                label: workModeLabels[mode],
-              }))}
+            >
+              <ChoiceChips
+                name="noticePeriod"
+                labelledBy="noticePeriod-title"
+                describedBy={
+                  errors.noticePeriod ? "noticePeriod-error" : "noticePeriod-lead"
+                }
+                defaultValue={profile?.noticePeriod}
+                choices={noticePeriods.map((period) => ({
+                  value: period,
+                  label: noticePeriodLabels[period],
+                }))}
+              />
+            </Row>
+            <Row
+              id="workMode"
+              title="Work preference"
+              lead="Where you would rather work."
               error={errors.workMode?.[0]}
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <CtcField
-                id="currentCtc"
-                label="Current CTC"
-                hint="What you earn now, in lakhs a year before tax."
-                value={profile?.currentCtc}
-                error={errors.currentCtc?.[0]}
+            >
+              <ChoiceChips
+                name="workMode"
+                labelledBy="workMode-title"
+                describedBy={errors.workMode ? "workMode-error" : "workMode-lead"}
+                defaultValue={profile?.workMode}
+                choices={workModes.map((mode) => ({
+                  value: mode,
+                  label: workModeLabels[mode],
+                }))}
               />
-              <CtcField
-                id="expectedCtc"
-                label="Expected CTC"
-                hint="What you want next. Companies see both only with your contact details."
-                value={profile?.expectedCtc}
-                error={errors.expectedCtc?.[0]}
-              />
-            </div>
+            </Row>
+            <Row
+              id="ctc"
+              title="CTC"
+              private
+              lead="Lakhs a year, before tax. Companies see it only with your contact details."
+            >
+              <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+                <CtcField
+                  id="currentCtc"
+                  label="Current"
+                  placeholder="8.5"
+                  value={profile?.currentCtc}
+                  error={errors.currentCtc?.[0]}
+                />
+                <CtcField
+                  id="expectedCtc"
+                  label="Expected"
+                  placeholder="12"
+                  value={profile?.expectedCtc}
+                  error={errors.expectedCtc?.[0]}
+                />
+              </div>
+            </Row>
           </div>
         </Card>
 
