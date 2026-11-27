@@ -14,6 +14,7 @@ import {
   challengeLanguages,
 } from "@/features/challenges/schemas";
 import { challengeDifficulties, challengeTypes } from "@/lib/constants";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { createBrief, type BriefState } from "../actions";
 
@@ -33,7 +34,7 @@ export function BriefForm({
   const errors = state?.errors ?? {};
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form onReset={keepTyped()} action={formAction} className="space-y-6">
       <input type="hidden" name="jobId" value={jobId} />
 
       <Field id="title" label="Title" error={errors.title?.[0]}>

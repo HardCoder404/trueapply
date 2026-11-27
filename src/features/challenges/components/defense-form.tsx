@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState, type ClipboardEvent } from
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { submitDefense, type SubmissionState } from "../actions";
 
@@ -66,7 +67,12 @@ export function DefenseForm({ challengeId, questions, endsAt }: DefenseFormProps
   }
 
   return (
-    <form ref={formRef} action={submitWithSignals} className="space-y-5">
+    <form
+      onReset={keepTyped()}
+      ref={formRef}
+      action={submitWithSignals}
+      className="space-y-5"
+    >
       <input type="hidden" name="challengeId" value={challengeId} />
 
       <ol className="space-y-5">

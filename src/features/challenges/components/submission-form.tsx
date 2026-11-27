@@ -13,6 +13,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { recordSnapshot, submitChallenge, type SubmissionState } from "../actions";
 import { runJavascript } from "./run-javascript";
@@ -124,7 +125,7 @@ export function SubmissionForm({
   }
 
   return (
-    <form action={submitWithSignals} className="space-y-4">
+    <form onReset={keepTyped()} action={submitWithSignals} className="space-y-4">
       <input type="hidden" name="challengeId" value={challengeId} />
       <input type="hidden" name="runOutput" value={runOutput} />
 

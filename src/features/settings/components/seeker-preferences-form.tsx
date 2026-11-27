@@ -4,6 +4,7 @@ import { useActionState, type ReactNode } from "react";
 
 import { SwitchRow } from "@/components/forms/switch-row";
 import { cn } from "@/lib/utils";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { saveSeekerPreferences, type SettingsState } from "../actions";
 import { SaveRow } from "./save-row";
@@ -50,6 +51,7 @@ export function SeekerPreferencesForm({
 
   return (
     <form
+      onReset={keepTyped()}
       action={formAction}
       className="flex h-full flex-col divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
     >

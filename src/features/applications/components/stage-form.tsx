@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import type { ApplicationStage } from "@/lib/constants";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { moveStage, type StageState } from "../actions";
 import { nextStages } from "../schemas";
@@ -26,6 +27,7 @@ export function StageForm({
 
   return (
     <form
+      onReset={keepTyped(Boolean(state?.saved))}
       action={formAction}
       className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-start"
     >
@@ -33,12 +35,7 @@ export function StageForm({
       <label className="sr-only" htmlFor={`stage-${applicationId}`}>
         Move to
       </label>
-      <Select
-        id={`stage-${applicationId}`}
-        name="stage"
-        required
-        defaultValue=""
-      >
+      <Select id={`stage-${applicationId}`} name="stage" required defaultValue="">
         <option value="" disabled>
           Move to…
         </option>

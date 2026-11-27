@@ -18,6 +18,7 @@ import { completeOnboarding, type OnboardingState } from "../actions";
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
+import { keepTyped } from "@/lib/keep-typed";
 
 type OnboardingFormProps = {
   defaultName: string;
@@ -52,6 +53,7 @@ export function OnboardingForm({
 
   return (
     <form
+      onReset={keepTyped()}
       action={formAction}
       className="space-y-8"
       onChange={(event) => {

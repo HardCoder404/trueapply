@@ -7,6 +7,7 @@ import { Field } from "@/components/forms/field";
 import { Input } from "@/components/ui/input";
 import type { Company, User } from "@/features/auth/types";
 import { companySizes, industries } from "@/lib/constants";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { saveRecruiterSettings, type SettingsState } from "../actions";
 import { SaveRow } from "./save-row";
@@ -25,7 +26,7 @@ export function RecruiterSettingsForm({
   const errors = state?.errors ?? {};
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form onReset={keepTyped()} action={formAction} className="space-y-6">
       <Field id="name" label="Your name" error={errors.name?.[0]}>
         <Input
           id="name"

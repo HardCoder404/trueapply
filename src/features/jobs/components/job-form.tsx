@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { inrToLakhs, toDateInputValue } from "@/lib/format";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { saveJob, type JobFormState } from "../actions";
 import type { Job } from "../types";
@@ -25,7 +26,7 @@ export function JobForm({ job }: { job?: Job }) {
   );
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form onReset={keepTyped()} action={formAction} className="space-y-6">
       {job && <input type="hidden" name="jobId" value={job.id} />}
 
       <Field id="title" label="Role title" error={errors.title?.[0]}>

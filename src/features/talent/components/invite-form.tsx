@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { inrToLakhs } from "@/lib/format";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { sendInvite, type InviteState } from "../actions";
 
@@ -48,7 +49,7 @@ export function InviteForm({
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form onReset={keepTyped()} action={formAction} className="space-y-6">
       <input type="hidden" name="candidateId" value={candidateId} />
 
       <Field id="jobId" label="Role" error={errors.jobId?.[0]}>

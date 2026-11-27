@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { bulkMoveStage, type StageState } from "../actions";
 import { nextStages } from "../schemas";
@@ -20,6 +21,7 @@ export function BulkBar() {
 
   return (
     <form
+      onReset={keepTyped(Boolean(state?.saved))}
       id={bulkFormId}
       action={formAction}
       className="sticky top-[4.5rem] z-30 grid gap-2 rounded-3xl border border-border bg-background/95 p-2 shadow-soft backdrop-blur sm:grid-cols-[auto_1fr_auto] sm:items-center"
@@ -27,12 +29,7 @@ export function BulkBar() {
       <label className="sr-only" htmlFor="bulk-stage-select">
         Move selected to
       </label>
-      <Select
-        id="bulk-stage-select"
-        name="stage"
-        required
-        defaultValue=""
-      >
+      <Select id="bulk-stage-select" name="stage" required defaultValue="">
         <option value="" disabled>
           Move selected to…
         </option>

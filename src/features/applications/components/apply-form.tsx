@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { keepTyped } from "@/lib/keep-typed";
 
 import { applyToJob, type ApplyState } from "../actions";
 
@@ -16,7 +17,7 @@ export function ApplyForm({ slug }: { slug: string }) {
   );
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form onReset={keepTyped()} action={formAction} className="space-y-6">
       <input type="hidden" name="slug" value={slug} />
       <Field
         id="note"
