@@ -414,7 +414,7 @@ async function SeekerDashboard() {
             <div>
               <div
                 aria-hidden
-                className={`${attemptGrid} hidden border-b border-border pb-2 text-xs font-medium text-muted-foreground lg:grid`}
+                className={`${attemptGrid} hidden rounded-xl bg-secondary/70 px-3 py-2.5 text-xs font-semibold text-muted-foreground lg:grid`}
               >
                 <span>Challenge</span>
                 <span>Date</span>
@@ -426,7 +426,7 @@ async function SeekerDashboard() {
                 {attempts.slice(0, 6).map((attempt) => (
                   <li
                     key={attempt.id}
-                    className={`${attemptGrid} grid items-center py-3.5 first:pt-0 last:pb-0 lg:first:pt-3.5`}
+                    className={`${attemptGrid} grid items-center py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/50 lg:px-3 lg:first:pt-3.5 lg:last:pb-3.5`}
                   >
                     <div className="min-w-0">
                       <p className="truncate font-semibold tracking-tight">

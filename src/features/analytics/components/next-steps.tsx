@@ -11,7 +11,19 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-type Step = { icon: LucideIcon; title: string; detail: string; href: string };
+type Step = {
+  icon: LucideIcon;
+  tone: string;
+  title: string;
+  detail: string;
+  href: string;
+};
+
+// Icon disc colours, the same family the recruiter shortcuts use.
+const blue = "from-[#9ab8ff] to-[#3d6dff]";
+const violet = "from-[#d4a9ff] to-[#8b4dff]";
+const orange = "from-[#ffd29a] to-[#ff9a3d]";
+const green = "from-[#9af0c4] to-[#1fb56f]";
 
 type Attempt = {
   challengeId: string;
@@ -44,6 +56,7 @@ export function seekerSteps({
     if (attempt.status === "defending") {
       steps.push({
         icon: MessagesSquare,
+        tone: violet,
         title: "Finish your explain-your-code round",
         detail: attempt.title,
         href: `/challenges/${attempt.challengeId}`,
@@ -51,6 +64,7 @@ export function seekerSteps({
     } else if (attempt.status === "started") {
       steps.push({
         icon: Timer,
+        tone: orange,
         title: `Continue ${attempt.title}`,
         detail: `${attempt.jobTitle} · started, not submitted`,
         href: `/challenges/${attempt.challengeId}`,
@@ -60,6 +74,7 @@ export function seekerSteps({
   if (pendingInvites) {
     steps.push({
       icon: MailOpen,
+      tone: blue,
       title: `Answer ${pendingInvites} interview invitation${pendingInvites === 1 ? "" : "s"}`,
       detail: "Companies found you in the talent pool",
       href: "/seeker/invites",
@@ -75,6 +90,7 @@ export function seekerSteps({
   for (const attempt of scored.values()) {
     steps.push({
       icon: Send,
+      tone: blue,
       title: `Apply to ${attempt.jobTitle}`,
       detail: "You already have a score for this role",
       href: `/jobs/${attempt.jobSlug}/apply`,
@@ -84,6 +100,7 @@ export function seekerSteps({
   if (completion.percent < 100) {
     steps.push({
       icon: UserRound,
+      tone: violet,
       title: `Finish your profile, ${completion.percent}% done`,
       detail: `Missing: ${completion.missing.join(", ")}`,
       href: "/seeker/settings",
@@ -92,6 +109,7 @@ export function seekerSteps({
   if (claims.length) {
     steps.push({
       icon: BadgeCheck,
+      tone: green,
       title: `Get ${claims[0]} verified`,
       detail: "Still a claim on your profile",
       href: `/jobs?q=${encodeURIComponent(claims[0])}`,
@@ -100,6 +118,7 @@ export function seekerSteps({
   if (!steps.length) {
     steps.push({
       icon: Compass,
+      tone: blue,
       title: "Browse open roles",
       detail: "You are caught up. See what is new.",
       href: "/jobs",
@@ -110,18 +129,25 @@ export function seekerSteps({
 
 export function NextSteps({ steps }: { steps: Step[] }) {
   return (
-    <ol className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-2 *:min-w-0">
-      {steps.map(({ icon: Icon, title, detail, href }) => (
-        <li key={`${href}-${title}`}>
+    <ol className="flex flex-wrap gap-3">
+      {steps.map(({ icon: Icon, tone, title, detail, href }, index) => (
+        <li key={`${href}-${title}`} className="min-w-0 flex-1 basis-64">
           <Link
             href={href}
-            className="group flex items-center gap-3 rounded-2xl border border-border p-3 transition-colors hover:border-ring hover:bg-accent/40"
+            className="group gradient-ring flex h-full items-center gap-4 rounded-2xl bg-card p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-soft"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-              <Icon className="size-[18px]" aria-hidden />
+            <span
+              className={`grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)] ${tone}`}
+            >
+              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold tracking-tight">{title}</span>
+              <span className="block text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                {index === 0 ? "Do this first" : `Step ${index + 1}`}
+              </span>
+              <span className="mt-0.5 block truncate font-bold tracking-tight">
+                {title}
+              </span>
               <span className="block truncate text-sm text-muted-foreground">
                 {detail}
               </span>

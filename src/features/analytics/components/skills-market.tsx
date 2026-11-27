@@ -1,10 +1,7 @@
+import { ArrowRight, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 import { AiTag } from "@/features/challenges/components/ai-tag";
-
-// Rows are ruled off from the one above, in one column or two.
-const row =
-  "border-t border-border py-4 first:border-t-0 first:pt-0 lg:[&:nth-child(2)]:border-t-0 lg:[&:nth-child(2)]:pt-0";
 
 export type SkillRow = {
   skill: string;
@@ -16,70 +13,89 @@ export type SkillRow = {
   medianLakhs?: number;
 };
 
-// Each skill once: what it scored, where that stands, and what the market
-// offers for it. Claims sit in the same list with the way to verify them.
+const mark = "grid size-10 shrink-0 place-items-center rounded-xl text-sm font-bold";
+
+// One tile per skill: what it scored, where that stands and what the market
+// offers for it. Claims get a dashed tile with the way to verify them. Tiles
+// grow to fill each row, so no row ends with a hole.
 export function SkillsMarket({ rows }: { rows: SkillRow[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
-      {rows.map((skill) => (
-        <li key={skill.skill} className={row}>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="flex min-w-0 items-center gap-2 font-semibold">
-              <span className="truncate">{skill.skill}</span>
-              {skill.ai && <AiTag />}
-            </span>
-            {skill.score == null ? (
-              <span className="shrink-0 text-sm text-muted-foreground">
-                Not verified yet
-              </span>
-            ) : (
-              <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
-                {skill.score}
-                <span className="text-sm font-normal text-muted-foreground"> / 100</span>
-              </span>
-            )}
-          </div>
-
-          <div
-            aria-hidden
-            className={`mt-2 h-2 overflow-hidden rounded-full ${skill.score == null ? "border border-dashed border-border" : "bg-chart-1/15"}`}
-          >
-            {skill.score != null && (
-              <div
-                className="h-full rounded-full bg-chart-1"
-                style={{ width: `${Math.max(2, skill.score)}%` }}
-              />
-            )}
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
-            {skill.score == null ? (
-              <>
-                <span>A graded challenge turns this claim into a score</span>
-                <Link
-                  href={`/jobs?q=${encodeURIComponent(skill.skill)}`}
-                  className="tap-target font-medium text-primary underline-offset-4 hover:underline"
+    <ul className="flex flex-wrap gap-3">
+      {rows.map((row) => (
+        <li key={row.skill} className="min-w-0 flex-1 basis-72">
+          {row.score == null ? (
+            <div className="flex h-full flex-col rounded-2xl border border-dashed border-border p-4">
+              <div className="flex items-center gap-3">
+                <span
+                  className={`${mark} border border-dashed border-border text-muted-foreground`}
                 >
-                  Find a role that tests it
-                </Link>
-              </>
-            ) : (
-              <>
-                <span>{skill.standing}</span>
-                {skill.openings ? (
-                  <span>
-                    <span className="font-medium text-foreground tabular-nums">
-                      {skill.openings}
-                    </span>{" "}
-                    open {skill.openings === 1 ? "role" : "roles"} · median ₹
-                    {skill.medianLakhs}L
+                  {row.skill.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold tracking-tight">{row.skill}</p>
+                  <p className="truncate text-sm text-muted-foreground">
+                    A claim on your profile
+                  </p>
+                </div>
+                <p className="shrink-0 text-sm font-medium text-muted-foreground">
+                  Not verified yet
+                </p>
+              </div>
+              <div
+                aria-hidden
+                className="mt-4 h-2 rounded-full border border-dashed border-border"
+              />
+              <Link
+                href={`/jobs?q=${encodeURIComponent(row.skill)}`}
+                className="tap-target mt-3 inline-flex w-fit items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Find a role that tests it
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col rounded-2xl border border-border p-4 transition-shadow hover:shadow-soft">
+              <div className="flex items-center gap-3">
+                <span className={`${mark} bg-accent text-accent-foreground`}>
+                  {row.skill.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 font-bold tracking-tight">
+                    <span className="truncate">{row.skill}</span>
+                    {row.ai && <AiTag />}
+                  </p>
+                  <p className="truncate text-sm text-muted-foreground">{row.standing}</p>
+                </div>
+                <p className="shrink-0 text-2xl font-bold tracking-tight">
+                  {row.score}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {" "}
+                    / 100
                   </span>
-                ) : (
-                  <span>No open role asks for it right now</span>
-                )}
-              </>
-            )}
-          </div>
+                </p>
+              </div>
+              <div
+                aria-hidden
+                className="mt-4 h-2 overflow-hidden rounded-full bg-chart-1/15"
+              >
+                <div
+                  className="h-full rounded-full bg-chart-1"
+                  style={{ width: `${Math.max(2, row.score)}%` }}
+                />
+              </div>
+              <p className="mt-3 inline-flex w-fit max-w-full items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium">
+                <TrendingUp
+                  className="size-3.5 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="truncate">
+                  {row.openings
+                    ? `${row.openings} open ${row.openings === 1 ? "role" : "roles"} · median ₹${row.medianLakhs}L`
+                    : "No open role asks for it right now"}
+                </span>
+              </p>
+            </div>
+          )}
         </li>
       ))}
     </ul>
