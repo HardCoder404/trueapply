@@ -14,6 +14,7 @@ import { getApplication, jobSkillScore } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { listJobChallenges } from "@/features/challenges/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
+import { seekerInbox } from "@/features/settings/queries";
 import { sendEmail } from "@/lib/email/send";
 import { inviteEmail, inviteRespondedEmail } from "@/lib/email/templates";
 import { formatSalaryRange, lakhsToInr } from "@/lib/format";
@@ -88,7 +89,7 @@ export async function sendInvite(
     matchScore: match?.score ?? null,
   });
 
-  const seeker = await db.query.users.findFirst({ where: eq(users.id, candidate.id) });
+  const seeker = await seekerInbox(candidate.id, "invites");
   if (seeker) {
     await sendEmail({
       to: seeker.email,

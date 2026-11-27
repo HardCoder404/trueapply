@@ -4,15 +4,20 @@ import { cn } from "@/lib/utils";
 // left to the lower right.
 const arc = "M27.25 142 A84 84 0 1 1 172.75 142";
 
-// One score out of 100 on a dial, drawn in white for the vivid score panel.
-// Null shows the empty track of someone with no score yet.
+// One figure out of 100 on a dial, drawn in white for the vivid score panel.
+// It reads as a score unless a unit and caption say otherwise; null shows the
+// empty track of someone with no score yet.
 export function ScoreDial({
   value,
   label,
+  unit,
+  caption = "out of 100",
   className,
 }: {
   value: number | null;
   label: string;
+  unit?: string;
+  caption?: string;
   className?: string;
 }) {
   return (
@@ -21,7 +26,9 @@ export function ScoreDial({
         viewBox="0 0 200 156"
         role="img"
         aria-label={
-          value == null ? `${label}: none yet` : `${label}: ${value} out of 100`
+          value == null
+            ? `${label}: none yet`
+            : `${label}: ${value}${unit ?? ""} ${caption}`
         }
         className="w-full"
       >
@@ -49,9 +56,10 @@ export function ScoreDial({
       <p aria-hidden className="absolute inset-x-0 top-[36%] text-center">
         <span className="block text-6xl leading-none font-bold tracking-tight tabular-nums">
           {value ?? "—"}
+          {value != null && unit && <span className="text-3xl">{unit}</span>}
         </span>
         <span className="mt-1 block text-sm font-medium text-white/90">
-          {value == null ? "no score yet" : "out of 100"}
+          {value == null ? "no score yet" : caption}
         </span>
       </p>
     </div>

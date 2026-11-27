@@ -118,10 +118,25 @@ test.describe("seeker", () => {
     });
   });
 
-  test("settings hold the saved profile", async () => {
-    await expectPage(page, "/seeker/settings", ["Your profile"], {
+  test("profile is read-only, its form holds the same, settings has the switches", async () => {
+    await expectPage(page, "/seeker/profile", [
+      "Your profile",
+      "Frontend engineer who ships",
+      "Profile strength",
+    ]);
+    await expect(page.locator("main input, main textarea")).toHaveCount(0);
+    await expect(page.locator("header a[aria-current=page]")).toHaveText("Profile");
+
+    await expectPage(page, "/seeker/profile/edit", ["Edit your profile"], {
       values: [["input[name=headline]", "Frontend engineer who ships"]],
     });
+
+    await expectPage(page, "/seeker/settings", [
+      "Let companies discover me",
+      "Email notifications",
+      "Manage account",
+    ]);
+    await expect(page.locator("input[name=emailUpdates]")).toBeChecked();
   });
 
   test("a role's challenges and the apply page", async () => {

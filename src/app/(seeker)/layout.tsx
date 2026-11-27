@@ -16,7 +16,11 @@ export default function SeekerLayout({ children }: { children: ReactNode }) {
           { href: "/seeker/invites", label: "Invites" },
           { href: "/seeker/coach", label: "Coach" },
           { href: "/seeker/insights", label: "Insights" },
-          { href: "/seeker/settings", label: "Settings" },
+          { href: "/seeker/profile", label: "Profile" },
+        ]}
+        menu={[
+          { href: "/seeker/profile", label: "Profile", icon: "profile" },
+          { href: "/seeker/settings", label: "Settings", icon: "settings" },
         ]}
       />
       <main

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { ChoiceGroup } from "@/components/forms/choice-group";
@@ -12,11 +13,17 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SeekerProfile, User } from "@/features/auth/types";
 import { experienceLevelLabels, experienceLevels } from "@/lib/constants";
 
-import { saveSeekerSettings, type SettingsState } from "../actions";
+import { saveSeekerProfile, type SettingsState } from "../actions";
+import { SaveRow } from "./save-row";
 
-const card = "rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6";
+// Each card can be linked to from the profile page, and stops clear of the
+// sticky header when it is.
+const card =
+  "scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6";
 
-export function SeekerSettingsForm({
+// Everything the profile says about the seeker. Saving goes back to the
+// read-only page.
+export function SeekerProfileForm({
   user,
   profile,
 }: {
@@ -24,14 +31,14 @@ export function SeekerSettingsForm({
   profile: SeekerProfile | null;
 }) {
   const [state, formAction, pending] = useActionState<SettingsState, FormData>(
-    saveSeekerSettings,
+    saveSeekerProfile,
     null,
   );
   const errors = state?.errors ?? {};
 
   return (
     <form action={formAction} className="space-y-6">
-      <section aria-labelledby="basics-heading" className={card}>
+      <section id="basics" aria-labelledby="basics-heading" className={card}>
         <Badge asChild className="h-7 px-3 font-semibold">
           <h2 id="basics-heading">Basics</h2>
         </Badge>
@@ -64,7 +71,7 @@ export function SeekerSettingsForm({
         </div>
       </section>
 
-      <section aria-labelledby="skills-heading" className={card}>
+      <section id="skills-roles" aria-labelledby="skills-heading" className={card}>
         <Badge asChild className="h-7 px-3 font-semibold">
           <h2 id="skills-heading">Skills and roles</h2>
         </Badge>
@@ -114,7 +121,7 @@ export function SeekerSettingsForm({
         </div>
       </section>
 
-      <section aria-labelledby="about-heading" className={card}>
+      <section id="about" aria-labelledby="about-heading" className={card}>
         <Badge asChild className="h-7 px-3 font-semibold">
           <h2 id="about-heading">About</h2>
         </Badge>
@@ -159,43 +166,11 @@ export function SeekerSettingsForm({
         </div>
       </section>
 
-      <label className={`flex min-h-11 cursor-pointer items-start gap-3 ${card}`}>
-        <input
-          type="checkbox"
-          name="discoverable"
-          defaultChecked={profile?.discoverable ?? true}
-          className="mt-0.5 size-5 shrink-0 accent-primary"
-        />
-        <span>
-          <span className="block font-semibold">Let companies discover me</span>
-          <span className="mt-0.5 block text-sm text-muted-foreground">
-            Shows your verified scores, level and preferred roles in the talent pool, with
-            your name hidden until you accept an invitation.
-          </span>
-        </span>
-      </label>
-
-      <SaveRow state={state} pending={pending} />
+      <SaveRow state={state} pending={pending}>
+        <Button asChild variant="ghost" className="h-11 px-5 text-sm">
+          <Link href="/seeker/profile">Cancel</Link>
+        </Button>
+      </SaveRow>
     </form>
-  );
-}
-
-export function SaveRow({ state, pending }: { state: SettingsState; pending: boolean }) {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <Button type="submit" disabled={pending} className="h-11 px-5 text-sm">
-        {pending ? "Saving…" : "Save changes"}
-      </Button>
-      {state?.saved && (
-        <Badge variant="success" role="status" className="h-7 px-3">
-          Saved.
-        </Badge>
-      )}
-      {state?.message && (
-        <p role="alert" className="text-sm text-warning-foreground">
-          {state.message}
-        </p>
-      )}
-    </div>
   );
 }

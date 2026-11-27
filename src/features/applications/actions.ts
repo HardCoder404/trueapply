@@ -20,6 +20,7 @@ import {
 import { getCurrentUser } from "@/features/auth/queries";
 import { generateLiveChallenge } from "@/features/challenges/generator";
 import { getOpenJobBySlug } from "@/features/jobs/queries";
+import { seekerInbox } from "@/features/settings/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 import { liveRoundMinutes, liveRoundStages } from "@/lib/constants";
 import { sendEmail } from "@/lib/email/send";
@@ -153,9 +154,7 @@ async function transition(
     }),
   ]);
 
-  const seeker = await db.query.users.findFirst({
-    where: eq(users.id, row.application.userId),
-  });
+  const seeker = await seekerInbox(row.application.userId, "updates");
   if (seeker) {
     await sendEmail({
       to: seeker.email,
@@ -305,9 +304,7 @@ export async function requestLiveRound(
     return { message: "A live round was already requested." };
   }
 
-  const seeker = await db.query.users.findFirst({
-    where: eq(users.id, application.userId),
-  });
+  const seeker = await seekerInbox(application.userId, "updates");
   if (seeker) {
     await sendEmail({
       to: seeker.email,

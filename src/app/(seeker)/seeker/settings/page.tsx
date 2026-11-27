@@ -3,9 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { requireRole } from "@/features/auth/queries";
-import { SeekerSettingsForm } from "@/features/settings/components/seeker-settings-form";
+import { SeekerSettingsView } from "@/features/settings/components/seeker-settings-view";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -15,22 +15,33 @@ export const metadata: Metadata = {
 async function Settings() {
   await connection();
   const account = await requireRole("seeker");
-  return <SeekerSettingsForm user={account} profile={account.seekerProfile} />;
+  const profile = account.seekerProfile;
+
+  return (
+    <SeekerSettingsView
+      email={account.email}
+      emailVerified={account.emailVerified}
+      handle={account.handle}
+      // A seeker who never saved a profile row is on the defaults.
+      discoverable={profile?.discoverable ?? true}
+      emailUpdates={profile?.emailUpdates ?? true}
+      emailInvites={profile?.emailInvites ?? true}
+    />
+  );
 }
 
 export default function SeekerSettingsPage() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8">
-      <div>
-        <Badge className="h-7 px-3 font-semibold">Settings</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          Your <span className="text-gradient-hero">profile</span>.
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          What companies and your public portfolio show. Email and password live in your
-          account menu.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Settings"
+        title={
+          <>
+            Privacy, email and <span className="text-gradient-hero">account</span>.
+          </>
+        }
+        description="Who can find you, which emails reach you and how you sign in. What your profile says is edited on your profile."
+      />
       <Suspense fallback={<DashboardSkeleton />}>
         <Settings />
       </Suspense>

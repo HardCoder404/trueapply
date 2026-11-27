@@ -9,7 +9,7 @@ import type { Company, User } from "@/features/auth/types";
 import { companySizes, industries } from "@/lib/constants";
 
 import { saveRecruiterSettings, type SettingsState } from "../actions";
-import { SaveRow } from "./seeker-settings-form";
+import { SaveRow } from "./save-row";
 
 export function RecruiterSettingsForm({
   user,

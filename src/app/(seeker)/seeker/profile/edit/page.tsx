@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { BackLink } from "@/components/layout/page-header";
+import { requireRole } from "@/features/auth/queries";
+import { SeekerProfileForm } from "@/features/settings/components/seeker-profile-form";
+
+export const metadata: Metadata = {
+  title: "Edit profile",
+  robots: { index: false },
+};
+
+async function EditProfile() {
+  await connection();
+  const account = await requireRole("seeker");
+  return <SeekerProfileForm user={account} profile={account.seekerProfile} />;
+}
+
+export default function EditProfilePage() {
+  return (
+    <div className="mx-auto w-full max-w-2xl space-y-8">
+      <div>
+        <BackLink href="/seeker/profile">Your profile</BackLink>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          Edit your <span className="text-gradient-hero">profile</span>.
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          What companies and your public portfolio show. Saving takes you back to your
+          profile.
+        </p>
+      </div>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <EditProfile />
+      </Suspense>
+    </div>
+  );
+}

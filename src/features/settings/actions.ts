@@ -3,6 +3,7 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
@@ -11,7 +12,7 @@ import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 
-import { recruiterSettingsSchema, seekerSettingsSchema } from "./schemas";
+import { recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
 
 export type SettingsState = {
   errors?: Record<string, string[] | undefined>;
@@ -33,7 +34,9 @@ async function syncClerkName(clerkId: string, name: string) {
   });
 }
 
-export async function saveSeekerSettings(
+// Saves what the profile says about the seeker, then goes back to the
+// read-only page. Visibility and email choices are saved from settings.
+export async function saveSeekerProfile(
   _previous: SettingsState,
   formData: FormData,
 ): Promise<SettingsState> {
@@ -42,7 +45,7 @@ export async function saveSeekerSettings(
   if (!account || account.role !== "seeker")
     return { message: "Sign in as a job seeker." };
 
-  const parsed = seekerSettingsSchema.safeParse({
+  const parsed = seekerProfileSchema.safeParse({
     name: text(formData, "name"),
     headline: text(formData, "headline"),
     bio: text(formData, "bio"),
@@ -52,7 +55,6 @@ export async function saveSeekerSettings(
     preferredRoles: formData
       .getAll("preferredRoles")
       .filter((s): s is string => typeof s === "string"),
-    discoverable: formData.get("discoverable") === "on",
     resumeUrl: text(formData, "resumeUrl").trim(),
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
@@ -71,13 +73,13 @@ export async function saveSeekerSettings(
   await syncSeekerIndex(account.id);
 
   revalidatePath("/seeker/dashboard");
-  revalidatePath("/seeker/settings");
+  revalidatePath("/seeker/profile");
   revalidatePortfolio(account.handle);
   revalidatePath(`/u/${account.handle}`);
-  return { saved: true };
+  redirect("/seeker/profile?saved=1");
 }
 
-function profileValues(data: z.infer<typeof seekerSettingsSchema>) {
+function profileValues(data: z.infer<typeof seekerProfileSchema>) {
   return {
     headline: data.headline,
     bio: data.bio,
@@ -85,9 +87,39 @@ function profileValues(data: z.infer<typeof seekerSettingsSchema>) {
     location: data.location,
     experienceLevel: data.experienceLevel,
     preferredRoles: data.preferredRoles,
-    discoverable: data.discoverable,
     resumeUrl: data.resumeUrl,
   };
+}
+
+// Saves who may find the seeker and which emails they still want.
+export async function saveSeekerPreferences(
+  _previous: SettingsState,
+  formData: FormData,
+): Promise<SettingsState> {
+  const { isAuthenticated } = await auth();
+  const account = isAuthenticated ? await getCurrentUser() : null;
+  if (!account || account.role !== "seeker")
+    return { message: "Sign in as a job seeker." };
+
+  // A switch that is off is simply missing from the form data.
+  const preferences = {
+    discoverable: formData.get("discoverable") === "on",
+    emailUpdates: formData.get("emailUpdates") === "on",
+    emailInvites: formData.get("emailInvites") === "on",
+  };
+  await getDb()
+    .insert(seekerProfiles)
+    .values({ userId: account.id, ...preferences })
+    .onConflictDoUpdate({ target: seekerProfiles.userId, set: preferences });
+  revalidateUser(account.clerkId);
+  // Joining or leaving the talent pool changes who the search index holds.
+  if (preferences.discoverable !== (account.seekerProfile?.discoverable ?? true))
+    await syncSeekerIndex(account.id);
+
+  revalidatePath("/seeker/settings");
+  revalidatePath("/seeker/profile");
+  revalidatePath("/seeker/invites");
+  return { saved: true };
 }
 
 export async function saveRecruiterSettings(

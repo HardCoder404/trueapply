@@ -241,7 +241,7 @@ export function SeekerOverview({
           <div className="flex items-center gap-4">
             <CompletionRing
               percent={completion.percent}
-              href="/seeker/settings"
+              href="/seeker/profile"
               label={`Profile ${completion.percent}% complete. Edit your profile`}
             >
               {photo ? (
@@ -545,7 +545,7 @@ export function SeekerOverview({
           <ChartEmpty
             action={
               <Button asChild variant="outline" className="h-11 px-5 text-sm">
-                <Link href="/seeker/settings">Add your skills</Link>
+                <Link href="/seeker/profile/edit#skills-roles">Add your skills</Link>
               </Button>
             }
           >

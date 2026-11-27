@@ -1,15 +1,19 @@
 import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 
+import { AccountMenu, type AccountLink } from "./account-menu";
 import { Wordmark } from "./wordmark";
 import { NavLink } from "./nav-link";
 
 type AppHeaderProps = {
   area: string;
   links?: Array<{ href: string; label: string }>;
+  // Links added to the avatar menu, for pages that do not earn a place in the
+  // bar itself.
+  menu?: AccountLink[];
 };
 
-export function AppHeader({ area, links = [] }: AppHeaderProps) {
+export function AppHeader({ area, links = [], menu = [] }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between px-5 sm:px-8">
@@ -37,7 +41,7 @@ export function AppHeader({ area, links = [] }: AppHeaderProps) {
               </Suspense>
             ))}
           </nav>
-          <UserButton />
+          {menu.length ? <AccountMenu links={menu} /> : <UserButton />}
         </div>
       </div>
     </header>

@@ -13,6 +13,10 @@ export default function ChallengeLayout({ children }: { children: ReactNode }) {
           { href: "/seeker/dashboard", label: "Overview" },
           { href: "/jobs", label: "Jobs" },
         ]}
+        menu={[
+          { href: "/seeker/profile", label: "Profile", icon: "profile" },
+          { href: "/seeker/settings", label: "Settings", icon: "settings" },
+        ]}
       />
       <main
         id="main"

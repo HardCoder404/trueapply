@@ -105,7 +105,7 @@ export function seekerSteps({
       tone: "violet",
       title: `Finish your profile, ${completion.percent}% done`,
       detail: `Missing: ${completion.missing.join(", ")}`,
-      href: "/seeker/settings",
+      href: "/seeker/profile/edit",
     });
   }
   if (claims.length) {

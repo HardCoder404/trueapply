@@ -88,6 +88,10 @@ export const seekerProfiles = pgTable(
     preferredRoles: text("preferred_roles").array().default([]).notNull(),
     discoverable: boolean("discoverable").default(true).notNull(),
     resumeUrl: text("resume_url"),
+    // Which emails the seeker still wants: news on their applications, and
+    // invitations from companies that found them in the talent pool.
+    emailUpdates: boolean("email_updates").default(true).notNull(),
+    emailInvites: boolean("email_invites").default(true).notNull(),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],

@@ -11,7 +11,7 @@ const optionalText = (max: number) =>
 
 const name = z.string().trim().min(2, "Tell us your name").max(80);
 
-export const seekerSettingsSchema = z.object({
+export const seekerProfileSchema = z.object({
   name,
   headline: optionalText(120),
   bio: optionalText(600),
@@ -19,7 +19,6 @@ export const seekerSettingsSchema = z.object({
   location: optionalText(80),
   experienceLevel: z.enum(experienceLevels, "Pick your experience level"),
   preferredRoles: z.array(z.string().trim().min(1).max(60)).max(5, "Keep it to 5 roles"),
-  discoverable: z.boolean(),
   resumeUrl: z
     .union([
       z.literal(""),

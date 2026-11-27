@@ -11,6 +11,8 @@ const buttonVariants = cva(
         default:
           "bg-brand text-white shadow-glow hover:shadow-[0_16px_36px_-12px_rgb(99_102_241_/_0.8)] hover:brightness-110",
         dark: "bg-foreground text-background hover:bg-foreground/85",
+        // The secondary action on a dark panel.
+        ink: "border-white/20 text-white hover:bg-white/10",
         outline:
           "gradient-ring text-gradient-brand hover:opacity-80 aria-expanded:opacity-80 [&_svg]:text-primary",
         secondary:
