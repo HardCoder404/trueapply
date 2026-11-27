@@ -1,5 +1,5 @@
 import {
-  ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
   Building2,
   Compass,
@@ -17,19 +17,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { IconDisc, type DiscTone } from "@/components/layout/icon-disc";
+
 type Step = {
   icon: LucideIcon;
-  tone: string;
+  tone: DiscTone;
   title: string;
   detail: string;
   href: string;
 };
-
-// Icon disc colours, the same family the recruiter shortcuts use.
-const blue = "from-[#9ab8ff] to-[#3d6dff]";
-const violet = "from-[#d4a9ff] to-[#8b4dff]";
-const orange = "from-[#ffd29a] to-[#ff9a3d]";
-const green = "from-[#9af0c4] to-[#1fb56f]";
 
 type Attempt = {
   challengeId: string;
@@ -62,7 +58,7 @@ export function seekerSteps({
     if (attempt.status === "defending") {
       steps.push({
         icon: MessagesSquare,
-        tone: violet,
+        tone: "violet",
         title: "Finish your explain-your-code round",
         detail: attempt.title,
         href: `/challenges/${attempt.challengeId}`,
@@ -70,7 +66,7 @@ export function seekerSteps({
     } else if (attempt.status === "started") {
       steps.push({
         icon: Timer,
-        tone: orange,
+        tone: "orange",
         title: `Continue ${attempt.title}`,
         detail: `${attempt.jobTitle} · started, not submitted`,
         href: `/challenges/${attempt.challengeId}`,
@@ -80,7 +76,7 @@ export function seekerSteps({
   if (pendingInvites) {
     steps.push({
       icon: MailOpen,
-      tone: blue,
+      tone: "blue",
       title: `Answer ${pendingInvites} interview invitation${pendingInvites === 1 ? "" : "s"}`,
       detail: "Companies found you in the talent pool",
       href: "/seeker/invites",
@@ -96,7 +92,7 @@ export function seekerSteps({
   for (const attempt of scored.values()) {
     steps.push({
       icon: Send,
-      tone: blue,
+      tone: "blue",
       title: `Apply to ${attempt.jobTitle}`,
       detail: "You already have a score for this role",
       href: `/jobs/${attempt.jobSlug}/apply`,
@@ -106,7 +102,7 @@ export function seekerSteps({
   if (completion.percent < 100) {
     steps.push({
       icon: UserRound,
-      tone: violet,
+      tone: "violet",
       title: `Finish your profile, ${completion.percent}% done`,
       detail: `Missing: ${completion.missing.join(", ")}`,
       href: "/seeker/settings",
@@ -115,7 +111,7 @@ export function seekerSteps({
   if (claims.length) {
     steps.push({
       icon: BadgeCheck,
-      tone: green,
+      tone: "green",
       title: `Get ${claims[0]} verified`,
       detail: "Still a claim on your profile",
       href: `/jobs?q=${encodeURIComponent(claims[0])}`,
@@ -124,7 +120,7 @@ export function seekerSteps({
   if (!steps.length) {
     steps.push({
       icon: Compass,
-      tone: blue,
+      tone: "blue",
       title: "Browse open roles",
       detail: "You are caught up. See what is new.",
       href: "/jobs",
@@ -160,7 +156,7 @@ export function recruiterSteps({
     if (role.waiting) {
       steps.push({
         icon: Reply,
-        tone: orange,
+        tone: "orange",
         title: `Answer ${plural(role.waiting, "applicant")}`,
         detail: `${role.title} · waiting for a first response`,
         href: `/recruiter/jobs/${role.id}/applicants`,
@@ -170,7 +166,7 @@ export function recruiterSteps({
   if (!roles.length) {
     steps.push({
       icon: FilePlus2,
-      tone: blue,
+      tone: "blue",
       title: "Post your first role",
       detail: "It is scored for realness before it goes live",
       href: "/recruiter/jobs/new",
@@ -180,7 +176,7 @@ export function recruiterSteps({
     if (role.status === "draft") {
       steps.push({
         icon: Rocket,
-        tone: violet,
+        tone: "violet",
         title: `Publish ${role.title}`,
         detail: "Still a draft, candidates cannot see it",
         href: `/recruiter/jobs/${role.id}`,
@@ -193,14 +189,14 @@ export function recruiterSteps({
       role.invites
         ? {
             icon: Share2,
-            tone: green,
+            tone: "green",
             title: `Share ${role.title}`,
             detail: "No applicants yet · open the role for its public link",
             href: `/recruiter/jobs/${role.id}`,
           }
         : {
             icon: Users,
-            tone: blue,
+            tone: "blue",
             title: `Invite talent to ${role.title}`,
             detail: "No applicants yet · see who already proved the skills",
             href: `/recruiter/jobs/${role.id}/matches`,
@@ -210,7 +206,7 @@ export function recruiterSteps({
   if (completion.percent < 100) {
     steps.push({
       icon: Building2,
-      tone: violet,
+      tone: "violet",
       title: `Finish your company profile, ${completion.percent}% done`,
       detail: `Missing: ${completion.missing.join(", ")}`,
       href: "/recruiter/settings",
@@ -219,7 +215,7 @@ export function recruiterSteps({
   if (!steps.length) {
     steps.push({
       icon: Compass,
-      tone: blue,
+      tone: "blue",
       title: "Browse the talent pool",
       detail: "You are caught up. See who proved their skills this week.",
       href: "/recruiter/talent",
@@ -228,38 +224,47 @@ export function recruiterSteps({
   return steps.slice(0, 4);
 }
 
+const stepLabel = "text-[11px] font-semibold tracking-[0.14em] uppercase";
+
+// One card per step. The first is the one to do now, so it gets the dark
+// panel. Cards grow to fill each row whatever the count. A card with a row to
+// itself, on a phone or as the only step, lies down instead of standing tall.
 export function NextSteps({ steps }: { steps: Step[] }) {
   return (
     <ol className="flex flex-wrap gap-3">
-      {steps.map(({ icon: Icon, tone, title, detail, href }, index) => (
-        <li key={`${href}-${title}`} className="min-w-0 flex-1 basis-64">
-          <Link
-            href={href}
-            className="group gradient-ring flex h-full items-center gap-4 rounded-2xl bg-card p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-soft"
-          >
-            <span
-              className={`grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)] ${tone}`}
+      {steps.map(({ icon, tone, title, detail, href }, index) => {
+        const lead = index === 0;
+        const quiet = lead ? "text-white/65" : "text-muted-foreground";
+        return (
+          <li key={`${href}-${title}`} className="@container min-w-0 flex-1 basis-56">
+            <Link
+              href={href}
+              className={`group flex h-full gap-4 rounded-2xl p-5 transition-[transform,box-shadow] hover:-translate-y-0.5 max-sm:items-center sm:flex-col sm:gap-5 @xl:flex-row @xl:items-center ${
+                lead
+                  ? "ink-panel hover:shadow-lift"
+                  : "gradient-ring bg-card hover:shadow-soft"
+              }`}
             >
-              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                {index === 0 ? "Do this first" : `Step ${index + 1}`}
+              <IconDisc icon={icon} tone={tone} />
+              <span className="min-w-0 flex-1">
+                <span className={`block ${stepLabel} ${quiet}`}>
+                  {lead ? "Do this first" : `Step ${index + 1}`}
+                </span>
+                <span className="mt-1 block font-bold tracking-tight text-pretty">
+                  {title}
+                </span>
+                <span className={`mt-1 block text-sm text-pretty ${quiet}`}>
+                  {detail}
+                </span>
               </span>
-              <span className="mt-0.5 block truncate font-bold tracking-tight">
-                {title}
-              </span>
-              <span className="block truncate text-sm text-muted-foreground">
-                {detail}
-              </span>
-            </span>
-            <ArrowRight
-              aria-hidden
-              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
-        </li>
-      ))}
+              <ArrowUpRight
+                aria-hidden
+                className={`absolute top-5 right-5 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 max-sm:hidden @xl:static ${quiet}`}
+              />
+            </Link>
+          </li>
+        );
+      })}
     </ol>
   );
 }

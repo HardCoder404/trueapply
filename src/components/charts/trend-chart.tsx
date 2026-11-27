@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { niceMax } from "./scale";
 
@@ -11,8 +11,9 @@ const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
 
 // Lines over an ordered run of points. Positions are percentages of the plot,
-// so the chart is right at any width without measuring it: the SVG only draws
-// the strokes, while dots, labels and the readout are ordinary elements.
+// so the chart is right at any size without measuring it: the SVG only draws
+// the strokes, while dots, labels and the readout are ordinary elements. In a
+// panel taller than the chart needs, the plot grows to fill it.
 export function TrendChart({
   title,
   points,
@@ -25,6 +26,7 @@ export function TrendChart({
   max?: number;
 }) {
   const [active, setActive] = useState<number | null>(null);
+  const fade = useId();
   const count = points.length;
   const last = count - 1;
   const top = max ?? niceMax(Math.max(0, ...series.flatMap((s) => s.values)));
@@ -67,7 +69,7 @@ export function TrendChart({
     points[middle].label !== points[last].label;
 
   return (
-    <figure>
+    <figure className="flex flex-1 flex-col">
       {series.length > 1 && (
         <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
           {series.map((s) => (
@@ -84,10 +86,10 @@ export function TrendChart({
         </ul>
       )}
 
-      <div className="grid grid-cols-[1.75rem_1fr] gap-x-2">
+      <div className="grid flex-1 grid-cols-[1.75rem_1fr] grid-rows-[1fr_auto] gap-x-2">
         <div
           aria-hidden
-          className="relative h-48 text-right text-[11px] text-muted-foreground tabular-nums sm:h-56 lg:h-64"
+          className="relative min-h-48 text-right text-[11px] text-muted-foreground tabular-nums sm:min-h-56 lg:min-h-64"
         >
           {[top, top / 2, 0].map((tick, index) => (
             <span
@@ -111,7 +113,7 @@ export function TrendChart({
           onFocus={() => setActive((current) => current ?? last)}
           onBlur={() => setActive(null)}
           onKeyDown={step}
-          className="relative h-48 touch-pan-y rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:h-56 lg:h-64"
+          className="relative min-h-48 touch-pan-y rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:min-h-56 lg:min-h-64"
         >
           {[0, 50, 100].map((line) => (
             <span
@@ -128,12 +130,14 @@ export function TrendChart({
             preserveAspectRatio="none"
             className="absolute inset-0 size-full overflow-visible"
           >
+            <defs>
+              <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopOpacity={0.26} style={{ stopColor: lead.color }} />
+                <stop offset="1" stopOpacity={0} style={{ stopColor: lead.color }} />
+              </linearGradient>
+            </defs>
             {count > 1 && (
-              <path
-                d={`${path(lead.values)} L100 100 L0 100 Z`}
-                fill={lead.color}
-                fillOpacity={0.1}
-              />
+              <path d={`${path(lead.values)} L100 100 L0 100 Z`} fill={`url(#${fade})`} />
             )}
             {count > 1 &&
               layers.map((s) => (

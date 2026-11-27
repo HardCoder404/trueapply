@@ -39,17 +39,20 @@ export function CompletionRing({
           strokeWidth="2.5"
           className="stroke-white/15"
         />
-        <circle
-          cx="18"
-          cy="18"
-          r="16"
-          fill="none"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          stroke="url(#completion-ring)"
-          pathLength={100}
-          strokeDasharray={`${percent} 100`}
-        />
+        {/* A round cap would leave a dot at 0%. */}
+        {percent > 0 && (
+          <circle
+            cx="18"
+            cy="18"
+            r="16"
+            fill="none"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            stroke="url(#completion-ring)"
+            pathLength={100}
+            strokeDasharray={`${percent} 100`}
+          />
+        )}
       </svg>
       {children}
     </Link>
