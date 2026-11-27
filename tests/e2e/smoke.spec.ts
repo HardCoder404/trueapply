@@ -138,6 +138,8 @@ test.describe("seeker", () => {
       values: [
         ["input[name=headline]", "Frontend engineer who ships"],
         ["input[name=phone]", "+91 90000 00000"],
+        // The sign-in address comes from the account and is not editable here.
+        ["input#email", seeker],
       ],
     });
 

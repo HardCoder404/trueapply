@@ -300,7 +300,7 @@ export function SeekerProfileView({
                   <NotVerifiedYet
                     gaps={gaps}
                     href={gapHref(gaps[0], completion.missing)}
-                    className="size-7 sm:size-8"
+                    className="size-5 sm:size-6"
                   />
                 ) : (
                   <VerifiedTick className="size-7 sm:size-8" />

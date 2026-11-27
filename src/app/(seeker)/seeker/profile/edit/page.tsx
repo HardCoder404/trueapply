@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { BackLink } from "@/components/layout/page-header";
+import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerProfileForm } from "@/features/settings/components/seeker-profile-form";
 
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 async function EditProfile() {
   await connection();
   const account = await requireRole("seeker");
-  return <SeekerProfileForm user={account} profile={account.seekerProfile} />;
+  const { email } = await accountEmail(account);
+  return (
+    <SeekerProfileForm user={account} email={email} profile={account.seekerProfile} />
+  );
 }
 
 export default function EditProfilePage() {

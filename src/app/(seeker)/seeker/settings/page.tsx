@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { BackLink } from "@/components/layout/page-header";
+import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerSettingsView } from "@/features/settings/components/seeker-settings-view";
 
@@ -16,11 +17,12 @@ async function Settings() {
   await connection();
   const account = await requireRole("seeker");
   const profile = account.seekerProfile;
+  const { email, emailVerified } = await accountEmail(account);
 
   return (
     <SeekerSettingsView
-      email={account.email}
-      emailVerified={account.emailVerified}
+      email={email}
+      emailVerified={emailVerified}
       handle={account.handle}
       // A seeker who never saved a profile row is on the defaults.
       discoverable={profile?.discoverable ?? true}

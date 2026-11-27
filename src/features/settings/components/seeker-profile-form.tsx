@@ -1,5 +1,6 @@
 "use client";
 
+import { useClerk } from "@clerk/nextjs";
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 
@@ -8,6 +9,7 @@ import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import type { SeekerProfile, User } from "@/features/auth/types";
@@ -22,7 +24,6 @@ import {
 
 import { saveSeekerProfile, type SettingsState } from "../actions";
 import { profileSections } from "../profile-sections";
-import { SaveRow } from "./save-row";
 
 const two = "mt-6 grid gap-5 sm:grid-cols-2";
 const wide = "sm:col-span-2";
@@ -55,20 +56,27 @@ function Card({
   );
 }
 
-// Everything the profile says about the seeker, with a map of the form beside
-// it on wide screens. Saving goes back to the read-only page.
+// Everything the profile says about the seeker. On wide screens a sticky
+// column beside it maps the cards and holds the save button; on a phone that
+// column is just the save bar, pinned to the bottom. Saving goes back to the
+// read-only page.
 export function SeekerProfileForm({
   user,
+  email,
   profile,
 }: {
   user: User;
+  // The live sign-in address, which is changed in Clerk, not here.
+  email: string;
   profile: SeekerProfile | null;
 }) {
+  const clerk = useClerk();
   const [state, formAction, pending] = useActionState<SettingsState, FormData>(
     saveSeekerProfile,
     null,
   );
   const errors = state?.errors ?? {};
+  const hasErrors = Object.values(errors).some((messages) => messages?.length);
   const completion = seekerCompletion(profile);
   const left = (parts: readonly string[]) =>
     parts.filter((part) => completion.missing.includes(part)).length;
@@ -78,52 +86,68 @@ export function SeekerProfileForm({
       action={formAction}
       className="grid gap-5 *:min-w-0 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[18rem_minmax(0,1fr)]"
     >
-      <nav
-        aria-label="Parts of the form"
-        className="hidden rounded-3xl border border-border bg-card p-3 shadow-soft lg:sticky lg:top-24 lg:block"
-      >
-        <div className="px-3 pt-2 pb-4">
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <p className="font-semibold">Profile strength</p>
-            <p className="font-bold tabular-nums">{completion.percent}%</p>
-          </div>
-          <div
-            aria-hidden
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
-          >
+      <aside className="sticky bottom-4 z-10 order-last rounded-3xl border border-border bg-card/95 p-3 shadow-lift backdrop-blur-sm lg:top-24 lg:bottom-auto lg:order-none lg:bg-card lg:shadow-soft">
+        <nav aria-label="Parts of the form" className="hidden lg:block">
+          <div className="px-3 pt-2 pb-4">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <p className="font-semibold">Profile strength</p>
+              <p className="font-bold tabular-nums">{completion.percent}%</p>
+            </div>
             <div
-              className="h-full rounded-full bg-brand"
-              style={{ width: `${completion.percent}%` }}
-            />
+              aria-hidden
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
+            >
+              <div
+                className="h-full rounded-full bg-brand"
+                style={{ width: `${completion.percent}%` }}
+              />
+            </div>
           </div>
-        </div>
-        <ul className="space-y-0.5 border-t border-border pt-3">
-          {profileSections.map((section) => {
-            const missing = left(section.parts);
-            return (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors hover:bg-secondary"
-                >
-                  <section.icon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1 truncate">
-                    {section.label ?? section.title}
-                  </span>
-                  {missing > 0 && (
-                    <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
-                      {missing} to add
+          <ul className="space-y-0.5 border-t border-border pt-3">
+            {profileSections.map((section) => {
+              const missing = left(section.parts);
+              return (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors hover:bg-secondary"
+                  >
+                    <section.icon
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {section.label ?? section.title}
                     </span>
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                    {missing > 0 && (
+                      <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
+                        {missing} to add
+                      </span>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="grid grid-cols-2 gap-2.5 lg:mt-3 lg:grid-cols-1 lg:border-t lg:border-border lg:px-1 lg:pt-4 lg:pb-1">
+          <Button type="submit" disabled={pending} className="h-11 text-sm">
+            {pending ? "Saving…" : "Save changes"}
+          </Button>
+          <Button asChild variant="secondary" className="h-11 text-sm">
+            <Link href="/seeker/profile">Cancel</Link>
+          </Button>
+          {(state?.message || hasErrors) && (
+            <p
+              role="alert"
+              className="col-span-2 px-1 text-sm text-warning-foreground lg:col-span-1"
+            >
+              {state?.message ?? "Some fields need a look. They are marked above."}
+            </p>
+          )}
+        </div>
+      </aside>
 
       <div className="space-y-5">
         <Card id="basics" title="Basics" lead="The lines a company reads first.">
@@ -335,9 +359,35 @@ export function SeekerProfileForm({
         <Card
           id="contact"
           title="Contact and resume"
-          lead="Only you see these on your profile. A company sees them once you apply to its role or take its challenge. Nothing here reaches your public portfolio."
+          lead="Only you see these on your profile, and none of them reach your public portfolio. Your phone, pay and resume go to a company once you apply to its role or take its challenge."
         >
           <div className={two}>
+            <div className={wide}>
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Label htmlFor="email">Email</Label>
+                  <button
+                    type="button"
+                    onClick={() => clerk.openUserProfile()}
+                    className="tap-target text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Change
+                  </button>
+                </div>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  readOnly
+                  aria-describedby="email-hint"
+                  className="bg-secondary/60 text-muted-foreground"
+                />
+                <p id="email-hint" className="text-xs text-muted-foreground">
+                  Your sign-in address, taken from your account. Updates on your
+                  applications and invitations come here. Companies never see it.
+                </p>
+              </div>
+            </div>
             <Field
               id="phone"
               label="Phone number"
@@ -409,14 +459,6 @@ export function SeekerProfileForm({
             </div>
           </div>
         </Card>
-
-        <div className="sticky bottom-4 z-10 rounded-2xl border border-border bg-card/95 p-3 shadow-lift backdrop-blur-sm sm:px-4">
-          <SaveRow state={state} pending={pending}>
-            <Button asChild variant="ghost" className="h-11 px-5 text-sm">
-              <Link href="/seeker/profile">Cancel</Link>
-            </Button>
-          </SaveRow>
-        </div>
       </div>
     </form>
   );
