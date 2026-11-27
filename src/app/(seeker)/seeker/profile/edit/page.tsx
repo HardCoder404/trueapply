@@ -20,15 +20,16 @@ async function EditProfile() {
 
 export default function EditProfilePage() {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8">
+    <div className="space-y-8">
       <div>
         <BackLink href="/seeker/profile">Your profile</BackLink>
         <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
           Edit your <span className="text-gradient-hero">profile</span>.
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          What companies and your public portfolio show. Saving takes you back to your
-          profile.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          What companies and your public portfolio show, and the contact details only
+          companies you apply to see. Every field not marked optional counts toward 100%,
+          which the blue tick needs. Saving takes you back to your profile.
         </p>
       </div>
       <Suspense fallback={<DashboardSkeleton />}>

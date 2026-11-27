@@ -59,6 +59,40 @@ export const experienceLevelLabels: Record<ExperienceLevel, string> = {
   lead: "10+ years",
 };
 
+// How soon a seeker can start. Hiring in India runs on notice periods.
+export const noticePeriods = [
+  "immediate",
+  "15-days",
+  "30-days",
+  "60-days",
+  "90-days",
+] as const;
+export type NoticePeriod = (typeof noticePeriods)[number];
+
+export const noticePeriodLabels: Record<NoticePeriod, string> = {
+  immediate: "Right away",
+  "15-days": "15 days",
+  "30-days": "30 days",
+  "60-days": "60 days",
+  "90-days": "90 days",
+};
+
+export function noticeSummary(period: NoticePeriod) {
+  return period === "immediate"
+    ? "Can start right away"
+    : `${noticePeriodLabels[period]} notice`;
+}
+
+export const workModes = ["remote", "hybrid", "onsite", "any"] as const;
+export type WorkMode = (typeof workModes)[number];
+
+export const workModeLabels: Record<WorkMode, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "In the office",
+  any: "No preference",
+};
+
 export const industries = [
   "Software",
   "Fintech",

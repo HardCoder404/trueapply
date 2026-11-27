@@ -41,10 +41,15 @@ async function Cv({ params }: Pick<CvPageProps, "params">) {
   );
   const portfolioUrl = `${siteConfig.url}/u/${portfolio.handle}`;
   const facts = [
+    profile?.currentPosition,
     profile?.location,
     profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
     portfolioUrl.replace(/^https?:\/\//, ""),
   ].filter(Boolean);
+  // Printed, a link is only worth its address.
+  const links = [profile?.githubUrl, profile?.linkedinUrl, profile?.websiteUrl]
+    .filter((url): url is string => Boolean(url))
+    .map((url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
 
   return (
     <article className="mx-auto w-full max-w-3xl">
@@ -64,15 +69,22 @@ async function Cv({ params }: Pick<CvPageProps, "params">) {
       <div className="border-b border-border pb-6">
         <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
           {portfolio.name}
-          {isVerifiedPerson(portfolio.emailVerified, portfolio.skillScores.length) && (
-            <VerifiedTick className="size-7 sm:size-8" />
-          )}
+          {isVerifiedPerson(
+            portfolio.emailVerified,
+            portfolio.skillScores.length,
+            profile,
+          ) && <VerifiedTick className="size-7 sm:size-8" />}
         </h1>
         {profile?.headline && (
           <p className="mt-1 text-lg text-muted-foreground">{profile.headline}</p>
         )}
         {facts.length > 0 && (
           <p className="mt-3 text-sm text-muted-foreground">{facts.join(" · ")}</p>
+        )}
+        {links.length > 0 && (
+          <p className="mt-1 text-sm break-all text-muted-foreground">
+            {links.join(" · ")}
+          </p>
         )}
       </div>
 

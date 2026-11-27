@@ -8,7 +8,14 @@ type ChoiceGroupProps<T extends string> = {
   choices: ReadonlyArray<Choice<T>>;
   defaultValue?: T;
   error?: string;
-  columns?: 2 | 3;
+  columns?: 2 | 3 | 4 | 5;
+};
+
+const columnClasses = {
+  2: "grid-cols-2",
+  3: "grid-cols-2 sm:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-4",
+  5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
 };
 
 export function ChoiceGroup<T extends string>({
@@ -24,12 +31,7 @@ export function ChoiceGroup<T extends string>({
   return (
     <fieldset aria-describedby={error ? errorId : undefined}>
       <legend className="text-sm font-medium">{label}</legend>
-      <div
-        className={cn(
-          "mt-2 grid gap-2",
-          columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2",
-        )}
-      >
+      <div className={cn("mt-2 grid gap-2", columnClasses[columns])}>
         {choices.map((choice) => (
           <label
             key={choice.value}

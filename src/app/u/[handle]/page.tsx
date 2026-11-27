@@ -1,4 +1,4 @@
-import { MapPin, Printer } from "lucide-react";
+import { ArrowUpRight, MapPin, Printer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +10,12 @@ import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { getCachedPortfolio } from "@/features/challenges/cache";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
-import { experienceLevelLabels, siteConfig } from "@/lib/constants";
+import {
+  experienceLevelLabels,
+  noticeSummary,
+  siteConfig,
+  workModeLabels,
+} from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 type PortfolioPageProps = PageProps<"/u/[handle]">;
@@ -37,6 +42,16 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
 
   const profile = portfolio.seekerProfile;
   const latest = portfolio.skillScores[0];
+  const facts = [
+    profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
+    profile?.workMode && workModeLabels[profile.workMode],
+    profile?.noticePeriod && noticeSummary(profile.noticePeriod),
+  ].filter((fact): fact is string => Boolean(fact));
+  const links = [
+    { label: "Website", href: profile?.websiteUrl },
+    { label: "GitHub", href: profile?.githubUrl },
+    { label: "LinkedIn", href: profile?.linkedinUrl },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
   return (
     <article className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
@@ -55,27 +70,51 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
               {isVerifiedPerson(
                 portfolio.emailVerified,
                 portfolio.skillScores.length,
+                profile,
               ) && <VerifiedTick className="size-7 sm:size-8" />}
             </h1>
             {profile?.headline && (
               <p className="mt-1 text-lg text-muted-foreground">{profile.headline}</p>
             )}
+            {profile?.currentPosition && (
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {profile.currentPosition}
+              </p>
+            )}
           </div>
         </div>
-        {(profile?.location || profile?.experienceLevel) && (
+        {(profile?.location || facts.length > 0) && (
           <div className="mt-4 flex flex-wrap gap-2">
-            {profile.location && (
+            {profile?.location && (
               <Badge variant="secondary" className="h-7 px-3">
                 <MapPin data-icon="inline-start" />
                 {profile.location}
               </Badge>
             )}
-            {profile.experienceLevel && (
-              <Badge variant="secondary" className="h-7 px-3">
-                {experienceLevelLabels[profile.experienceLevel]}
+            {facts.map((fact) => (
+              <Badge key={fact} variant="secondary" className="h-7 px-3">
+                {fact}
               </Badge>
-            )}
+            ))}
           </div>
+        )}
+        {links.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap-target inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {link.label}
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
 
         <section className="mt-10" aria-labelledby="verified-heading">

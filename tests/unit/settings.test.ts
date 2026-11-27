@@ -30,6 +30,14 @@ describe("seekerProfileSchema", () => {
     experienceLevel: "mid",
     preferredRoles: [],
     resumeUrl: "",
+    currentPosition: "",
+    noticePeriod: "",
+    workMode: "",
+    websiteUrl: "",
+    githubUrl: "",
+    linkedinUrl: "",
+    phone: "",
+    expectedLakhs: "",
   };
 
   it("trims text and turns an empty optional field into null", () => {
@@ -39,7 +47,58 @@ describe("seekerProfileSchema", () => {
       bio: null,
       location: "Bengaluru",
       resumeUrl: null,
+      noticePeriod: null,
+      phone: null,
+      expectedLakhs: null,
     });
+  });
+
+  it("checks a phone number by its digits and keeps it as typed", () => {
+    expect(
+      seekerProfileSchema.parse({ ...form, phone: " +91  98765-43210 " }).phone,
+    ).toBe("+91 98765-43210");
+    expect(seekerProfileSchema.safeParse({ ...form, phone: "12345" }).success).toBe(
+      false,
+    );
+    expect(seekerProfileSchema.safeParse({ ...form, phone: "call me" }).success).toBe(
+      false,
+    );
+  });
+
+  it("keeps the GitHub and LinkedIn fields to their own sites", () => {
+    const github = "https://github.com/prince";
+    expect(seekerProfileSchema.parse({ ...form, githubUrl: github }).githubUrl).toBe(
+      github,
+    );
+    expect(
+      seekerProfileSchema.safeParse({ ...form, githubUrl: "https://gitlab.com/prince" })
+        .success,
+    ).toBe(false);
+    expect(
+      seekerProfileSchema.parse({
+        ...form,
+        linkedinUrl: "https://www.linkedin.com/in/prince",
+      }).linkedinUrl,
+    ).toBe("https://www.linkedin.com/in/prince");
+  });
+
+  it("takes expected pay in whole lakhs", () => {
+    expect(
+      seekerProfileSchema.parse({ ...form, expectedLakhs: "12" }).expectedLakhs,
+    ).toBe(12);
+    for (const pay of ["12.5", "0", "501", "ten"])
+      expect(seekerProfileSchema.safeParse({ ...form, expectedLakhs: pay }).success).toBe(
+        false,
+      );
+  });
+
+  it("takes a notice period from the list or none", () => {
+    expect(
+      seekerProfileSchema.parse({ ...form, noticePeriod: "30-days" }).noticePeriod,
+    ).toBe("30-days");
+    expect(seekerProfileSchema.safeParse({ ...form, noticePeriod: "soon" }).success).toBe(
+      false,
+    );
   });
 
   it("leaves visibility out: that is saved from settings, not with the profile", () => {

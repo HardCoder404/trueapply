@@ -1,4 +1,4 @@
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +10,7 @@ import { VerifiedTick } from "@/components/layout/verified-tick";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ApplicantContact } from "@/features/applications/components/applicant-contact";
 import { requireRole } from "@/features/auth/queries";
 import { flowScore } from "@/features/challenges/authorship";
 import { submissionStatusCopy } from "@/features/challenges/components/challenge-card";
@@ -93,27 +94,18 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                       ) : (
                         user.name
                       )}
-                      {isVerifiedPerson(user.emailVerified, user.skillScores.length) && (
-                        <VerifiedTick className="size-5" />
-                      )}
+                      {isVerifiedPerson(
+                        user.emailVerified,
+                        user.skillScores.length,
+                        user.seekerProfile,
+                      ) && <VerifiedTick className="size-5" />}
                     </h2>
                     {user.seekerProfile?.headline && (
                       <p className="truncate text-sm text-muted-foreground">
                         {user.seekerProfile.headline}
                       </p>
                     )}
-                    {user.seekerProfile?.resumeUrl && (
-                      <a
-                        href={user.seekerProfile.resumeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tap-target mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                      >
-                        Resume
-                        <ExternalLink className="size-3.5" aria-hidden />
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
-                    )}
+                    <ApplicantContact profile={user.seekerProfile} className="mt-1" />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

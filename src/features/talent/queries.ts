@@ -14,6 +14,7 @@ import {
   skillScores,
   users,
 } from "@/db/schema";
+import { completionColumns } from "@/features/auth/profile-completion";
 import { embedOne } from "@/lib/ai/embeddings";
 
 import type { ChallengeMode } from "@/lib/constants";
@@ -196,7 +197,7 @@ export async function listCompanyInvites(companyId: string) {
       user: {
         columns: { id: true, name: true, handle: true, emailVerified: true },
         with: {
-          seekerProfile: { columns: { experienceLevel: true, location: true } },
+          seekerProfile: { columns: completionColumns },
           skillScores: { orderBy: [desc(skillScores.score)] },
         },
       },

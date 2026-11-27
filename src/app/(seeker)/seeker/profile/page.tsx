@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { requireRole } from "@/features/auth/queries";
-import { isVerifiedPerson } from "@/features/auth/verified";
+import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { SeekerProfileView } from "@/features/settings/components/seeker-profile-view";
 import { coverUrl } from "@/features/settings/cover";
@@ -35,7 +35,7 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
       // initial reads better than that.
       photo={clerkUser?.hasImage ? clerkUser.imageUrl : null}
       cover={coverUrl(account.id, account.seekerProfile?.coverUpdatedAt)}
-      verified={isVerifiedPerson(account.emailVerified, scores.length)}
+      gaps={verificationGaps(account.emailVerified, scores.length, account.seekerProfile)}
       profile={account.seekerProfile}
       scores={scores}
       graded={attempts.filter((attempt) => attempt.status === "evaluated").length}

@@ -22,7 +22,9 @@ import {
   companySizes,
   experienceLevels,
   jobStatuses,
+  noticePeriods,
   userRoles,
+  workModes,
 } from "@/lib/constants";
 
 export const userRoleEnum = pgEnum("user_role", userRoles);
@@ -35,6 +37,8 @@ export const challengeDifficultyEnum = pgEnum(
 );
 export const challengeModeEnum = pgEnum("challenge_mode", challengeModes);
 export const experienceLevelEnum = pgEnum("experience_level", experienceLevels);
+export const noticePeriodEnum = pgEnum("notice_period", noticePeriods);
+export const workModeEnum = pgEnum("work_mode", workModes);
 export const submissionStatusEnum = pgEnum("submission_status", [
   "started",
   "submitted",
@@ -95,6 +99,19 @@ export const seekerProfiles = pgTable(
     // Set when the seeker uploads a cover image. The image itself lives in
     // profile_covers, so loading a profile never drags it along.
     coverUpdatedAt: timestamp("cover_updated_at", { withTimezone: true }),
+    // Where they are right now: "Frontend engineer at Razorpay", "Final year,
+    // IIT Delhi". Public, like the headline.
+    currentPosition: text("current_position"),
+    noticePeriod: noticePeriodEnum("notice_period"),
+    workMode: workModeEnum("work_mode"),
+    websiteUrl: text("website_url"),
+    githubUrl: text("github_url"),
+    linkedinUrl: text("linkedin_url"),
+    // Contact details. Only the seeker sees them on their profile; a company
+    // sees them beside the resume link once the person applied to its role or
+    // took its challenge. Pay is in lakhs of rupees a year.
+    phone: text("phone"),
+    expectedLakhs: integer("expected_lakhs"),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],

@@ -1,4 +1,6 @@
-import { verifiedTitle } from "@/features/auth/verified";
+import Link from "next/link";
+
+import { verifiedTitle, type VerificationGap } from "@/features/auth/verified";
 import { cn } from "@/lib/utils";
 
 // The familiar verified badge: a scalloped blue seal with a white tick. The
@@ -29,5 +31,36 @@ export function VerifiedTick({
       </svg>
       <span className="sr-only">Verified</span>
     </span>
+  );
+}
+
+// Shown to a person on their own pages in place of the tick, until they earn
+// it. It says what is left and links to the first thing to do.
+export function NotVerifiedYet({
+  gaps,
+  href,
+  className,
+}: {
+  gaps: VerificationGap[];
+  href: string;
+  className?: string;
+}) {
+  const text = `Not verified yet. Still to do: ${gaps.map((gap) => gap.label).join(", ")}.`;
+  return (
+    <Link
+      href={href}
+      title={text}
+      className={cn(
+        "tap-target inline-grid shrink-0 rounded-full transition-transform hover:scale-110",
+        className,
+      )}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden className="size-full">
+        <circle cx="12" cy="12" r="11" fill="#f5a524" />
+        <path d="M12 6.5v7" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
+        <circle cx="12" cy="17.4" r="1.6" fill="#fff" />
+      </svg>
+      <span className="sr-only">{text}</span>
+    </Link>
   );
 }

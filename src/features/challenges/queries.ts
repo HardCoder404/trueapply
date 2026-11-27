@@ -10,6 +10,7 @@ import {
   submissions,
   users,
 } from "@/db/schema";
+import { completionColumns } from "@/features/auth/profile-completion";
 
 export function listJobChallenges(jobId: string) {
   return getDb().query.challenges.findMany({
@@ -128,7 +129,9 @@ export async function listJobSubmissions(jobId: string) {
       user: {
         columns: { id: true, name: true, handle: true, emailVerified: true },
         with: {
-          seekerProfile: { columns: { headline: true, resumeUrl: true } },
+          seekerProfile: {
+            columns: { ...completionColumns, resumeUrl: true, expectedLakhs: true },
+          },
           skillScores: { columns: { id: true }, limit: 1 },
         },
       },

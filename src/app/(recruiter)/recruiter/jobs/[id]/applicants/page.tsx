@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { ApplicantContact } from "@/features/applications/components/applicant-contact";
 import { BulkBar, bulkFormId } from "@/features/applications/components/bulk-bar";
 import { LiveRoundButton } from "@/features/applications/components/live-round-button";
 import { StageBadge, stageLabels } from "@/features/applications/components/stage-badge";
@@ -28,7 +29,9 @@ import {
   experienceLevelLabels,
   experienceLevels,
   liveRoundStages,
+  noticeSummary,
   recruiterResponseWindowDays,
+  workModeLabels,
 } from "@/lib/constants";
 import { daysSince, formatDate } from "@/lib/format";
 
@@ -197,6 +200,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                         {isVerifiedPerson(
                           application.user.emailVerified,
                           application.user.skillScores.length,
+                          profile,
                         ) && <VerifiedTick className="size-5" />}
                       </h2>
                       <StageBadge stage={application.status} className="h-7 px-3" />
@@ -210,9 +214,12 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {[
                         profile?.headline,
+                        profile?.currentPosition,
                         profile?.experienceLevel &&
                           experienceLevelLabels[profile.experienceLevel],
                         profile?.location,
+                        profile?.workMode && workModeLabels[profile.workMode],
+                        profile?.noticePeriod && noticeSummary(profile.noticePeriod),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -231,23 +238,10 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                         &ldquo;{application.note}&rdquo;
                       </p>
                     )}
+                    <ApplicantContact profile={profile} className="mt-3" />
                     <p className="mt-3 text-xs text-muted-foreground">
                       Applied {formatDate(application.appliedAt)}
                       {application.reason && ` · last reason: “${application.reason}”`}
-                      {profile?.resumeUrl && (
-                        <>
-                          {" · "}
-                          <a
-                            href={profile.resumeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="tap-target font-medium text-primary underline-offset-4 hover:underline"
-                          >
-                            Resume
-                            <span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                        </>
-                      )}
                     </p>
                   </div>
                   <div className="order-last flex basis-full items-center justify-between gap-4 border-t border-border pt-4 sm:order-none sm:basis-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">

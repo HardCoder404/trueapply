@@ -11,7 +11,7 @@ import { SeekerOverview } from "@/features/analytics/components/seeker-overview"
 import { seekerInsights } from "@/features/analytics/queries";
 import { listSeekerApplications } from "@/features/applications/queries";
 import { requireRole } from "@/features/auth/queries";
-import { isVerifiedPerson } from "@/features/auth/verified";
+import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { countPendingInvites } from "@/features/talent/queries";
 
@@ -33,8 +33,8 @@ async function SeekerDashboard() {
       currentUser(),
     ]);
 
-  // The tick means two things were checked: the email was confirmed at sign-in
-  // and at least one skill was proven in a graded challenge.
+  // The tick needs a confirmed email, a complete profile and at least one
+  // skill proven in a graded challenge (see features/auth/verified).
   const emailVerified =
     clerkUser?.primaryEmailAddress?.verification?.status === "verified";
   // Pages that show this person to others read the stored copy, so keep it in
@@ -52,7 +52,7 @@ async function SeekerDashboard() {
       // Clerk hands out a generated avatar when nobody uploaded one; the
       // initial reads better than that.
       photo={clerkUser?.hasImage ? clerkUser.imageUrl : null}
-      verified={isVerifiedPerson(emailVerified, scores.length)}
+      gaps={verificationGaps(emailVerified, scores.length, account.seekerProfile)}
       profile={account.seekerProfile}
       scores={scores}
       attempts={attempts}

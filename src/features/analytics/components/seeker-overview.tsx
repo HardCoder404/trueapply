@@ -19,7 +19,7 @@ import { ScoreRing } from "@/components/charts/score-ring";
 import { StatTiles } from "@/components/charts/stat-tiles";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { CompletionRing } from "@/components/layout/completion-ring";
-import { VerifiedTick } from "@/components/layout/verified-tick";
+import { NotVerifiedYet, VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { skillScores } from "@/db/schema";
@@ -34,12 +34,14 @@ import type { seekerInsights } from "@/features/analytics/queries";
 import { stageLabels } from "@/features/applications/components/stage-badge";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import type { SeekerProfile } from "@/features/auth/types";
+import type { VerificationGap } from "@/features/auth/verified";
 import {
   submissionHref,
   submissionStatusCopy,
 } from "@/features/challenges/components/challenge-card";
 import type { listUserAttempts } from "@/features/challenges/queries";
 import { CoachPrompt } from "@/features/coach/components/coach-prompt";
+import { gapHref } from "@/features/settings/profile-sections";
 import { experienceLevelLabels, type ApplicationStage } from "@/lib/constants";
 import { formatDay, formatHours } from "@/lib/format";
 
@@ -54,7 +56,8 @@ export type SeekerOverviewProps = {
   handle: string | null;
   // The person's own photo. Null falls back to their initial.
   photo: string | null;
-  verified: boolean;
+  // What still stands between them and the blue tick. Empty means verified.
+  gaps: VerificationGap[];
   profile: SeekerProfile | null;
   // Best first.
   scores: Array<Pick<typeof skillScores.$inferSelect, "skill" | "score" | "mode">>;
@@ -190,7 +193,7 @@ export function SeekerOverview({
   name,
   handle,
   photo,
-  verified,
+  gaps,
   profile,
   scores,
   attempts,
@@ -264,7 +267,15 @@ export function SeekerOverview({
                 <span>
                   Hi, <span className="text-gradient">{firstName}</span>.
                 </span>
-                {verified && <VerifiedTick className="size-7 sm:size-8" />}
+                {gaps.length ? (
+                  <NotVerifiedYet
+                    gaps={gaps}
+                    href={gapHref(gaps[0], completion.missing)}
+                    className="size-7 sm:size-8"
+                  />
+                ) : (
+                  <VerifiedTick className="size-7 sm:size-8" />
+                )}
               </h1>
             </div>
           </div>

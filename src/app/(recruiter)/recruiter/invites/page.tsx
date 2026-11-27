@@ -80,6 +80,7 @@ async function Invites() {
                       isVerifiedPerson(
                         invite.user.emailVerified,
                         invite.user.skillScores.length,
+                        invite.user.seekerProfile,
                       ) && <VerifiedTick className="order-last size-5" />}
                     {revealed ? (
                       invite.user.handle ? (

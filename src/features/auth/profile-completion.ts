@@ -5,6 +5,23 @@ export type Completion = {
   missing: string[];
 };
 
+// The parts of a seeker profile the completion check reads, as Drizzle column
+// picks, so a query that only needs the check can ask for just these.
+export const completionColumns = {
+  headline: true,
+  currentPosition: true,
+  bio: true,
+  skills: true,
+  location: true,
+  experienceLevel: true,
+  noticePeriod: true,
+  workMode: true,
+  preferredRoles: true,
+  phone: true,
+} as const;
+
+export type CompletionProfile = Pick<SeekerProfile, keyof typeof completionColumns>;
+
 function summarise(checks: Array<[label: string, done: boolean]>): Completion {
   const missing = checks.filter(([, done]) => !done).map(([label]) => label);
   return {
@@ -13,14 +30,20 @@ function summarise(checks: Array<[label: string, done: boolean]>): Completion {
   };
 }
 
-export function seekerCompletion(profile: SeekerProfile | null): Completion {
+// Links, the resume and expected pay are left out on purpose: not everyone
+// has a site or a hosted resume, and pay is theirs to keep to themselves.
+export function seekerCompletion(profile: CompletionProfile | null): Completion {
   return summarise([
     ["Headline", Boolean(profile?.headline)],
-    ["Bio", Boolean(profile?.bio)],
-    ["Skills", (profile?.skills.length ?? 0) > 0],
+    ["Current position", Boolean(profile?.currentPosition)],
     ["Location", Boolean(profile?.location)],
-    ["Experience level", Boolean(profile?.experienceLevel)],
+    ["Skills", (profile?.skills.length ?? 0) > 0],
     ["Preferred roles", (profile?.preferredRoles.length ?? 0) > 0],
+    ["Experience level", Boolean(profile?.experienceLevel)],
+    ["Notice period", Boolean(profile?.noticePeriod)],
+    ["Work preference", Boolean(profile?.workMode)],
+    ["Bio", Boolean(profile?.bio)],
+    ["Phone number", Boolean(profile?.phone)],
   ]);
 }
 

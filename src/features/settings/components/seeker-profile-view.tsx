@@ -1,30 +1,39 @@
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Building2,
   CalendarDays,
   Check,
   FileText,
   Globe,
+  Hourglass,
+  Laptop,
+  Lock,
   MapPin,
   Pencil,
+  Phone,
   Plus,
   Settings,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { VerifiedTick } from "@/components/layout/verified-tick";
+import { NotVerifiedYet, VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import type { SeekerProfile } from "@/features/auth/types";
+import type { VerificationGap } from "@/features/auth/verified";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import type { SkillScore } from "@/features/challenges/types";
-import { experienceLevelLabels } from "@/lib/constants";
+import { experienceLevelLabels, noticeSummary, workModeLabels } from "@/lib/constants";
+import { formatLakhs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { gapHref, sectionFor } from "../profile-sections";
 import { CoverPicker } from "./cover-picker";
 
 export type SeekerProfileViewProps = {
@@ -34,7 +43,8 @@ export type SeekerProfileViewProps = {
   photo: string | null;
   // Their cover image. Null shows the default wash of colour.
   cover: string | null;
-  verified: boolean;
+  // What still stands between them and the blue tick. Empty means verified.
+  gaps: VerificationGap[];
   profile: SeekerProfile | null;
   // Best first.
   scores: SkillScore[];
@@ -46,15 +56,6 @@ export type SeekerProfileViewProps = {
 };
 
 const edit = "/seeker/profile/edit";
-// The card of the edit form that holds each part the completion check names.
-const editCard: Record<string, string> = {
-  Headline: "basics",
-  Skills: "skills-roles",
-  "Preferred roles": "skills-roles",
-  "Experience level": "skills-roles",
-  Bio: "about",
-  Location: "about",
-};
 const link =
   "tap-target inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline";
 const monthYear = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" });
@@ -152,12 +153,12 @@ function Sight({
   children: ReactNode;
 }) {
   return (
-    <li className="py-3 first:pt-0 last:pb-0">
-      <p className="flex items-center gap-2 font-semibold">
+    <li className="rounded-2xl bg-secondary/60 p-4">
+      <p className="flex flex-wrap items-center gap-2 font-semibold">
         {title}
         <span
           className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            on ? "bg-success text-success-foreground" : "bg-secondary text-foreground"
+            on ? "bg-success text-success-foreground" : "bg-card text-foreground"
           }`}
         >
           {status}
@@ -178,14 +179,15 @@ function host(url: string) {
 }
 
 // The seeker's profile as it stands, read-only: the header and what the
-// profile says on the left, how complete and how visible it is on the right.
-// Every part links to the place on the edit form where it is changed.
+// profile says on the left, how complete, how reachable and how visible it is
+// on the right. Every part links to the place on the edit form where it is
+// changed.
 export function SeekerProfileView({
   name,
   handle,
   photo,
   cover,
-  verified,
+  gaps,
   profile,
   scores,
   graded,
@@ -196,6 +198,7 @@ export function SeekerProfileView({
   const discoverable = profile?.discoverable ?? true;
   const hasSkills = scores.length > 0 || (profile?.skills.length ?? 0) > 0;
   const facts = [
+    { icon: Building2, text: profile?.currentPosition },
     {
       icon: BriefcaseBusiness,
       text: profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
@@ -203,11 +206,39 @@ export function SeekerProfileView({
     { icon: MapPin, text: profile?.location },
     { icon: CalendarDays, text: `Joined ${monthYear.format(joined)}` },
   ].filter((fact) => Boolean(fact.text));
+  const links = [
+    { label: "Website", href: profile?.websiteUrl },
+    { label: "GitHub", href: profile?.githubUrl },
+    { label: "LinkedIn", href: profile?.linkedinUrl },
+  ].filter((item): item is { label: string; href: string } => Boolean(item.href));
   const numbers = [
     { label: "Verified skills", value: scores.length },
     { label: "Best score", value: scores.at(0)?.score ?? "—" },
     { label: "Challenges graded", value: graded },
   ];
+  const actions = (
+    <>
+      <Button asChild className="h-10 px-4 text-sm">
+        <Link href={edit}>
+          <Pencil aria-hidden />
+          Edit profile
+        </Link>
+      </Button>
+      {handle && (
+        <Button asChild variant="outline" className="h-10 px-4 text-sm">
+          <Link href={`/u/${handle}`}>
+            Public portfolio
+            <ArrowUpRight aria-hidden />
+          </Link>
+        </Button>
+      )}
+      <Button asChild variant="outline" size="icon" className="size-10" title="Settings">
+        <Link href="/seeker/settings" aria-label="Settings">
+          <Settings aria-hidden />
+        </Link>
+      </Button>
+    </>
+  );
 
   return (
     <div className="space-y-5">
@@ -221,12 +252,14 @@ export function SeekerProfileView({
         </p>
       )}
 
-      <div className="grid gap-5 *:min-w-0 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="space-y-5">
+      {/* Both columns stretch to the taller one and their last cards take up
+          the slack, so they always end on the same line. */}
+      <div className="grid gap-5 *:min-w-0 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-col gap-5">
           {/* A cover with the avatar over its edge. The name sits under the
               avatar, so a long one never climbs into the cover. */}
           <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-            <div className="relative h-36 bg-[linear-gradient(115deg,#dbe4ff_0%,#e9dbff_42%,#ffd9ee_74%,#ffe7d1_100%)] sm:h-48">
+            <div className="relative h-40 bg-[linear-gradient(115deg,#dbe4ff_0%,#e9dbff_42%,#ffd9ee_74%,#ffe7d1_100%)] sm:h-56 xl:h-64">
               {cover && (
                 <Image
                   src={cover}
@@ -238,14 +271,11 @@ export function SeekerProfileView({
                   className="object-cover"
                 />
               )}
-              <p className="absolute top-4 left-5 inline-flex h-7 items-center rounded-full bg-white/85 px-3 text-xs font-semibold text-accent-foreground sm:left-8">
-                Your profile
-              </p>
               <CoverPicker hasCover={Boolean(cover)} />
             </div>
 
-            <div className="relative px-5 pb-6 sm:px-8 sm:pb-8">
-              <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+            <div className="px-5 pb-6 sm:px-8 sm:pb-7">
+              <div className="flex items-end justify-between gap-6">
                 <span className="relative -mt-14 grid size-28 shrink-0 place-items-center overflow-hidden rounded-full bg-brand text-4xl font-bold text-white shadow-soft ring-4 ring-card sm:-mt-16 sm:size-32">
                   {photo ? (
                     <Image
@@ -259,23 +289,22 @@ export function SeekerProfileView({
                     name.trim().charAt(0).toUpperCase()
                   )}
                 </span>
-                <dl className="flex gap-6 pb-1 sm:gap-10">
-                  {numbers.map((number) => (
-                    <div key={number.label}>
-                      <dt className="text-xs text-muted-foreground sm:text-sm">
-                        {number.label}
-                      </dt>
-                      <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
-                        {number.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className="hidden flex-wrap justify-end gap-2.5 sm:flex">
+                  {actions}
+                </div>
               </div>
 
               <h1 className="mt-4 flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
                 {name}
-                {verified && <VerifiedTick className="size-7 sm:size-8" />}
+                {gaps.length ? (
+                  <NotVerifiedYet
+                    gaps={gaps}
+                    href={gapHref(gaps[0], completion.missing)}
+                    className="size-7 sm:size-8"
+                  />
+                ) : (
+                  <VerifiedTick className="size-7 sm:size-8" />
+                )}
               </h1>
               {profile?.headline ? (
                 <p className="mt-1.5 text-lg text-pretty text-muted-foreground">
@@ -290,34 +319,77 @@ export function SeekerProfileView({
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 {facts.map(({ icon: Icon, text }) => (
                   <li key={text} className="inline-flex items-center gap-1.5">
-                    <Icon className="size-4" aria-hidden />
+                    <Icon className="size-4 shrink-0" aria-hidden />
                     {text}
                   </li>
                 ))}
               </ul>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                {links.map((item) => (
+                  <li key={item.label}>
+                    <a href={item.href} target="_blank" rel="noreferrer" className={link}>
+                      {item.label}
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+                {links.length === 0 && (
+                  <li>
+                    <Link href={`${edit}#links`} className={link}>
+                      <Plus className="size-3.5" aria-hidden />
+                      Add your GitHub, LinkedIn or website
+                    </Link>
+                  </li>
+                )}
+              </ul>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild className="h-11 px-5 text-sm">
+              {/* On a phone the same actions as two even rows under the name. */}
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
+                <Button asChild className="col-span-2 h-11 text-sm">
                   <Link href={edit}>
                     <Pencil aria-hidden />
                     Edit profile
                   </Link>
                 </Button>
                 {handle && (
-                  <Button asChild variant="outline" className="h-11 px-5 text-sm">
+                  <Button asChild variant="outline" className="h-11 text-sm">
                     <Link href={`/u/${handle}`}>
-                      Public portfolio
+                      Portfolio
                       <ArrowUpRight aria-hidden />
                     </Link>
                   </Button>
                 )}
-                <Button asChild variant="secondary" className="h-11 px-5 text-sm">
+                <Button
+                  asChild
+                  variant="outline"
+                  className={cn("h-11 text-sm", !handle && "col-span-2")}
+                >
                   <Link href="/seeker/settings">
                     <Settings aria-hidden />
                     Settings
                   </Link>
                 </Button>
               </div>
+
+              <dl className="mt-6 grid grid-cols-3 border-t border-border pt-5">
+                {numbers.map((number, index) => (
+                  <div
+                    key={number.label}
+                    className={cn(
+                      "flex min-w-0 flex-col-reverse justify-end px-3 sm:px-6",
+                      index === 0 ? "pl-0 sm:pl-0" : "border-l border-border",
+                    )}
+                  >
+                    <dt className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+                      {number.label}
+                    </dt>
+                    <dd className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+                      {number.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </section>
 
@@ -361,6 +433,7 @@ export function SeekerProfileView({
           <Section
             id="roles-heading"
             title="Roles you want next"
+            className="flex-1"
             action={<EditLink card="skills-roles" label="roles you want next" />}
           >
             {profile?.preferredRoles.length ? (
@@ -381,7 +454,7 @@ export function SeekerProfileView({
           </Section>
         </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-24">
+        <aside className="flex flex-col gap-5">
           <Section id="strength-heading" title="Profile strength">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <p className="text-muted-foreground">
@@ -407,7 +480,7 @@ export function SeekerProfileView({
                 {completion.missing.map((part) => (
                   <li key={part}>
                     <Link
-                      href={`${edit}#${editCard[part] ?? "basics"}`}
+                      href={`${edit}#${sectionFor(part)}`}
                       className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold transition-colors hover:border-ring/60 hover:bg-accent hover:text-accent-foreground"
                     >
                       <Plus className="size-3.5" aria-hidden />
@@ -417,12 +490,41 @@ export function SeekerProfileView({
                 ))}
               </ul>
             )}
+            <div
+              className={cn(
+                "mt-5 flex gap-3 rounded-2xl p-4 text-sm",
+                gaps.length ? "bg-warning/70" : "bg-[#e8f4fe]",
+              )}
+            >
+              {gaps.length ? (
+                <NotVerifiedYet
+                  gaps={gaps}
+                  href={gapHref(gaps[0], completion.missing)}
+                  className="size-5"
+                />
+              ) : (
+                <VerifiedTick className="size-5" />
+              )}
+              <p className="min-w-0 text-pretty">
+                {gaps.length ? (
+                  <>
+                    <span className="font-semibold">No blue tick yet.</span> Still to do:{" "}
+                    {gaps.map((gap) => gap.label).join(", ")}.
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">Verified.</span> The blue tick shows
+                    beside your name on your portfolio and to companies.
+                  </>
+                )}
+              </p>
+            </div>
           </Section>
 
           <Section
             id="details-heading"
             title="Details"
-            action={<EditLink card="skills-roles" label="details" />}
+            action={<EditLink card="work" label="details" />}
           >
             <ul className="divide-y divide-border">
               <Detail icon={BriefcaseBusiness} label="Experience">
@@ -430,22 +532,14 @@ export function SeekerProfileView({
                   ? experienceLevelLabels[profile.experienceLevel]
                   : missing}
               </Detail>
+              <Detail icon={Hourglass} label="Notice period">
+                {profile?.noticePeriod ? noticeSummary(profile.noticePeriod) : missing}
+              </Detail>
+              <Detail icon={Laptop} label="Work preference">
+                {profile?.workMode ? workModeLabels[profile.workMode] : missing}
+              </Detail>
               <Detail icon={MapPin} label="Location">
                 {profile?.location ?? missing}
-              </Detail>
-              <Detail icon={FileText} label="Resume link">
-                {profile?.resumeUrl ? (
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tap-target underline-offset-4 hover:text-primary hover:underline"
-                  >
-                    {host(profile.resumeUrl)}
-                  </a>
-                ) : (
-                  missing
-                )}
               </Detail>
               {handle && (
                 <Detail icon={Globe} label="Public portfolio">
@@ -461,36 +555,72 @@ export function SeekerProfileView({
           </Section>
 
           <Section
-            id="visibility-heading"
-            title="Who can see what"
-            action={
-              <Link href="/seeker/settings" className={link}>
-                Change
-              </Link>
-            }
+            id="contact-heading"
+            title="Contact and resume"
+            className="flex-1"
+            action={<EditLink card="contact" label="contact and resume" />}
           >
-            <ul className="divide-y divide-border text-sm">
-              <Sight
-                title="Talent pool"
-                status={discoverable ? "Visible" : "Hidden"}
-                on={discoverable}
-              >
-                {discoverable
-                  ? "Companies see your verified scores, level and preferred roles. Your name stays hidden until you accept an invitation."
-                  : "You are hidden, so no company can find you or invite you."}
-              </Sight>
-              <Sight title="Portfolio page" status="Public">
-                Anyone with the link sees your name, headline, location, experience,
-                skills and bio.
-              </Sight>
-              <Sight title="Resume link" status="Limited">
-                Only companies you applied to or whose challenge you took, after your
-                verified scores.
-              </Sight>
+            <p className="flex gap-2 text-sm text-pretty text-muted-foreground">
+              <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              Private. Companies see these once you apply to their role or take their
+              challenge.
+            </p>
+            <ul className="mt-4 divide-y divide-border">
+              <Detail icon={Phone} label="Phone number">
+                {profile?.phone ?? missing}
+              </Detail>
+              <Detail icon={Wallet} label="Expected pay">
+                {profile?.expectedLakhs
+                  ? `${formatLakhs(profile.expectedLakhs * 100_000)} a year`
+                  : missing}
+              </Detail>
+              <Detail icon={FileText} label="Resume link">
+                {profile?.resumeUrl ? (
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="tap-target underline-offset-4 hover:text-primary hover:underline"
+                  >
+                    {host(profile.resumeUrl)}
+                  </a>
+                ) : (
+                  missing
+                )}
+              </Detail>
             </ul>
           </Section>
         </aside>
       </div>
+
+      <Section
+        id="visibility-heading"
+        title="Who can see what"
+        action={
+          <Link href="/seeker/settings" className={link}>
+            Change
+          </Link>
+        }
+      >
+        <ul className="grid gap-3 text-sm md:grid-cols-3">
+          <Sight
+            title="Talent pool"
+            status={discoverable ? "Visible" : "Hidden"}
+            on={discoverable}
+          >
+            {discoverable
+              ? "Companies see your verified scores, level and preferred roles. Your name stays hidden until you accept an invitation."
+              : "You are hidden, so no company can find you or invite you."}
+          </Sight>
+          <Sight title="Portfolio page" status="Public">
+            Anyone with the link sees your name, headline, current position, location,
+            experience, availability, skills, bio and links.
+          </Sight>
+          <Sight title="Contact and resume" status="Limited">
+            Only companies you applied to or whose challenge you took.
+          </Sight>
+        </ul>
+      </Section>
     </div>
   );
 }

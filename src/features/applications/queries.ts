@@ -16,6 +16,7 @@ import {
 
 import { getDb } from "@/db";
 import { applications, challenges, jobs, submissions } from "@/db/schema";
+import { completionColumns } from "@/features/auth/profile-completion";
 import { recruiterResponseWindowDays } from "@/lib/constants";
 
 import type { ApplicantFilters } from "./schemas";
@@ -137,13 +138,7 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
         columns: { id: true, name: true, handle: true, emailVerified: true },
         with: {
           seekerProfile: {
-            columns: {
-              headline: true,
-              skills: true,
-              experienceLevel: true,
-              location: true,
-              resumeUrl: true,
-            },
+            columns: { ...completionColumns, resumeUrl: true, expectedLakhs: true },
           },
           skillScores: { columns: { id: true }, limit: 1 },
         },

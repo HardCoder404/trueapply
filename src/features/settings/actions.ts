@@ -49,14 +49,22 @@ export async function saveSeekerProfile(
   const parsed = seekerProfileSchema.safeParse({
     name: text(formData, "name"),
     headline: text(formData, "headline"),
+    currentPosition: text(formData, "currentPosition"),
     bio: text(formData, "bio"),
     skills: formData.getAll("skills").filter((s): s is string => typeof s === "string"),
     location: text(formData, "location"),
     experienceLevel: text(formData, "experienceLevel"),
+    noticePeriod: text(formData, "noticePeriod"),
+    workMode: text(formData, "workMode"),
     preferredRoles: formData
       .getAll("preferredRoles")
       .filter((s): s is string => typeof s === "string"),
+    websiteUrl: text(formData, "websiteUrl").trim(),
+    githubUrl: text(formData, "githubUrl").trim(),
+    linkedinUrl: text(formData, "linkedinUrl").trim(),
     resumeUrl: text(formData, "resumeUrl").trim(),
+    phone: text(formData, "phone"),
+    expectedLakhs: text(formData, "expectedLakhs").trim(),
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
@@ -83,12 +91,20 @@ export async function saveSeekerProfile(
 function profileValues(data: z.infer<typeof seekerProfileSchema>) {
   return {
     headline: data.headline,
+    currentPosition: data.currentPosition,
     bio: data.bio,
     skills: data.skills,
     location: data.location,
     experienceLevel: data.experienceLevel,
+    noticePeriod: data.noticePeriod,
+    workMode: data.workMode,
     preferredRoles: data.preferredRoles,
+    websiteUrl: data.websiteUrl,
+    githubUrl: data.githubUrl,
+    linkedinUrl: data.linkedinUrl,
     resumeUrl: data.resumeUrl,
+    phone: data.phone,
+    expectedLakhs: data.expectedLakhs,
   };
 }
 

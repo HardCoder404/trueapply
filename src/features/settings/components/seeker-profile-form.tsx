@@ -1,28 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { seekerCompletion } from "@/features/auth/profile-completion";
 import type { SeekerProfile, User } from "@/features/auth/types";
-import { experienceLevelLabels, experienceLevels } from "@/lib/constants";
+import {
+  experienceLevelLabels,
+  experienceLevels,
+  noticePeriodLabels,
+  noticePeriods,
+  workModeLabels,
+  workModes,
+} from "@/lib/constants";
 
 import { saveSeekerProfile, type SettingsState } from "../actions";
+import { profileSections } from "../profile-sections";
 import { SaveRow } from "./save-row";
 
-// Each card can be linked to from the profile page, and stops clear of the
-// sticky header when it is.
-const card =
-  "scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6";
+const two = "mt-6 grid gap-5 sm:grid-cols-2";
+const wide = "sm:col-span-2";
 
-// Everything the profile says about the seeker. Saving goes back to the
-// read-only page.
+// One card of the form. It can be linked to from the profile page, and stops
+// clear of the sticky header when it is.
+function Card({
+  id,
+  title,
+  lead,
+  children,
+}: {
+  id: string;
+  title: string;
+  lead: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7"
+    >
+      <h2 id={`${id}-heading`} className="text-lg font-bold tracking-tight">
+        {title}
+      </h2>
+      <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>
+      {children}
+    </section>
+  );
+}
+
+// Everything the profile says about the seeker, with a map of the form beside
+// it on wide screens. Saving goes back to the read-only page.
 export function SeekerProfileForm({
   user,
   profile,
@@ -35,142 +69,355 @@ export function SeekerProfileForm({
     null,
   );
   const errors = state?.errors ?? {};
+  const completion = seekerCompletion(profile);
+  const left = (parts: readonly string[]) =>
+    parts.filter((part) => completion.missing.includes(part)).length;
 
   return (
-    <form action={formAction} className="space-y-6">
-      <section id="basics" aria-labelledby="basics-heading" className={card}>
-        <Badge asChild className="h-7 px-3 font-semibold">
-          <h2 id="basics-heading">Basics</h2>
-        </Badge>
-        <div className="mt-5 space-y-5">
-          <Field id="name" label="Your name" error={errors.name?.[0]}>
-            <Input
-              id="name"
-              name="name"
-              defaultValue={user.name}
-              autoComplete="name"
-              required
-              maxLength={80}
-            />
-          </Field>
-
-          <Field
-            id="headline"
-            label="Headline"
-            optional
-            hint="One line. What you do, not your job title."
-            error={errors.headline?.[0]}
+    <form
+      action={formAction}
+      className="grid gap-5 *:min-w-0 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[18rem_minmax(0,1fr)]"
+    >
+      <nav
+        aria-label="Parts of the form"
+        className="hidden rounded-3xl border border-border bg-card p-3 shadow-soft lg:sticky lg:top-24 lg:block"
+      >
+        <div className="px-3 pt-2 pb-4">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <p className="font-semibold">Profile strength</p>
+            <p className="font-bold tabular-nums">{completion.percent}%</p>
+          </div>
+          <div
+            aria-hidden
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
           >
-            <Input
+            <div
+              className="h-full rounded-full bg-brand"
+              style={{ width: `${completion.percent}%` }}
+            />
+          </div>
+        </div>
+        <ul className="space-y-0.5 border-t border-border pt-3">
+          {profileSections.map((section) => {
+            const missing = left(section.parts);
+            return (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors hover:bg-secondary"
+                >
+                  <section.icon
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <span className="min-w-0 flex-1 truncate">
+                    {section.label ?? section.title}
+                  </span>
+                  {missing > 0 && (
+                    <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
+                      {missing} to add
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="space-y-5">
+        <Card id="basics" title="Basics" lead="The lines a company reads first.">
+          <div className={two}>
+            <Field id="name" label="Your name" error={errors.name?.[0]}>
+              <Input
+                id="name"
+                name="name"
+                defaultValue={user.name}
+                autoComplete="name"
+                required
+                maxLength={80}
+              />
+            </Field>
+            <Field
               id="headline"
-              name="headline"
-              defaultValue={profile?.headline ?? ""}
-              maxLength={120}
+              label="Headline"
+              hint="One line. What you do, not your job title."
+              error={errors.headline?.[0]}
+            >
+              <Input
+                id="headline"
+                name="headline"
+                defaultValue={profile?.headline ?? ""}
+                maxLength={120}
+              />
+            </Field>
+            <Field
+              id="currentPosition"
+              label="Current position"
+              hint="Where you are right now, studying or working."
+              error={errors.currentPosition?.[0]}
+            >
+              <Input
+                id="currentPosition"
+                name="currentPosition"
+                defaultValue={profile?.currentPosition ?? ""}
+                placeholder="Frontend engineer at Razorpay"
+                autoComplete="organization-title"
+                maxLength={100}
+              />
+            </Field>
+            <Field id="location" label="Location" error={errors.location?.[0]}>
+              <Input
+                id="location"
+                name="location"
+                defaultValue={profile?.location ?? ""}
+                autoComplete="address-level2"
+                maxLength={80}
+              />
+            </Field>
+          </div>
+        </Card>
+
+        <Card
+          id="skills-roles"
+          title="Skills and roles"
+          lead="What you can do, and what you want to do next."
+        >
+          <div className={two}>
+            <div className={wide}>
+              <Field
+                id="skills"
+                label="Skills"
+                hint="Claims stay outlined until a graded challenge verifies them."
+                error={errors.skills?.[0]}
+              >
+                <TagInput
+                  id="skills"
+                  name="skills"
+                  defaultTags={profile?.skills ?? []}
+                  describedBy="skills-hint"
+                />
+              </Field>
+            </div>
+            <div className={wide}>
+              <Field
+                id="preferredRoles"
+                label="Roles you want next"
+                hint="Up to 5. Companies searching the talent pool match on these."
+                error={errors.preferredRoles?.[0]}
+              >
+                <TagInput
+                  id="preferredRoles"
+                  name="preferredRoles"
+                  max={5}
+                  placeholder="e.g. Senior Frontend Engineer"
+                  defaultTags={profile?.preferredRoles ?? []}
+                  describedBy="preferredRoles-hint"
+                />
+              </Field>
+            </div>
+          </div>
+        </Card>
+
+        <Card
+          id="work"
+          title="Experience and availability"
+          lead="How far along you are, and when you could start."
+        >
+          <div className="mt-6 space-y-6">
+            <ChoiceGroup
+              name="experienceLevel"
+              label="Experience"
+              columns={5}
+              defaultValue={profile?.experienceLevel ?? undefined}
+              choices={experienceLevels.map((level) => ({
+                value: level,
+                label: experienceLevelLabels[level],
+              }))}
+              error={errors.experienceLevel?.[0]}
             />
-          </Field>
-        </div>
-      </section>
-
-      <section id="skills-roles" aria-labelledby="skills-heading" className={card}>
-        <Badge asChild className="h-7 px-3 font-semibold">
-          <h2 id="skills-heading">Skills and roles</h2>
-        </Badge>
-        <div className="mt-5 space-y-5">
-          <Field
-            id="skills"
-            label="Skills"
-            hint="Claims stay outlined until a graded challenge verifies them."
-            error={errors.skills?.[0]}
-          >
-            <TagInput
-              id="skills"
-              name="skills"
-              defaultTags={profile?.skills ?? []}
-              describedBy="skills-hint"
+            <ChoiceGroup
+              name="noticePeriod"
+              label="Notice period"
+              columns={5}
+              defaultValue={profile?.noticePeriod ?? undefined}
+              choices={noticePeriods.map((period) => ({
+                value: period,
+                label: noticePeriodLabels[period],
+              }))}
+              error={errors.noticePeriod?.[0]}
             />
-          </Field>
-
-          <Field
-            id="preferredRoles"
-            label="Roles you want next"
-            optional
-            hint="Up to 5. Companies searching the talent pool match on these."
-            error={errors.preferredRoles?.[0]}
-          >
-            <TagInput
-              id="preferredRoles"
-              name="preferredRoles"
-              max={5}
-              placeholder="e.g. Senior Frontend Engineer"
-              defaultTags={profile?.preferredRoles ?? []}
-              describedBy="preferredRoles-hint"
+            <ChoiceGroup
+              name="workMode"
+              label="Work preference"
+              columns={4}
+              defaultValue={profile?.workMode ?? undefined}
+              choices={workModes.map((mode) => ({
+                value: mode,
+                label: workModeLabels[mode],
+              }))}
+              error={errors.workMode?.[0]}
             />
-          </Field>
+          </div>
+        </Card>
 
-          <ChoiceGroup
-            name="experienceLevel"
-            label="Experience"
-            columns={3}
-            defaultValue={profile?.experienceLevel ?? undefined}
-            choices={experienceLevels.map((level) => ({
-              value: level,
-              label: experienceLevelLabels[level],
-            }))}
-            error={errors.experienceLevel?.[0]}
-          />
-        </div>
-      </section>
-
-      <section id="about" aria-labelledby="about-heading" className={card}>
-        <Badge asChild className="h-7 px-3 font-semibold">
-          <h2 id="about-heading">About</h2>
-        </Badge>
-        <div className="mt-5 space-y-5">
-          <Field id="location" label="Location" optional error={errors.location?.[0]}>
-            <Input
-              id="location"
-              name="location"
-              defaultValue={profile?.location ?? ""}
-              autoComplete="address-level2"
-              maxLength={80}
-            />
-          </Field>
-
-          <Field id="bio" label="About you" optional error={errors.bio?.[0]}>
-            <Textarea
+        <Card id="about" title="About" lead="A few lines in your own words.">
+          <div className="mt-6">
+            <Field
               id="bio"
-              name="bio"
-              rows={4}
-              maxLength={600}
-              defaultValue={profile?.bio ?? ""}
-            />
-          </Field>
+              label="About you"
+              hint="What you build, what you care about, what you want next."
+              error={errors.bio?.[0]}
+            >
+              <Textarea
+                id="bio"
+                name="bio"
+                rows={6}
+                maxLength={600}
+                defaultValue={profile?.bio ?? ""}
+              />
+            </Field>
+          </div>
+        </Card>
 
-          <Field
-            id="resumeUrl"
-            label="Resume link"
-            optional
-            hint="A Google Drive, Dropbox or personal-site link. Companies see it after your verified scores, once you have applied or taken their challenge. It never appears on your public portfolio."
-            error={errors.resumeUrl?.[0]}
-          >
-            <Input
-              id="resumeUrl"
-              name="resumeUrl"
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              defaultValue={profile?.resumeUrl ?? ""}
-              maxLength={300}
-            />
-          </Field>
+        <Card
+          id="links"
+          title="Links"
+          lead="Where your work lives. These show on your public portfolio."
+        >
+          <div className={two}>
+            <Field
+              id="websiteUrl"
+              label="Website"
+              optional
+              error={errors.websiteUrl?.[0]}
+            >
+              <Input
+                id="websiteUrl"
+                name="websiteUrl"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                defaultValue={profile?.websiteUrl ?? ""}
+                maxLength={300}
+              />
+            </Field>
+            <Field id="githubUrl" label="GitHub" optional error={errors.githubUrl?.[0]}>
+              <Input
+                id="githubUrl"
+                name="githubUrl"
+                type="url"
+                inputMode="url"
+                placeholder="https://github.com/"
+                defaultValue={profile?.githubUrl ?? ""}
+                maxLength={300}
+              />
+            </Field>
+            <Field
+              id="linkedinUrl"
+              label="LinkedIn"
+              optional
+              error={errors.linkedinUrl?.[0]}
+            >
+              <Input
+                id="linkedinUrl"
+                name="linkedinUrl"
+                type="url"
+                inputMode="url"
+                placeholder="https://www.linkedin.com/in/"
+                defaultValue={profile?.linkedinUrl ?? ""}
+                maxLength={300}
+              />
+            </Field>
+          </div>
+        </Card>
+
+        <Card
+          id="contact"
+          title="Contact and resume"
+          lead="Only you see these on your profile. A company sees them once you apply to its role or take its challenge. Nothing here reaches your public portfolio."
+        >
+          <div className={two}>
+            <Field
+              id="phone"
+              label="Phone number"
+              hint="With the country code, so a company abroad can reach you too."
+              error={errors.phone?.[0]}
+            >
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+91 98765 43210"
+                defaultValue={profile?.phone ?? ""}
+                maxLength={24}
+              />
+            </Field>
+            <Field
+              id="expectedLakhs"
+              label="Expected pay"
+              optional
+              hint="Lakhs of rupees a year, before tax."
+              error={errors.expectedLakhs?.[0]}
+            >
+              <div className="relative">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
+                >
+                  ₹
+                </span>
+                <Input
+                  id="expectedLakhs"
+                  name="expectedLakhs"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={500}
+                  step={1}
+                  defaultValue={profile?.expectedLakhs ?? ""}
+                  className="pr-24 pl-8"
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
+                >
+                  lakhs a year
+                </span>
+              </div>
+            </Field>
+            <div className={wide}>
+              <Field
+                id="resumeUrl"
+                label="Resume link"
+                optional
+                hint="A Google Drive, Dropbox or personal-site link."
+                error={errors.resumeUrl?.[0]}
+              >
+                <Input
+                  id="resumeUrl"
+                  name="resumeUrl"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  defaultValue={profile?.resumeUrl ?? ""}
+                  maxLength={300}
+                />
+              </Field>
+            </div>
+          </div>
+        </Card>
+
+        <div className="sticky bottom-4 z-10 rounded-2xl border border-border bg-card/95 p-3 shadow-lift backdrop-blur-sm sm:px-4">
+          <SaveRow state={state} pending={pending}>
+            <Button asChild variant="ghost" className="h-11 px-5 text-sm">
+              <Link href="/seeker/profile">Cancel</Link>
+            </Button>
+          </SaveRow>
         </div>
-      </section>
-
-      <SaveRow state={state} pending={pending}>
-        <Button asChild variant="ghost" className="h-11 px-5 text-sm">
-          <Link href="/seeker/profile">Cancel</Link>
-        </Button>
-      </SaveRow>
+      </div>
     </form>
   );
 }

@@ -6,8 +6,10 @@ import { useRef, useState, useTransition } from "react";
 import { removeCover, saveCover } from "../actions";
 import { coverSize, coverTypes } from "../cover";
 
+// Small and quiet, so the cover stays the thing you look at. The hit area
+// still reaches 44px through tap-target.
 const button =
-  "inline-flex h-11 items-center gap-1.5 rounded-full bg-white/85 px-4 text-sm font-semibold text-foreground shadow-sm backdrop-blur transition-colors hover:bg-white disabled:opacity-60";
+  "tap-target inline-flex h-8 items-center gap-1.5 rounded-full bg-white/70 px-3 text-xs font-medium text-foreground/80 ring-1 ring-black/5 backdrop-blur-sm transition-colors hover:bg-white hover:text-foreground disabled:opacity-60";
 
 // Draws the picked image onto a canvas at the cover's size, cropped to fill
 // it, and hands back a JPEG. Whatever was picked, what is sent is small.
@@ -55,7 +57,7 @@ export function CoverPicker({ hasCover }: { hasCover: boolean }) {
   }
 
   return (
-    <div className="absolute top-4 right-4 flex flex-col items-end gap-2 sm:right-6">
+    <div className="absolute top-3 right-3 flex flex-col items-end gap-2 sm:top-4 sm:right-4">
       <div className="flex gap-2">
         <button
           type="button"
@@ -63,7 +65,7 @@ export function CoverPicker({ hasCover }: { hasCover: boolean }) {
           onClick={() => input.current?.click()}
           className={button}
         >
-          <Camera className="size-4" aria-hidden />
+          <Camera className="size-3.5" aria-hidden />
           {pending ? "Saving…" : hasCover ? "Change cover" : "Add cover image"}
         </button>
         {hasCover && (
@@ -76,9 +78,9 @@ export function CoverPicker({ hasCover }: { hasCover: boolean }) {
                 setMessage((await removeCover())?.message ?? null),
               )
             }
-            className={`${button} w-11 justify-center px-0`}
+            className={`${button} w-8 justify-center px-0`}
           >
-            <Trash2 className="size-4" aria-hidden />
+            <Trash2 className="size-3.5" aria-hidden />
           </button>
         )}
       </div>

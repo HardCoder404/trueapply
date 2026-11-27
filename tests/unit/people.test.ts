@@ -5,16 +5,42 @@ import {
   recruiterCompletion,
   seekerCompletion,
 } from "@/features/auth/profile-completion";
-import { isVerifiedPerson } from "@/features/auth/verified";
+import type { CompletionProfile } from "@/features/auth/profile-completion";
+import { isVerifiedPerson, verificationGaps } from "@/features/auth/verified";
 import { formatHours, formatLakhs, formatSalaryRange, slugify } from "@/lib/format";
 
 const done = { percent: 100, missing: [] };
 
+const complete: CompletionProfile = {
+  headline: "Frontend engineer who ships",
+  currentPosition: "Frontend engineer at Northwind",
+  bio: "Four years building React products.",
+  skills: ["React"],
+  location: "Bengaluru",
+  experienceLevel: "mid",
+  noticePeriod: "30-days",
+  workMode: "hybrid",
+  preferredRoles: ["Frontend Engineer"],
+  phone: "+91 90000 00000",
+};
+
 describe("isVerifiedPerson", () => {
-  it("needs a confirmed email and at least one proven skill", () => {
-    expect(isVerifiedPerson(true, 2)).toBe(true);
-    expect(isVerifiedPerson(true, 0)).toBe(false);
-    expect(isVerifiedPerson(false, 6)).toBe(false);
+  it("needs a confirmed email, a complete profile and one proven skill", () => {
+    expect(isVerifiedPerson(true, 2, { ...complete })).toBe(true);
+    expect(isVerifiedPerson(true, 0, { ...complete })).toBe(false);
+    expect(isVerifiedPerson(false, 6, { ...complete })).toBe(false);
+    expect(isVerifiedPerson(true, 6, { ...complete, phone: null })).toBe(false);
+    expect(isVerifiedPerson(true, 6, null)).toBe(false);
+  });
+
+  it("lists what is left, the profile first", () => {
+    expect(
+      verificationGaps(false, 0, { ...complete, bio: null }).map((gap) => gap.kind),
+    ).toEqual(["profile", "skill", "email"]);
+    expect(verificationGaps(true, 1, { ...complete, bio: null })[0].label).toBe(
+      "finish your profile (90% done)",
+    );
+    expect(verificationGaps(true, 1, { ...complete })).toEqual([]);
   });
 });
 
@@ -24,26 +50,24 @@ describe("profile completion", () => {
       percent: 0,
       missing: [
         "Headline",
-        "Bio",
-        "Skills",
+        "Current position",
         "Location",
-        "Experience level",
+        "Skills",
         "Preferred roles",
+        "Experience level",
+        "Notice period",
+        "Work preference",
+        "Bio",
+        "Phone number",
       ],
     });
     expect(recruiterCompletion(null).percent).toBe(0);
   });
 
   it("counts an empty list as missing", () => {
-    const completion = seekerCompletion({
-      headline: "Frontend engineer who ships",
-      bio: "Four years building React products.",
-      skills: ["React"],
-      location: "Bengaluru",
-      experienceLevel: "2-5",
-      preferredRoles: [],
-    } as never);
-    expect(completion).toEqual({ percent: 83, missing: ["Preferred roles"] });
+    const completion = seekerCompletion({ ...complete, preferredRoles: [] });
+    expect(completion).toEqual({ percent: 90, missing: ["Preferred roles"] });
+    expect(seekerCompletion({ ...complete }).percent).toBe(100);
   });
 });
 

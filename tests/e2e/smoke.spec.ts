@@ -120,10 +120,13 @@ test.describe("seeker", () => {
 
   test("profile is read-only, its form holds the same, settings has the switches", async () => {
     await expectPage(page, "/seeker/profile", [
-      "Your profile",
       "Frontend engineer who ships",
       "Profile strength",
+      "Contact and resume",
+      "Who can see what",
     ]);
+    // The seeded seeker fills every part, so the tick shows, not the warning.
+    await expect(page.locator("h1 [title^='Verified']")).toBeVisible();
     // Read-only apart from the cover image picker.
     await expect(page.locator("main input:not([type=file]), main textarea")).toHaveCount(
       0,
@@ -132,10 +135,14 @@ test.describe("seeker", () => {
     await expect(page.locator("header a[aria-current=page]")).toHaveText("Profile");
 
     await expectPage(page, "/seeker/profile/edit", ["Edit your profile"], {
-      values: [["input[name=headline]", "Frontend engineer who ships"]],
+      values: [
+        ["input[name=headline]", "Frontend engineer who ships"],
+        ["input[name=phone]", "+91 90000 00000"],
+      ],
     });
 
     await expectPage(page, "/seeker/settings", [
+      "Your profile",
       "Let companies discover me",
       "Email notifications",
       "Manage account",
