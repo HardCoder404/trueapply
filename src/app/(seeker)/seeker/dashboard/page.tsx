@@ -75,6 +75,13 @@ async function SeekerDashboard() {
     (skill) => !scores.some((score) => score.skill.toLowerCase() === skill.toLowerCase()),
   );
   const { responseRate, medianResponseHours } = insights.applications;
+  // Short facts under the greeting, skipping what the profile does not have.
+  const facts = [
+    `Profile ${completion.percent}% complete`,
+    profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
+    profile?.location,
+    scores.length > 0 && plural(scores.length, "verified skill"),
+  ].filter((fact): fact is string => Boolean(fact));
   const demand = new Map(insights.demand.map((d) => [d.skill, d]));
   const outcomes = attemptOutcomes(attempts.map((attempt) => attempt.status)).filter(
     (outcome) => outcome.value > 0,
@@ -89,17 +96,68 @@ async function SeekerDashboard() {
 
   return (
     <div className="space-y-8">
-      <section className="ink-panel grid gap-8 rounded-3xl p-6 *:min-w-0 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-0">
-        <div className="lg:pr-10">
-          <p className="inline-flex h-7 items-center rounded-full bg-white/10 px-3 text-xs font-semibold">
-            Welcome back
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Hi, <span className="text-gradient">{firstName}</span>.
-          </h1>
+      <section className="ink-panel grid gap-8 rounded-3xl p-6 *:min-w-0 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10">
+        <div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/seeker/settings"
+              aria-label={`Profile ${completion.percent}% complete. Edit your profile`}
+              className="relative grid size-16 shrink-0 place-items-center rounded-full transition-transform hover:scale-105 sm:size-20"
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 36 36"
+                className="absolute inset-0 size-full -rotate-90"
+              >
+                <defs>
+                  <linearGradient id="profile-ring" x1="0" x2="1">
+                    <stop offset="0" stopColor="#6f8cff" />
+                    <stop offset="1" stopColor="#ff8fcf" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  fill="none"
+                  strokeWidth="2.5"
+                  className="stroke-white/15"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  fill="none"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  stroke="url(#profile-ring)"
+                  pathLength={100}
+                  strokeDasharray={`${completion.percent} 100`}
+                />
+              </svg>
+              <span className="text-xl font-bold sm:text-2xl">
+                {firstName.charAt(0).toUpperCase()}
+              </span>
+            </Link>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-white/60">Welcome back</p>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                Hi, <span className="text-gradient">{firstName}</span>.
+              </h1>
+            </div>
+          </div>
+
           {profile?.headline && (
-            <p className="mt-2 text-lg text-white/60">{profile.headline}</p>
+            <p className="mt-5 text-lg text-white/70">{profile.headline}</p>
           )}
+          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/80">
+            {facts.map((fact) => (
+              <li key={fact} className="rounded-full bg-white/10 px-3 py-1.5">
+                {fact}
+              </li>
+            ))}
+          </ul>
+
           {pendingInvites > 0 && (
             <Link
               href="/seeker/invites"
@@ -127,7 +185,7 @@ async function SeekerDashboard() {
         </div>
 
         <CoachPrompt
-          className="border-white/10 max-lg:border-t max-lg:pt-8 lg:border-l lg:pl-10"
+          className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 sm:p-6"
           questions={[
             scores.length
               ? "Which open roles fit my verified skills?"
