@@ -42,6 +42,10 @@ export const metadata: Metadata = {
 
 const more =
   "tap-target text-sm font-medium text-primary underline-offset-4 hover:underline";
+// One attempt per row: name and score on a phone, the full breakdown from lg up.
+const attemptGrid =
+  "grid-cols-[minmax(0,1fr)_auto] gap-x-6 lg:grid-cols-[minmax(0,2.2fr)_5rem_4rem_6rem_minmax(10rem,1.3fr)]";
+
 // A secondary action on the dark header.
 const onInk =
   "inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold transition-colors hover:bg-white/10";
@@ -375,42 +379,80 @@ async function SeekerDashboard() {
           }
         >
           {attempts.length ? (
-            <ul className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
-              {attempts.slice(0, 6).map((attempt) => (
-                <li
-                  key={attempt.id}
-                  className="flex items-center justify-between gap-4 border-t border-border py-3.5 first:border-t-0 first:pt-0 lg:[&:nth-child(2)]:border-t-0 lg:[&:nth-child(2)]:pt-0"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold tracking-tight">
-                      <Link
-                        href={submissionHref(attempt.challengeId, attempt.status)}
-                        className="tap-target transition-colors hover:text-primary"
-                      >
-                        {attempt.title}
-                      </Link>
-                    </p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {attempt.jobTitle} · {attempt.skill}
-                      {attempt.live && " · live round"}
-                    </p>
-                  </div>
-                  {attempt.status === "evaluated" ? (
-                    <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
-                      {attempt.score}
-                      <span className="text-sm font-normal text-muted-foreground">
-                        {" "}
-                        / 100
-                      </span>
+            <div>
+              <div
+                aria-hidden
+                className={`${attemptGrid} hidden border-b border-border pb-2 text-xs font-medium text-muted-foreground lg:grid`}
+              >
+                <span>Challenge</span>
+                <span>Date</span>
+                <span className="text-right">Code</span>
+                <span className="text-right">Authorship</span>
+                <span>Verified score</span>
+              </div>
+              <ul className="divide-y divide-border">
+                {attempts.slice(0, 6).map((attempt) => (
+                  <li
+                    key={attempt.id}
+                    className={`${attemptGrid} grid items-center py-3.5 first:pt-0 last:pb-0 lg:first:pt-3.5`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold tracking-tight">
+                        <Link
+                          href={submissionHref(attempt.challengeId, attempt.status)}
+                          className="tap-target transition-colors hover:text-primary"
+                        >
+                          {attempt.title}
+                        </Link>
+                      </p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {attempt.jobTitle} · {attempt.skill}
+                        {attempt.live && " · live round"}
+                      </p>
+                    </div>
+                    <span className="hidden text-sm text-muted-foreground tabular-nums lg:block">
+                      {formatDay(attempt.submittedAt ?? attempt.startedAt)}
                     </span>
-                  ) : (
-                    <Badge variant={attempt.status === "failed" ? "outline" : "warning"}>
-                      {submissionStatusCopy[attempt.status]}
-                    </Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    {attempt.status === "evaluated" ? (
+                      <>
+                        <span className="hidden text-right text-sm tabular-nums lg:block">
+                          {attempt.codeScore ?? attempt.score}
+                        </span>
+                        <span className="hidden text-right text-sm tabular-nums lg:block">
+                          {attempt.authorship ?? "—"}
+                        </span>
+                        <div className="flex items-center justify-end gap-3">
+                          <span
+                            aria-hidden
+                            className="hidden h-2 flex-1 overflow-hidden rounded-full bg-chart-1/15 lg:block"
+                          >
+                            <span
+                              className="block h-full rounded-full bg-chart-1"
+                              style={{ width: `${Math.max(2, attempt.score ?? 0)}%` }}
+                            />
+                          </span>
+                          <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
+                            {attempt.score}
+                            <span className="text-sm font-normal text-muted-foreground">
+                              {" "}
+                              / 100
+                            </span>
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex justify-end lg:col-span-3 lg:justify-start">
+                        <Badge
+                          variant={attempt.status === "failed" ? "outline" : "warning"}
+                        >
+                          {submissionStatusCopy[attempt.status]}
+                        </Badge>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <ChartEmpty>
               You have not started a challenge. Open a role and its challenges are one
