@@ -92,10 +92,24 @@ export const seekerProfiles = pgTable(
     // invitations from companies that found them in the talent pool.
     emailUpdates: boolean("email_updates").default(true).notNull(),
     emailInvites: boolean("email_invites").default(true).notNull(),
+    // Set when the seeker uploads a cover image. The image itself lives in
+    // profile_covers, so loading a profile never drags it along.
+    coverUpdatedAt: timestamp("cover_updated_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],
 );
+
+// One cover image per seeker, resized in the browser before it is sent and
+// kept as base64 text: small enough for a row, and no file storage to run.
+export const profileCovers = pgTable("profile_covers", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  mime: text("mime").notNull(),
+  data: text("data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const companies = pgTable(
   "companies",

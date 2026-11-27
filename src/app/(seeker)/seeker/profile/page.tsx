@@ -6,8 +6,9 @@ import { Suspense } from "react";
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { requireRole } from "@/features/auth/queries";
 import { isVerifiedPerson } from "@/features/auth/verified";
-import { listUserSkillScores } from "@/features/challenges/queries";
+import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { SeekerProfileView } from "@/features/settings/components/seeker-profile-view";
+import { coverUrl } from "@/features/settings/cover";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -19,8 +20,9 @@ type ProfilePageProps = PageProps<"/seeker/profile">;
 async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">) {
   await connection();
   const account = await requireRole("seeker");
-  const [scores, clerkUser, query] = await Promise.all([
+  const [scores, attempts, clerkUser, query] = await Promise.all([
     listUserSkillScores(account.id),
+    listUserAttempts(account.id),
     currentUser(),
     searchParams,
   ]);
@@ -32,9 +34,12 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
       // Clerk hands out a generated avatar when nobody uploaded one; the
       // initial reads better than that.
       photo={clerkUser?.hasImage ? clerkUser.imageUrl : null}
+      cover={coverUrl(account.id, account.seekerProfile?.coverUpdatedAt)}
       verified={isVerifiedPerson(account.emailVerified, scores.length)}
       profile={account.seekerProfile}
       scores={scores}
+      graded={attempts.filter((attempt) => attempt.status === "evaluated").length}
+      joined={account.createdAt}
       saved={query.saved === "1"}
     />
   );

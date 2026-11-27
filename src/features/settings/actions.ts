@@ -7,11 +7,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
-import { companies, seekerProfiles, users } from "@/db/schema";
+import { companies, profileCovers, seekerProfiles, users } from "@/db/schema";
 import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 
+import { checkCover } from "./cover";
 import { recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
 
 export type SettingsState = {
@@ -120,6 +121,66 @@ export async function saveSeekerPreferences(
   revalidatePath("/seeker/profile");
   revalidatePath("/seeker/invites");
   return { saved: true };
+}
+
+export type CoverState = { message: string } | null;
+
+async function currentSeeker() {
+  const { isAuthenticated } = await auth();
+  const account = isAuthenticated ? await getCurrentUser() : null;
+  return account?.role === "seeker" ? account : null;
+}
+
+// Stores the cover image the picker resized, replacing any earlier one.
+export async function saveCover(formData: FormData): Promise<CoverState> {
+  const account = await currentSeeker();
+  if (!account) return { message: "Sign in as a job seeker." };
+
+  const file = formData.get("cover");
+  if (!(file instanceof File)) return { message: "Pick an image first." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const problem = checkCover(file.type, bytes);
+  if (problem) return { message: problem };
+
+  const cover = {
+    mime: file.type,
+    data: Buffer.from(bytes).toString("base64"),
+    updatedAt: new Date(),
+  };
+  const db = getDb();
+  await db.batch([
+    db
+      .insert(profileCovers)
+      .values({ userId: account.id, ...cover })
+      .onConflictDoUpdate({ target: profileCovers.userId, set: cover }),
+    db
+      .insert(seekerProfiles)
+      .values({ userId: account.id, coverUpdatedAt: cover.updatedAt })
+      .onConflictDoUpdate({
+        target: seekerProfiles.userId,
+        set: { coverUpdatedAt: cover.updatedAt },
+      }),
+  ]);
+  revalidateUser(account.clerkId);
+  revalidatePath("/seeker/profile");
+  return null;
+}
+
+export async function removeCover(): Promise<CoverState> {
+  const account = await currentSeeker();
+  if (!account) return { message: "Sign in as a job seeker." };
+
+  const db = getDb();
+  await db.batch([
+    db.delete(profileCovers).where(eq(profileCovers.userId, account.id)),
+    db
+      .update(seekerProfiles)
+      .set({ coverUpdatedAt: null })
+      .where(eq(seekerProfiles.userId, account.id)),
+  ]);
+  revalidateUser(account.clerkId);
+  revalidatePath("/seeker/profile");
+  return null;
 }
 
 export async function saveRecruiterSettings(

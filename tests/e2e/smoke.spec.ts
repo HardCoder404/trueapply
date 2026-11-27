@@ -124,7 +124,11 @@ test.describe("seeker", () => {
       "Frontend engineer who ships",
       "Profile strength",
     ]);
-    await expect(page.locator("main input, main textarea")).toHaveCount(0);
+    // Read-only apart from the cover image picker.
+    await expect(page.locator("main input:not([type=file]), main textarea")).toHaveCount(
+      0,
+    );
+    await expect(page.locator("main")).toContainText("Add cover image");
     await expect(page.locator("header a[aria-current=page]")).toHaveText("Profile");
 
     await expectPage(page, "/seeker/profile/edit", ["Edit your profile"], {

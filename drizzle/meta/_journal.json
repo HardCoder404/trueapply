@@ -85,6 +85,13 @@
       "when": 1795775403877,
       "tag": "0011_email_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795778438518,
+      "tag": "0012_profile_cover",
+      "breakpoints": true
     }
   ]
 }
