@@ -27,6 +27,19 @@ export function formatDate(date: Date) {
   return dateFormatter.format(date);
 }
 
+const dayFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
+
+// "20 Nov", for chart axes where the year is noise.
+export function formatDay(date: Date) {
+  return dayFormatter.format(date);
+}
+
+// Hours under two days, days after that.
+export function formatHours(hours: number | null) {
+  if (hours == null) return "—";
+  return hours < 48 ? `${Math.round(hours)} h` : `${Math.round(hours / 24)} d`;
+}
+
 export function daysBetween(from: Date, to: Date) {
   return Math.ceil((to.getTime() - from.getTime()) / dayMs);
 }
