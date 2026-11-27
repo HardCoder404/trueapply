@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Ambient } from "@/components/decor/ambient";
 import { AppHeader } from "@/components/layout/app-header";
 
 export default function RecruiterLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <Ambient />
       <AppHeader
         area="Recruiter"
         links={[
@@ -18,7 +20,7 @@ export default function RecruiterLayout({ children }: { children: ReactNode }) {
       />
       <main
         id="main"
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-10 sm:px-8"
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-10 sm:px-8"
       >
         {children}
       </main>
