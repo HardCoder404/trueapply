@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Label } from "@/components/ui/label";
@@ -8,10 +9,20 @@ type FieldProps = {
   hint?: string;
   error?: string;
   optional?: boolean;
+  // Kept off the public portfolio; shown only to companies the person applies to.
+  locked?: boolean;
   children: ReactNode;
 };
 
-export function Field({ id, label, hint, error, optional, children }: FieldProps) {
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  optional,
+  locked,
+  children,
+}: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
 
@@ -19,8 +30,11 @@ export function Field({ id, label, hint, error, optional, children }: FieldProps
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
         <Label htmlFor={id}>{label}</Label>
-        {optional && (
-          <span className="text-xs font-medium text-muted-foreground">Optional</span>
+        {(optional || locked) && (
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            {locked && <Lock className="size-3" aria-hidden />}
+            {[locked && "Private", optional && "Optional"].filter(Boolean).join(" · ")}
+          </span>
         )}
       </div>
       {children}

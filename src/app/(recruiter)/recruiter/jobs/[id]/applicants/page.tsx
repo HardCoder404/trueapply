@@ -238,7 +238,11 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                         &ldquo;{application.note}&rdquo;
                       </p>
                     )}
-                    <ApplicantContact profile={profile} className="mt-3" />
+                    <ApplicantContact
+                      email={application.user.email}
+                      profile={profile}
+                      className="mt-3"
+                    />
                     <p className="mt-3 text-xs text-muted-foreground">
                       Applied {formatDate(application.appliedAt)}
                       {application.reason && ` · last reason: “${application.reason}”`}

@@ -111,6 +111,10 @@ export const seekerProfiles = pgTable(
     // sees them beside the resume link once the person applied to its role or
     // took its challenge. Pay is in lakhs of rupees a year.
     phone: text("phone"),
+    // Whether companies that may see the phone number can also message it on
+    // WhatsApp, and whether they may see the sign-in email as well.
+    whatsapp: boolean("whatsapp").default(false).notNull(),
+    shareEmail: boolean("share_email").default(false).notNull(),
     expectedLakhs: integer("expected_lakhs"),
     ...timestamps,
   },

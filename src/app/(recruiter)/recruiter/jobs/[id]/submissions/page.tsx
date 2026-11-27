@@ -105,7 +105,11 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         {user.seekerProfile.headline}
                       </p>
                     )}
-                    <ApplicantContact profile={user.seekerProfile} className="mt-1" />
+                    <ApplicantContact
+                      email={user.email}
+                      profile={user.seekerProfile}
+                      className="mt-1"
+                    />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">

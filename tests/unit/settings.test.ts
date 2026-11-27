@@ -37,6 +37,8 @@ describe("seekerProfileSchema", () => {
     githubUrl: "",
     linkedinUrl: "",
     phone: "",
+    whatsapp: false,
+    shareEmail: false,
     expectedLakhs: "",
   };
 
@@ -63,6 +65,23 @@ describe("seekerProfileSchema", () => {
     expect(seekerProfileSchema.safeParse({ ...form, phone: "call me" }).success).toBe(
       false,
     );
+  });
+
+  it("needs a phone number before WhatsApp can be switched on", () => {
+    const parsed = seekerProfileSchema.safeParse({ ...form, whatsapp: true });
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0].path).toEqual(["whatsapp"]);
+    expect(
+      seekerProfileSchema.parse({ ...form, whatsapp: true, phone: "+91 98765 43210" })
+        .whatsapp,
+    ).toBe(true);
+  });
+
+  it("needs the country code on the number before WhatsApp can be switched on", () => {
+    const local = { ...form, phone: "98765 43210" };
+    expect(seekerProfileSchema.safeParse(local).success).toBe(true);
+    const parsed = seekerProfileSchema.safeParse({ ...local, whatsapp: true });
+    expect(parsed.error?.issues[0].message).toMatch(/country code/);
   });
 
   it("keeps the GitHub and LinkedIn fields to their own sites", () => {

@@ -2,7 +2,8 @@ import {
   BriefcaseBusiness,
   FileText,
   Link2,
-  Lock,
+  PenLine,
+  Phone,
   Sparkles,
   UserRound,
   type LucideIcon,
@@ -37,14 +38,15 @@ export const profileSections: readonly ProfileSection[] = [
   },
   {
     id: "work",
-    title: "Experience and availability",
+    title: "Experience and preferences",
     label: "Experience",
     icon: BriefcaseBusiness,
     parts: ["Experience level", "Notice period", "Work preference"],
   },
-  { id: "about", title: "About", icon: FileText, parts: ["Bio"] },
+  { id: "about", title: "About", icon: PenLine, parts: ["Bio"] },
   { id: "links", title: "Links", icon: Link2, parts: [] },
-  { id: "contact", title: "Contact and resume", icon: Lock, parts: ["Phone number"] },
+  { id: "resume", title: "Resume", icon: FileText, parts: [] },
+  { id: "contact", title: "Contact", icon: Phone, parts: ["Phone number"] },
 ];
 
 // Where on the edit form a part of the completion check is filled in.

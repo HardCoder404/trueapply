@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
+import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
@@ -20,12 +21,14 @@ type ProfilePageProps = PageProps<"/seeker/profile">;
 async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">) {
   await connection();
   const account = await requireRole("seeker");
-  const [scores, attempts, clerkUser, query] = await Promise.all([
-    listUserSkillScores(account.id),
-    listUserAttempts(account.id),
-    currentUser(),
-    searchParams,
-  ]);
+  const [scores, attempts, clerkUser, query, { email, emailVerified }] =
+    await Promise.all([
+      listUserSkillScores(account.id),
+      listUserAttempts(account.id),
+      currentUser(),
+      searchParams,
+      accountEmail(account),
+    ]);
 
   return (
     <SeekerProfileView
@@ -35,7 +38,8 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
       // initial reads better than that.
       photo={clerkUser?.hasImage ? clerkUser.imageUrl : null}
       cover={coverUrl(account.id, account.seekerProfile?.coverUpdatedAt)}
-      gaps={verificationGaps(account.emailVerified, scores.length, account.seekerProfile)}
+      email={email}
+      gaps={verificationGaps(emailVerified, scores.length, account.seekerProfile)}
       profile={account.seekerProfile}
       scores={scores}
       graded={attempts.filter((attempt) => attempt.status === "evaluated").length}

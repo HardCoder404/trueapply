@@ -22,6 +22,16 @@ export const completionColumns = {
 
 export type CompletionProfile = Pick<SeekerProfile, keyof typeof completionColumns>;
 
+// What a company sees of an applicant beyond the public profile: the check
+// above plus the private contact and resume fields.
+export const applicantColumns = {
+  ...completionColumns,
+  resumeUrl: true,
+  expectedLakhs: true,
+  whatsapp: true,
+  shareEmail: true,
+} as const;
+
 function summarise(checks: Array<[label: string, done: boolean]>): Completion {
   const missing = checks.filter(([, done]) => !done).map(([label]) => label);
   return {

@@ -122,7 +122,8 @@ test.describe("seeker", () => {
     await expectPage(page, "/seeker/profile", [
       "Frontend engineer who ships",
       "Profile strength",
-      "Contact and resume",
+      "Email, not shared",
+      "Printable CV",
       "Who can see what",
     ]);
     // The seeded seeker fills every part, so the tick shows, not the warning.

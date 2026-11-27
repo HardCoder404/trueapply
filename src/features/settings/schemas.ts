@@ -57,33 +57,50 @@ const phone = z
   })
   .transform((value) => value.replace(/\s+/g, " ") || null);
 
-export const seekerProfileSchema = z.object({
-  name,
-  headline: optionalText(120),
-  currentPosition: optionalText(100),
-  bio: optionalText(600),
-  skills: z.array(z.string().trim().min(1).max(40)).max(20, "Keep it to 20 skills"),
-  location: optionalText(80),
-  experienceLevel: z.enum(experienceLevels, "Pick your experience level"),
-  noticePeriod: optionalChoice(noticePeriods),
-  workMode: optionalChoice(workModes),
-  preferredRoles: z.array(z.string().trim().min(1).max(60)).max(5, "Keep it to 5 roles"),
-  websiteUrl: optionalLink(),
-  githubUrl: optionalLink("github.com"),
-  linkedinUrl: optionalLink("linkedin.com"),
-  resumeUrl: optionalLink(),
-  phone,
-  expectedLakhs: z
-    .string()
-    .trim()
-    .refine(
-      (value) => !value || (/^\d{1,3}$/.test(value) && +value >= 1 && +value <= 500),
-      {
-        error: "Whole lakhs, between 1 and 500",
-      },
-    )
-    .transform((value) => (value ? Number(value) : null)),
-});
+export const seekerProfileSchema = z
+  .object({
+    name,
+    headline: optionalText(120),
+    currentPosition: optionalText(100),
+    bio: optionalText(600),
+    skills: z.array(z.string().trim().min(1).max(40)).max(20, "Keep it to 20 skills"),
+    location: optionalText(80),
+    experienceLevel: z.enum(experienceLevels, "Pick your experience level"),
+    noticePeriod: optionalChoice(noticePeriods),
+    workMode: optionalChoice(workModes),
+    preferredRoles: z
+      .array(z.string().trim().min(1).max(60))
+      .max(5, "Keep it to 5 roles"),
+    websiteUrl: optionalLink(),
+    githubUrl: optionalLink("github.com"),
+    linkedinUrl: optionalLink("linkedin.com"),
+    resumeUrl: optionalLink(),
+    phone,
+    whatsapp: z.boolean(),
+    shareEmail: z.boolean(),
+    expectedLakhs: z
+      .string()
+      .trim()
+      .refine(
+        (value) => !value || (/^\d{1,3}$/.test(value) && +value >= 1 && +value <= 500),
+        {
+          error: "Whole lakhs, between 1 and 500",
+        },
+      )
+      .transform((value) => (value ? Number(value) : null)),
+  })
+  .refine((profile) => !profile.whatsapp || profile.phone, {
+    path: ["whatsapp"],
+    error: "Add the phone number first",
+  })
+  // A WhatsApp link needs the full international number.
+  .refine(
+    (profile) => !profile.whatsapp || !profile.phone || profile.phone.startsWith("+"),
+    {
+      path: ["whatsapp"],
+      error: "Start the number with its country code, like +91, so WhatsApp finds it",
+    },
+  );
 
 export const recruiterSettingsSchema = z.object({
   name,

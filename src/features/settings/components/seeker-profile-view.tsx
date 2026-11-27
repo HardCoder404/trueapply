@@ -9,10 +9,13 @@ import {
   Hourglass,
   Laptop,
   Lock,
+  Mail,
   MapPin,
+  MessageCircle,
   Pencil,
   Phone,
   Plus,
+  Printer,
   Settings,
   Wallet,
   type LucideIcon,
@@ -43,6 +46,8 @@ export type SeekerProfileViewProps = {
   photo: string | null;
   // Their cover image. Null shows the default wash of colour.
   cover: string | null;
+  // Their live sign-in address.
+  email: string;
   // What still stands between them and the blue tick. Empty means verified.
   gaps: VerificationGap[];
   profile: SeekerProfile | null;
@@ -62,16 +67,28 @@ const monthYear = new Intl.DateTimeFormat("en-IN", { month: "short", year: "nume
 
 // One block of the profile under a plain heading, so the heading never looks
 // like the badges inside it.
+function PrivateTag() {
+  return (
+    <span className="inline-flex h-6 items-center gap-1 rounded-full bg-secondary px-2.5 text-xs font-semibold text-muted-foreground">
+      <Lock className="size-3" aria-hidden />
+      Private
+    </span>
+  );
+}
+
 function Section({
   id,
   title,
   action,
+  locked = false,
   className,
   children,
 }: {
   id: string;
   title: string;
   action?: ReactNode;
+  // Nothing in it reaches the public portfolio.
+  locked?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -84,9 +101,12 @@ function Section({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={id} className="text-lg font-bold tracking-tight">
-          {title}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <h2 id={id} className="text-lg font-bold tracking-tight">
+            {title}
+          </h2>
+          {locked && <PrivateTag />}
+        </div>
         {action}
       </div>
       <div className="mt-4">{children}</div>
@@ -119,10 +139,12 @@ function NotYet({ card, children }: { card: string; children: ReactNode }) {
 function Detail({
   icon: Icon,
   label,
+  locked = false,
   children,
 }: {
   icon: LucideIcon;
   label: string;
+  locked?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -131,7 +153,15 @@ function Detail({
         <Icon className="size-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          {label}
+          {locked && (
+            <>
+              <Lock className="ml-0.5 size-3" aria-hidden />
+              <span className="sr-only">(private)</span>
+            </>
+          )}
+        </p>
         <div className="truncate font-medium">{children}</div>
       </div>
     </li>
@@ -139,6 +169,8 @@ function Detail({
 }
 
 const missing = <span className="font-normal text-muted-foreground">Not added yet</span>;
+const tile =
+  "group flex min-h-18 items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:border-ring/60 hover:bg-accent/40";
 
 // One part of the visibility summary: what it is and who sees it.
 function Sight({
@@ -187,6 +219,7 @@ export function SeekerProfileView({
   handle,
   photo,
   cover,
+  email,
   gaps,
   profile,
   scores,
@@ -538,6 +571,11 @@ export function SeekerProfileView({
               <Detail icon={Laptop} label="Work preference">
                 {profile?.workMode ? workModeLabels[profile.workMode] : missing}
               </Detail>
+              <Detail icon={Wallet} label="Expected pay" locked>
+                {profile?.expectedLakhs
+                  ? `${formatLakhs(profile.expectedLakhs * 100_000)} a year`
+                  : missing}
+              </Detail>
               <Detail icon={MapPin} label="Location">
                 {profile?.location ?? missing}
               </Detail>
@@ -556,42 +594,105 @@ export function SeekerProfileView({
 
           <Section
             id="contact-heading"
-            title="Contact and resume"
+            title="Contact"
+            locked
             className="flex-1"
-            action={<EditLink card="contact" label="contact and resume" />}
+            action={<EditLink card="contact" label="contact" />}
           >
-            <p className="flex gap-2 text-sm text-pretty text-muted-foreground">
-              <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              Private. Companies see these once you apply to their role or take their
-              challenge.
+            <p className="text-sm text-pretty text-muted-foreground">
+              What a company you applied to, or whose challenge you took, can use to reach
+              you.
             </p>
             <ul className="mt-4 divide-y divide-border">
+              <Detail
+                icon={Mail}
+                label={profile?.shareEmail ? "Email, shared" : "Email, not shared"}
+              >
+                {email}
+              </Detail>
               <Detail icon={Phone} label="Phone number">
                 {profile?.phone ?? missing}
               </Detail>
-              <Detail icon={Wallet} label="Expected pay">
-                {profile?.expectedLakhs
-                  ? `${formatLakhs(profile.expectedLakhs * 100_000)} a year`
-                  : missing}
-              </Detail>
-              <Detail icon={FileText} label="Resume link">
-                {profile?.resumeUrl ? (
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tap-target underline-offset-4 hover:text-primary hover:underline"
-                  >
-                    {host(profile.resumeUrl)}
-                  </a>
+              <Detail icon={MessageCircle} label="WhatsApp">
+                {profile?.phone && profile.whatsapp ? (
+                  "On this number"
                 ) : (
-                  missing
+                  <span className="font-normal text-muted-foreground">Off</span>
                 )}
               </Detail>
             </ul>
           </Section>
         </aside>
       </div>
+
+      <Section
+        id="resume-heading"
+        title="Resume"
+        locked
+        action={<EditLink card="resume" label="resume" />}
+      >
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <li>
+            {profile?.resumeUrl ? (
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={tile}
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                  <FileText className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">Your resume</span>
+                  <span className="block truncate text-sm text-muted-foreground">
+                    {host(profile.resumeUrl)}
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+              </a>
+            ) : (
+              <Link href={`${edit}#resume`} className={`${tile} border-dashed`}>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                  <Plus className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">Link your resume</span>
+                  <span className="block text-sm text-pretty text-muted-foreground">
+                    A Drive, Dropbox or site link
+                  </span>
+                </span>
+              </Link>
+            )}
+          </li>
+          {handle && (
+            <li>
+              <Link href={`/u/${handle}/cv`} className={tile}>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                  <Printer className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">Printable CV</span>
+                  <span className="block text-sm text-pretty text-muted-foreground">
+                    Built from this profile
+                  </span>
+                </span>
+                <ArrowUpRight
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          )}
+          <li className="flex items-center text-sm leading-relaxed text-pretty text-muted-foreground md:col-span-2 xl:col-span-1 xl:pl-2">
+            Companies see your resume only after you apply to their role or take their
+            challenge. The CV is public, like your portfolio.
+          </li>
+        </ul>
+      </Section>
 
       <Section
         id="visibility-heading"
@@ -616,8 +717,9 @@ export function SeekerProfileView({
             Anyone with the link sees your name, headline, current position, location,
             experience, availability, skills, bio and links.
           </Sight>
-          <Sight title="Contact and resume" status="Limited">
-            Only companies you applied to or whose challenge you took.
+          <Sight title="Contact, resume and pay" status="Limited">
+            Only companies you applied to or whose challenge you took. Your email only if
+            you share it.
           </Sight>
         </ul>
       </Section>

@@ -1,11 +1,13 @@
 "use client";
 
 import { useClerk } from "@clerk/nextjs";
+import { ArrowUpRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
+import { SwitchRow } from "@/components/forms/switch-row";
 import { TagInput } from "@/components/forms/tag-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,11 +36,14 @@ function Card({
   id,
   title,
   lead,
+  locked = false,
   children,
 }: {
   id: string;
   title: string;
   lead: string;
+  // Everything on the card stays off the public portfolio.
+  locked?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -47,9 +52,17 @@ function Card({
       aria-labelledby={`${id}-heading`}
       className="scroll-mt-24 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7"
     >
-      <h2 id={`${id}-heading`} className="text-lg font-bold tracking-tight">
-        {title}
-      </h2>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h2 id={`${id}-heading`} className="text-lg font-bold tracking-tight">
+          {title}
+        </h2>
+        {locked && (
+          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-secondary px-2.5 text-xs font-semibold text-muted-foreground">
+            <Lock className="size-3" aria-hidden />
+            Private
+          </span>
+        )}
+      </div>
       <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>
       {children}
     </section>
@@ -245,8 +258,8 @@ export function SeekerProfileForm({
 
         <Card
           id="work"
-          title="Experience and availability"
-          lead="How far along you are, and when you could start."
+          title="Experience and preferences"
+          lead="How far along you are, when you could start and what you expect."
         >
           <div className="mt-6 space-y-6">
             <ChoiceGroup
@@ -282,6 +295,43 @@ export function SeekerProfileForm({
               }))}
               error={errors.workMode?.[0]}
             />
+            <div className="sm:max-w-[calc(50%-0.625rem)]">
+              <Field
+                id="expectedLakhs"
+                label="Expected pay"
+                optional
+                locked
+                hint="Lakhs of rupees a year, before tax. Companies see it only with your contact details."
+                error={errors.expectedLakhs?.[0]}
+              >
+                <div className="relative">
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
+                  >
+                    ₹
+                  </span>
+                  <Input
+                    id="expectedLakhs"
+                    name="expectedLakhs"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={500}
+                    step={1}
+                    defaultValue={profile?.expectedLakhs ?? ""}
+                    aria-describedby="expectedLakhs-hint"
+                    className="pr-24 pl-8"
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
+                  >
+                    lakhs a year
+                  </span>
+                </div>
+              </Field>
+            </div>
           </div>
         </Card>
 
@@ -357,41 +407,81 @@ export function SeekerProfileForm({
         </Card>
 
         <Card
+          id="resume"
+          title="Resume"
+          locked
+          lead="Companies see it only after you apply to their role or take their challenge."
+        >
+          <div className="mt-6 space-y-5">
+            <Field
+              id="resumeUrl"
+              label="Resume link"
+              optional
+              hint="A Google Drive, Dropbox or personal-site link anyone with it can open."
+              error={errors.resumeUrl?.[0]}
+            >
+              <Input
+                id="resumeUrl"
+                name="resumeUrl"
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                defaultValue={profile?.resumeUrl ?? ""}
+                aria-describedby="resumeUrl-hint"
+                maxLength={300}
+              />
+            </Field>
+            {user.handle && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary/60 px-4 py-3.5 text-sm">
+                <p className="min-w-0 text-pretty text-muted-foreground">
+                  No file to link? Your printable CV is built from this profile.
+                </p>
+                <Link
+                  href={`/u/${user.handle}/cv`}
+                  className="tap-target inline-flex shrink-0 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Open your CV
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </Link>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card
           id="contact"
-          title="Contact and resume"
-          lead="Only you see these on your profile, and none of them reach your public portfolio. Your phone, pay and resume go to a company once you apply to its role or take its challenge."
+          title="Contact"
+          locked
+          lead="How a company you applied to, or whose challenge you took, can reach you."
         >
           <div className={two}>
-            <div className={wide}>
-              <div className="space-y-2">
-                <div className="flex items-baseline justify-between gap-3">
-                  <Label htmlFor="email">Email</Label>
-                  <button
-                    type="button"
-                    onClick={() => clerk.openUserProfile()}
-                    className="tap-target text-xs font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    Change
-                  </button>
-                </div>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  readOnly
-                  aria-describedby="email-hint"
-                  className="bg-secondary/60 text-muted-foreground"
-                />
-                <p id="email-hint" className="text-xs text-muted-foreground">
-                  Your sign-in address, taken from your account. Updates on your
-                  applications and invitations come here. Companies never see it.
-                </p>
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <Label htmlFor="email">Email</Label>
+                <button
+                  type="button"
+                  onClick={() => clerk.openUserProfile()}
+                  className="tap-target text-xs font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Change
+                </button>
               </div>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                readOnly
+                aria-describedby="email-hint"
+                className="bg-secondary/60 text-muted-foreground"
+              />
+              <p id="email-hint" className="text-xs text-muted-foreground">
+                Your sign-in address. TrueApply sends your updates here.
+              </p>
             </div>
             <Field
               id="phone"
               label="Phone number"
-              hint="With the country code, so a company abroad can reach you too."
+              hint="With the country code, so a company abroad can call too."
               error={errors.phone?.[0]}
             >
               <Input
@@ -402,61 +492,28 @@ export function SeekerProfileForm({
                 autoComplete="tel"
                 placeholder="+91 98765 43210"
                 defaultValue={profile?.phone ?? ""}
+                aria-describedby="phone-hint"
                 maxLength={24}
               />
             </Field>
-            <Field
-              id="expectedLakhs"
-              label="Expected pay"
-              optional
-              hint="Lakhs of rupees a year, before tax."
-              error={errors.expectedLakhs?.[0]}
+          </div>
+          <div className="mt-6 divide-y divide-border border-t border-border pt-5">
+            <SwitchRow
+              name="whatsapp"
+              title="Reachable on WhatsApp"
+              defaultChecked={profile?.whatsapp ?? false}
+              error={errors.whatsapp?.[0]}
             >
-              <div className="relative">
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
-                >
-                  ₹
-                </span>
-                <Input
-                  id="expectedLakhs"
-                  name="expectedLakhs"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={500}
-                  step={1}
-                  defaultValue={profile?.expectedLakhs ?? ""}
-                  className="pr-24 pl-8"
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
-                >
-                  lakhs a year
-                </span>
-              </div>
-            </Field>
-            <div className={wide}>
-              <Field
-                id="resumeUrl"
-                label="Resume link"
-                optional
-                hint="A Google Drive, Dropbox or personal-site link."
-                error={errors.resumeUrl?.[0]}
-              >
-                <Input
-                  id="resumeUrl"
-                  name="resumeUrl"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://"
-                  defaultValue={profile?.resumeUrl ?? ""}
-                  maxLength={300}
-                />
-              </Field>
-            </div>
+              Companies that can see your number may message it on WhatsApp. It needs the
+              country code.
+            </SwitchRow>
+            <SwitchRow
+              name="shareEmail"
+              title="Share my email as well"
+              defaultChecked={profile?.shareEmail ?? false}
+            >
+              They see your email beside your phone number. Off, they see only the number.
+            </SwitchRow>
           </div>
         </Card>
       </div>

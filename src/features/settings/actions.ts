@@ -64,6 +64,9 @@ export async function saveSeekerProfile(
     linkedinUrl: text(formData, "linkedinUrl").trim(),
     resumeUrl: text(formData, "resumeUrl").trim(),
     phone: text(formData, "phone"),
+    // A switch that is off is simply missing from the form data.
+    whatsapp: formData.get("whatsapp") === "on",
+    shareEmail: formData.get("shareEmail") === "on",
     expectedLakhs: text(formData, "expectedLakhs").trim(),
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
@@ -104,6 +107,8 @@ function profileValues(data: z.infer<typeof seekerProfileSchema>) {
     linkedinUrl: data.linkedinUrl,
     resumeUrl: data.resumeUrl,
     phone: data.phone,
+    whatsapp: data.whatsapp,
+    shareEmail: data.shareEmail,
     expectedLakhs: data.expectedLakhs,
   };
 }
