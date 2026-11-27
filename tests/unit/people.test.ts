@@ -202,6 +202,7 @@ describe("formatting", () => {
   it("writes pay in lakhs", () => {
     expect(formatLakhs(3_200_000)).toBe("₹32L");
     expect(formatLakhs(2_450_000)).toBe("₹24.5L");
+    expect(formatLakhs(875_000)).toBe("₹8.75L");
     expect(formatSalaryRange(2_000_000, 2_600_000)).toBe("₹20L – ₹26L");
   });
 

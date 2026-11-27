@@ -7,6 +7,7 @@ import {
   noticePeriods,
   workModes,
 } from "@/lib/constants";
+import { maxExtraLinks } from "./links";
 
 const optionalText = (max: number) =>
   z
@@ -24,17 +25,21 @@ function hostOf(value: string) {
   }
 }
 
-// An optional https link, kept to one site when a host is given.
-const optionalLink = (host?: string) =>
+// An optional https link, kept to one site when hosts are given.
+const optionalLink = (hosts: string[] = [], error = `Use a ${hosts[0]} link`) =>
   z
     .union([
       z.literal(""),
       z
         .url({ protocol: /^https?$/, error: "Use a full link starting with https://" })
         .max(300, "Keep the link under 300 characters")
-        .refine((value) => !host || hostOf(value) === null || hostOf(value) === host, {
-          error: `Use a ${host} link`,
-        }),
+        .refine(
+          (value) => {
+            const host = hostOf(value);
+            return !hosts.length || host === null || hosts.includes(host);
+          },
+          { error },
+        ),
     ])
     .transform((value) => value || null);
 
@@ -57,6 +62,17 @@ const phone = z
   })
   .transform((value) => value.replace(/\s+/g, " ") || null);
 
+// Cost to company, typed in lakhs a year (8 or 8.5) and kept in rupees.
+const lakhsAYear = z
+  .string()
+  .trim()
+  .refine(
+    (value) =>
+      !value || (/^\d{1,3}(\.\d{1,2})?$/.test(value) && +value >= 0.1 && +value <= 500),
+    { error: "Lakhs a year, like 8 or 8.5, up to 500" },
+  )
+  .transform((value) => (value ? Math.round(Number(value) * 100_000) : null));
+
 export const seekerProfileSchema = z
   .object({
     name,
@@ -72,22 +88,29 @@ export const seekerProfileSchema = z
       .array(z.string().trim().min(1).max(60))
       .max(5, "Keep it to 5 roles"),
     websiteUrl: optionalLink(),
-    githubUrl: optionalLink("github.com"),
-    linkedinUrl: optionalLink("linkedin.com"),
+    githubUrl: optionalLink(["github.com"]),
+    linkedinUrl: optionalLink(["linkedin.com"]),
+    xUrl: optionalLink(["x.com", "twitter.com"], "Use an x.com or twitter.com link"),
+    links: z
+      .array(
+        z.object({
+          label: z
+            .string()
+            .trim()
+            .min(1, "Give each link a name")
+            .max(30, "Keep link names under 30 characters"),
+          url: z
+            .url({ protocol: /^https?$/, error: "Use full links starting with https://" })
+            .max(300, "Keep each link under 300 characters"),
+        }),
+      )
+      .max(maxExtraLinks, `Keep it to ${maxExtraLinks} more links`),
     resumeUrl: optionalLink(),
     phone,
     whatsapp: z.boolean(),
     shareEmail: z.boolean(),
-    expectedLakhs: z
-      .string()
-      .trim()
-      .refine(
-        (value) => !value || (/^\d{1,3}$/.test(value) && +value >= 1 && +value <= 500),
-        {
-          error: "Whole lakhs, between 1 and 500",
-        },
-      )
-      .transform((value) => (value ? Number(value) : null)),
+    currentCtc: lakhsAYear,
+    expectedCtc: lakhsAYear,
   })
   .refine((profile) => !profile.whatsapp || profile.phone, {
     path: ["whatsapp"],

@@ -17,6 +17,7 @@ import {
   workModeLabels,
 } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { profileLinks } from "@/features/settings/links";
 
 type PortfolioPageProps = PageProps<"/u/[handle]">;
 
@@ -47,11 +48,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
     profile?.workMode && workModeLabels[profile.workMode],
     profile?.noticePeriod && noticeSummary(profile.noticePeriod),
   ].filter((fact): fact is string => Boolean(fact));
-  const links = [
-    { label: "Website", href: profile?.websiteUrl },
-    { label: "GitHub", href: profile?.githubUrl },
-    { label: "LinkedIn", href: profile?.linkedinUrl },
-  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
+  const links = profileLinks(profile);
 
   return (
     <article className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">

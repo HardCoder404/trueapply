@@ -26,6 +26,15 @@ function text(formData: FormData, key: string) {
   return typeof value === "string" ? value : "";
 }
 
+// The added links arrive as matching lists of names and addresses.
+function pairs(formData: FormData) {
+  const labels = formData.getAll("linkLabel");
+  return formData.getAll("linkUrl").map((url, index) => ({
+    label: String(labels[index] ?? ""),
+    url: String(url).trim(),
+  }));
+}
+
 async function syncClerkName(clerkId: string, name: string) {
   const [firstName, ...rest] = name.split(/\s+/);
   const client = await clerkClient();
@@ -62,12 +71,15 @@ export async function saveSeekerProfile(
     websiteUrl: text(formData, "websiteUrl").trim(),
     githubUrl: text(formData, "githubUrl").trim(),
     linkedinUrl: text(formData, "linkedinUrl").trim(),
+    xUrl: text(formData, "xUrl").trim(),
+    links: pairs(formData),
     resumeUrl: text(formData, "resumeUrl").trim(),
     phone: text(formData, "phone"),
     // A switch that is off is simply missing from the form data.
     whatsapp: formData.get("whatsapp") === "on",
     shareEmail: formData.get("shareEmail") === "on",
-    expectedLakhs: text(formData, "expectedLakhs").trim(),
+    currentCtc: text(formData, "currentCtc").trim(),
+    expectedCtc: text(formData, "expectedCtc").trim(),
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
@@ -105,11 +117,14 @@ function profileValues(data: z.infer<typeof seekerProfileSchema>) {
     websiteUrl: data.websiteUrl,
     githubUrl: data.githubUrl,
     linkedinUrl: data.linkedinUrl,
+    xUrl: data.xUrl,
+    links: data.links,
     resumeUrl: data.resumeUrl,
     phone: data.phone,
     whatsapp: data.whatsapp,
     shareEmail: data.shareEmail,
-    expectedLakhs: data.expectedLakhs,
+    currentCtc: data.currentCtc,
+    expectedCtc: data.expectedCtc,
   };
 }
 

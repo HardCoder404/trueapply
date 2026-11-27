@@ -27,7 +27,8 @@ export type CompletionProfile = Pick<SeekerProfile, keyof typeof completionColum
 export const applicantColumns = {
   ...completionColumns,
   resumeUrl: true,
-  expectedLakhs: true,
+  currentCtc: true,
+  expectedCtc: true,
   whatsapp: true,
   shareEmail: true,
 } as const;

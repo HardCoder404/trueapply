@@ -27,6 +27,9 @@ import {
   workModes,
 } from "@/lib/constants";
 
+// A page a person adds to their profile beyond the fixed links.
+export type ProfileLink = { label: string; url: string };
+
 export const userRoleEnum = pgEnum("user_role", userRoles);
 export const companySizeEnum = pgEnum("company_size", companySizes);
 export const jobStatusEnum = pgEnum("job_status", jobStatuses);
@@ -107,6 +110,9 @@ export const seekerProfiles = pgTable(
     websiteUrl: text("website_url"),
     githubUrl: text("github_url"),
     linkedinUrl: text("linkedin_url"),
+    xUrl: text("x_url"),
+    // Any further pages the person adds themselves, in their order.
+    links: jsonb("links").$type<ProfileLink[]>().default([]).notNull(),
     // Contact details. Only the seeker sees them on their profile; a company
     // sees them beside the resume link once the person applied to its role or
     // took its challenge. Pay is in lakhs of rupees a year.
@@ -115,7 +121,9 @@ export const seekerProfiles = pgTable(
     // WhatsApp, and whether they may see the sign-in email as well.
     whatsapp: boolean("whatsapp").default(false).notNull(),
     shareEmail: boolean("share_email").default(false).notNull(),
-    expectedLakhs: integer("expected_lakhs"),
+    // Cost to company a year, in rupees: what they earn now and want next.
+    currentCtc: integer("current_ctc"),
+    expectedCtc: integer("expected_ctc"),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],

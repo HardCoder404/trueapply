@@ -5,7 +5,6 @@ import {
   CalendarDays,
   Check,
   FileText,
-  Globe,
   Hourglass,
   Laptop,
   Lock,
@@ -17,6 +16,7 @@ import {
   Plus,
   Printer,
   Settings,
+  TrendingUp,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -36,6 +36,7 @@ import { experienceLevelLabels, noticeSummary, workModeLabels } from "@/lib/cons
 import { formatLakhs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { profileLinks } from "../links";
 import { gapHref, sectionFor } from "../profile-sections";
 import { CoverPicker } from "./cover-picker";
 
@@ -239,11 +240,7 @@ export function SeekerProfileView({
     { icon: MapPin, text: profile?.location },
     { icon: CalendarDays, text: `Joined ${monthYear.format(joined)}` },
   ].filter((fact) => Boolean(fact.text));
-  const links = [
-    { label: "Website", href: profile?.websiteUrl },
-    { label: "GitHub", href: profile?.githubUrl },
-    { label: "LinkedIn", href: profile?.linkedinUrl },
-  ].filter((item): item is { label: string; href: string } => Boolean(item.href));
+  const links = profileLinks(profile);
   const numbers = [
     { label: "Verified skills", value: scores.length },
     { label: "Best score", value: scores.at(0)?.score ?? "—" },
@@ -371,7 +368,7 @@ export function SeekerProfileView({
                   <li>
                     <Link href={`${edit}#links`} className={link}>
                       <Plus className="size-3.5" aria-hidden />
-                      Add your GitHub, LinkedIn or website
+                      Add your GitHub, LinkedIn, X or website
                     </Link>
                   </li>
                 )}
@@ -571,24 +568,20 @@ export function SeekerProfileView({
               <Detail icon={Laptop} label="Work preference">
                 {profile?.workMode ? workModeLabels[profile.workMode] : missing}
               </Detail>
-              <Detail icon={Wallet} label="Expected pay" locked>
-                {profile?.expectedLakhs
-                  ? `${formatLakhs(profile.expectedLakhs * 100_000)} a year`
-                  : missing}
-              </Detail>
+
               <Detail icon={MapPin} label="Location">
                 {profile?.location ?? missing}
               </Detail>
-              {handle && (
-                <Detail icon={Globe} label="Public portfolio">
-                  <Link
-                    href={`/u/${handle}`}
-                    className="tap-target underline-offset-4 hover:text-primary hover:underline"
-                  >
-                    /u/{handle}
-                  </Link>
-                </Detail>
-              )}
+              <Detail icon={Wallet} label="Current CTC" locked>
+                {profile?.currentCtc
+                  ? `${formatLakhs(profile.currentCtc)} a year`
+                  : missing}
+              </Detail>
+              <Detail icon={TrendingUp} label="Expected CTC" locked>
+                {profile?.expectedCtc
+                  ? `${formatLakhs(profile.expectedCtc)} a year`
+                  : missing}
+              </Detail>
             </ul>
           </Section>
 
@@ -717,7 +710,7 @@ export function SeekerProfileView({
             Anyone with the link sees your name, headline, current position, location,
             experience, availability, skills, bio and links.
           </Sight>
-          <Sight title="Contact, resume and pay" status="Limited">
+          <Sight title="Contact, resume and CTC" status="Limited">
             Only companies you applied to or whose challenge you took. Your email only if
             you share it.
           </Sight>

@@ -9,8 +9,8 @@ const link =
 
 // What a candidate shares only with companies whose role they applied to or
 // whose challenge they took: the resume, a phone number (and WhatsApp on it
-// when they said so), their email when they chose to share it, and the pay
-// they expect. Renders nothing when they shared none of it.
+// when they said so), their email when they chose to share it, and
+// their current and expected CTC. Renders nothing when they shared none of it.
 export function ApplicantContact({
   email,
   profile,
@@ -19,7 +19,7 @@ export function ApplicantContact({
   email: string;
   profile: Pick<
     SeekerProfile,
-    "resumeUrl" | "phone" | "whatsapp" | "shareEmail" | "expectedLakhs"
+    "resumeUrl" | "phone" | "whatsapp" | "shareEmail" | "currentCtc" | "expectedCtc"
   > | null;
   className?: string;
 }) {
@@ -62,9 +62,8 @@ export function ApplicantContact({
         {email}
       </a>
     ),
-    profile.expectedLakhs && (
-      <>Expects {formatLakhs(profile.expectedLakhs * 100_000)} a year</>
-    ),
+    profile.currentCtc && <>Current CTC {formatLakhs(profile.currentCtc)}</>,
+    profile.expectedCtc && <>Expected CTC {formatLakhs(profile.expectedCtc)}</>,
   ].filter(Boolean);
   if (!items.length) return null;
 

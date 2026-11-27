@@ -10,7 +10,7 @@ export function inrToLakhs(inr: number) {
 
 export function formatLakhs(inr: number) {
   const lakhs = inrToLakhs(inr);
-  return `₹${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(1)}L`;
+  return `₹${Number(lakhs.toFixed(2))}L`;
 }
 
 export function formatSalaryRange(min: number, max: number) {

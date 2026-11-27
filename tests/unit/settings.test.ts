@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { wantsEmail } from "@/features/settings/notifications";
+import { profileLinks, siteName } from "@/features/settings/links";
 import { seekerProfileSchema } from "@/features/settings/schemas";
 
 describe("wantsEmail", () => {
@@ -39,7 +40,10 @@ describe("seekerProfileSchema", () => {
     phone: "",
     whatsapp: false,
     shareEmail: false,
-    expectedLakhs: "",
+    xUrl: "",
+    links: [] as { label: string; url: string }[],
+    currentCtc: "",
+    expectedCtc: "",
   };
 
   it("trims text and turns an empty optional field into null", () => {
@@ -51,7 +55,9 @@ describe("seekerProfileSchema", () => {
       resumeUrl: null,
       noticePeriod: null,
       phone: null,
-      expectedLakhs: null,
+      currentCtc: null,
+      expectedCtc: null,
+      links: [],
     });
   });
 
@@ -101,12 +107,42 @@ describe("seekerProfileSchema", () => {
     ).toBe("https://www.linkedin.com/in/prince");
   });
 
-  it("takes expected pay in whole lakhs", () => {
+  it("takes CTC in lakhs a year and keeps it in rupees", () => {
+    const parsed = seekerProfileSchema.parse({
+      ...form,
+      currentCtc: "8.75",
+      expectedCtc: "12",
+    });
+    expect(parsed.currentCtc).toBe(875_000);
+    expect(parsed.expectedCtc).toBe(1_200_000);
+    for (const ctc of ["0", "0.05", "501", "8.755", "ten"])
+      expect(seekerProfileSchema.safeParse({ ...form, expectedCtc: ctc }).success).toBe(
+        false,
+      );
+  });
+
+  it("takes an X link from x.com or twitter.com only", () => {
+    for (const url of ["https://x.com/someone", "https://twitter.com/someone"])
+      expect(seekerProfileSchema.parse({ ...form, xUrl: url }).xUrl).toBe(url);
     expect(
-      seekerProfileSchema.parse({ ...form, expectedLakhs: "12" }).expectedLakhs,
-    ).toBe(12);
-    for (const pay of ["12.5", "0", "501", "ten"])
-      expect(seekerProfileSchema.safeParse({ ...form, expectedLakhs: pay }).success).toBe(
+      seekerProfileSchema.safeParse({ ...form, xUrl: "https://example.com/someone" })
+        .error?.issues[0].message,
+    ).toBe("Use an x.com or twitter.com link");
+  });
+
+  it("takes up to six named extra links", () => {
+    const link = { label: " LeetCode ", url: "https://leetcode.com/u/someone" };
+    expect(seekerProfileSchema.parse({ ...form, links: [link] }).links).toEqual([
+      { label: "LeetCode", url: link.url },
+    ]);
+    expect(
+      seekerProfileSchema.safeParse({ ...form, links: Array(7).fill(link) }).success,
+    ).toBe(false);
+    for (const bad of [
+      { label: "", url: link.url },
+      { label: "Blog", url: "blog.example.com" },
+    ])
+      expect(seekerProfileSchema.safeParse({ ...form, links: [bad] }).success).toBe(
         false,
       );
   });
@@ -144,5 +180,27 @@ describe("seekerProfileSchema", () => {
     expect(
       seekerProfileSchema.safeParse({ ...form, preferredRoles: roles }).success,
     ).toBe(false);
+  });
+});
+
+describe("profile links", () => {
+  it("names a known site from its address, subdomains too", () => {
+    expect(siteName("https://leetcode.com/u/someone")).toBe("LeetCode");
+    expect(siteName("https://someone.medium.com/post")).toBe("Medium");
+    expect(siteName("https://example.com")).toBeNull();
+    expect(siteName("not a link")).toBeNull();
+  });
+
+  it("lists the fixed links first, then the added ones, skipping empty ones", () => {
+    expect(
+      profileLinks({
+        websiteUrl: null,
+        githubUrl: "https://github.com/someone",
+        linkedinUrl: null,
+        xUrl: "https://x.com/someone",
+        links: [{ label: "Blog", url: "https://blog.example.com" }],
+      }).map((link) => link.label),
+    ).toEqual(["GitHub", "X", "Blog"]);
+    expect(profileLinks(null)).toEqual([]);
   });
 });

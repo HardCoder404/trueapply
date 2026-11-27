@@ -11,6 +11,7 @@ import { getCachedPortfolio } from "@/features/challenges/cache";
 import { PrintButton } from "@/features/challenges/components/print-button";
 import { experienceLevelLabels, siteConfig } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { profileLinks } from "@/features/settings/links";
 
 type CvPageProps = PageProps<"/u/[handle]/cv">;
 
@@ -47,9 +48,9 @@ async function Cv({ params }: Pick<CvPageProps, "params">) {
     portfolioUrl.replace(/^https?:\/\//, ""),
   ].filter(Boolean);
   // Printed, a link is only worth its address.
-  const links = [profile?.githubUrl, profile?.linkedinUrl, profile?.websiteUrl]
-    .filter((url): url is string => Boolean(url))
-    .map((url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
+  const links = profileLinks(profile).map(({ href }) =>
+    href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
+  );
 
   return (
     <article className="mx-auto w-full max-w-3xl">

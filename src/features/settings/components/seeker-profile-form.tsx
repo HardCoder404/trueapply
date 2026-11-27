@@ -24,8 +24,11 @@ import {
   workModes,
 } from "@/lib/constants";
 
+import { inrToLakhs } from "@/lib/format";
+
 import { saveSeekerProfile, type SettingsState } from "../actions";
 import { profileSections } from "../profile-sections";
+import { ExtraLinks } from "./extra-links";
 
 const two = "mt-6 grid gap-5 sm:grid-cols-2";
 const wide = "sm:col-span-2";
@@ -66,6 +69,52 @@ function Card({
       <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>
       {children}
     </section>
+  );
+}
+
+// Cost to company, typed in lakhs a year and kept in rupees.
+function CtcField({
+  id,
+  label,
+  hint,
+  value,
+  error,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: number | null | undefined;
+  error?: string;
+}) {
+  return (
+    <Field id={id} label={label} hint={hint} error={error} optional locked>
+      <div className="relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
+        >
+          ₹
+        </span>
+        <Input
+          id={id}
+          name={id}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="8.5"
+          defaultValue={value ? inrToLakhs(value) : ""}
+          aria-describedby={`${id}-${error ? "error" : "hint"}`}
+          aria-invalid={Boolean(error)}
+          maxLength={6}
+          className="pr-14 pl-8"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
+        >
+          LPA
+        </span>
+      </div>
+    </Field>
   );
 }
 
@@ -295,42 +344,21 @@ export function SeekerProfileForm({
               }))}
               error={errors.workMode?.[0]}
             />
-            <div className="sm:max-w-[calc(50%-0.625rem)]">
-              <Field
-                id="expectedLakhs"
-                label="Expected pay"
-                optional
-                locked
-                hint="Lakhs of rupees a year, before tax. Companies see it only with your contact details."
-                error={errors.expectedLakhs?.[0]}
-              >
-                <div className="relative">
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-sm text-muted-foreground"
-                  >
-                    ₹
-                  </span>
-                  <Input
-                    id="expectedLakhs"
-                    name="expectedLakhs"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={500}
-                    step={1}
-                    defaultValue={profile?.expectedLakhs ?? ""}
-                    aria-describedby="expectedLakhs-hint"
-                    className="pr-24 pl-8"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground"
-                  >
-                    lakhs a year
-                  </span>
-                </div>
-              </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <CtcField
+                id="currentCtc"
+                label="Current CTC"
+                hint="What you earn now, in lakhs a year before tax."
+                value={profile?.currentCtc}
+                error={errors.currentCtc?.[0]}
+              />
+              <CtcField
+                id="expectedCtc"
+                label="Expected CTC"
+                hint="What you want next. Companies see both only with your contact details."
+                value={profile?.expectedCtc}
+                error={errors.expectedCtc?.[0]}
+              />
             </div>
           </div>
         </Card>
@@ -357,7 +385,7 @@ export function SeekerProfileForm({
         <Card
           id="links"
           title="Links"
-          lead="Where your work lives. These show on your public portfolio."
+          lead="Where your work lives. These show on your public portfolio and CV."
         >
           <div className={two}>
             <Field
@@ -403,7 +431,19 @@ export function SeekerProfileForm({
                 maxLength={300}
               />
             </Field>
+            <Field id="xUrl" label="X" optional error={errors.xUrl?.[0]}>
+              <Input
+                id="xUrl"
+                name="xUrl"
+                type="url"
+                inputMode="url"
+                placeholder="https://x.com/"
+                defaultValue={profile?.xUrl ?? ""}
+                maxLength={300}
+              />
+            </Field>
           </div>
+          <ExtraLinks initial={profile?.links ?? []} error={errors.links?.[0]} />
         </Card>
 
         <Card

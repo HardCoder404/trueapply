@@ -1,0 +1,1 @@
+ALTER TABLE "seeker_profiles" DROP COLUMN "expected_lakhs";
