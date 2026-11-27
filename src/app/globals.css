@@ -264,6 +264,15 @@
   }
 }
 
+/* Backdrop of the signed-in pages: white on the left, a faint pink haze
+   gathering toward the bottom-right corner. Meant to be barely visible. */
+@utility smoke-backdrop {
+  background:
+    radial-gradient(38% 52% at 100% 100%, rgb(199 125 255 / 0.035), transparent),
+    radial-gradient(46% 62% at 100% 100%, rgb(255 154 213 / 0.04), transparent),
+    radial-gradient(76% 96% at 100% 100%, rgb(255 154 213 / 0.03), transparent);
+}
+
 /* Yellow highlight pill with a dashed outline (the "need more info" callout). */
 @utility highlight-pill {
   background-color: #ffbe0b;
