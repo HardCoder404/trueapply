@@ -110,7 +110,7 @@ export function seekerSteps({
 
 export function NextSteps({ steps }: { steps: Step[] }) {
   return (
-    <ol className="space-y-2">
+    <ol className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-2 *:min-w-0">
       {steps.map(({ icon: Icon, title, detail, href }) => (
         <li key={`${href}-${title}`}>
           <Link

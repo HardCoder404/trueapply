@@ -2,13 +2,16 @@ import { ArrowUp, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 // The coach, reachable from the dashboard: type a question or pick one, and
-// the coach page opens with it ready to send.
-export function CoachPrompt({ questions }: { questions: string[] }) {
+// the coach page opens with it ready to send. Styled for a dark panel.
+export function CoachPrompt({
+  questions,
+  className,
+}: {
+  questions: string[];
+  className?: string;
+}) {
   return (
-    <section
-      aria-labelledby="coach-heading"
-      className="ink-panel flex flex-col justify-center rounded-3xl p-5 sm:p-6"
-    >
+    <section aria-labelledby="coach-heading" className={className}>
       <p className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold">
         <Sparkles className="size-3.5" aria-hidden />
         Career coach
