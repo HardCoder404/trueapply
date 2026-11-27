@@ -21,6 +21,15 @@ import { realityThresholds, type ApplicationStage } from "@/lib/constants";
 import { isEmbedderLoaded } from "@/lib/ai/embeddings";
 import { inrToLakhs } from "@/lib/format";
 
+import {
+  authorshipBands,
+  average,
+  lastWeeks,
+  perWeek,
+  scoreDistribution,
+  stageCounts,
+} from "./overview";
+
 const hours = (from: Date, to: Date) => (to.getTime() - from.getTime()) / 36e5;
 const mean = (values: number[]) =>
   values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
@@ -166,7 +175,7 @@ export async function recruiterAnalytics(companyId: string) {
     .from(jobs)
     .where(eq(jobs.companyId, companyId));
 
-  const [companyJobs, apps, events, inviteRows] = await db.batch([
+  const [companyJobs, apps, events, inviteRows, graded] = await db.batch([
     db.query.jobs.findMany({
       where: eq(jobs.companyId, companyId),
       columns: {
@@ -202,6 +211,23 @@ export async function recruiterAnalytics(companyId: string) {
       where: eq(invites.companyId, companyId),
       columns: { status: true, jobId: true },
     }),
+    // Graded work on the company's own challenges. Live rounds are one
+    // candidate's extra reading and stay out of the picture of the pool.
+    db
+      .select({
+        score: submissions.score,
+        authorship: submissions.authorship,
+        submittedAt: submissions.submittedAt,
+      })
+      .from(submissions)
+      .innerJoin(challenges, eq(submissions.challengeId, challenges.id))
+      .where(
+        and(
+          inArray(challenges.jobId, companyJobIds),
+          eq(submissions.status, "evaluated"),
+          isNull(challenges.liveForUserId),
+        ),
+      ),
   ]);
   const jobIds = companyJobs.map((j) => j.id);
   if (!jobIds.length) return null;
@@ -246,11 +272,23 @@ export async function recruiterAnalytics(companyId: string) {
     };
   });
 
+  const weeks = lastWeeks(8);
+  const appliedPerWeek = perWeek(
+    apps.map((a) => a.appliedAt),
+    weeks,
+  );
+  const gradedPerWeek = perWeek(
+    graded.map((g) => g.submittedAt),
+    weeks,
+  );
+  const gradedScores = graded.map((g) => g.score).filter((s): s is number => s != null);
+
   return {
     totals: {
       roles: companyJobs.length,
       openRoles: companyJobs.filter((j) => j.status === "open").length,
       applicants: apps.length,
+      waiting: apps.filter((a) => a.status === "applied").length,
       responseRate: pct(responded.length, apps.length),
       meanResponseHours: mean(
         responded.map((a) => hours(a.appliedAt, a.firstResponseAt!)),
@@ -261,6 +299,20 @@ export async function recruiterAnalytics(companyId: string) {
       strongApplicants: quality.filter((s) => s >= 70).length,
     },
     funnel,
+    stages: stageCounts(apps.map((a) => a.status)),
+    weekly: weeks.map((week, index) => ({
+      ...week,
+      applications: appliedPerWeek[index],
+      graded: gradedPerWeek[index],
+    })),
+    work: {
+      graded: graded.length,
+      meanScore: average(gradedScores),
+      distribution: scoreDistribution(gradedScores),
+      authorship: authorshipBands(
+        graded.map((g) => g.authorship).filter((a): a is number => a != null),
+      ),
+    },
     invites: {
       sent: inviteRows.length,
       accepted: inviteRows.filter((i) => i.status === "accepted").length,

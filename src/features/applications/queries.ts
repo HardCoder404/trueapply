@@ -182,15 +182,6 @@ export async function countJobApplicants(jobId: string) {
   return total;
 }
 
-export async function countWaitingApplicants(companyId: string) {
-  const [{ total }] = await getDb()
-    .select({ total: count() })
-    .from(applications)
-    .innerJoin(jobs, eq(applications.jobId, jobs.id))
-    .where(and(eq(jobs.companyId, companyId), eq(applications.status, "applied")));
-  return total;
-}
-
 export const getCompanyApplication = cache(async (id: string, companyId: string) => {
   const [row] = await getDb()
     .select({ application: applications, jobTitle: jobs.title, jobId: jobs.id })
