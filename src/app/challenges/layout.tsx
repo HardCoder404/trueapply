@@ -16,7 +16,7 @@ export default function ChallengeLayout({ children }: { children: ReactNode }) {
       />
       <main
         id="main"
-        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-8 sm:px-8 sm:py-10"
+        className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-10"
       >
         {children}
       </main>

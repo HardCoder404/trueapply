@@ -12,7 +12,7 @@ type AppHeaderProps = {
 export function AppHeader({ area, links = [] }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between px-5 sm:px-8">
         <div className="flex shrink-0 items-center gap-3">
           <Wordmark />
           <span className="hidden rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground sm:inline">

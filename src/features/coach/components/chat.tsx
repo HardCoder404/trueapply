@@ -221,7 +221,10 @@ export function Chat({
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={onSubmit} className="sticky bottom-0 mt-8 bg-background pt-3 pb-2">
+      <form
+        onSubmit={onSubmit}
+        className="sticky bottom-0 mt-8 rounded-t-3xl bg-background/60 pt-3 pb-2 backdrop-blur-md"
+      >
         <div className="flex items-end gap-2 rounded-3xl border border-border bg-card p-2 shadow-lift focus-within:border-ring">
           <label htmlFor="coach-input" className="sr-only">
             Message the coach

@@ -20,7 +20,7 @@ export default function RecruiterLayout({ children }: { children: ReactNode }) {
       />
       <main
         id="main"
-        className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-10 sm:px-8"
+        className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 py-10 sm:px-8"
       >
         {children}
       </main>
