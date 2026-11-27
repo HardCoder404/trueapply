@@ -35,17 +35,20 @@ type ChatProps = {
   conversationId: string | null;
   initialMessages: ChatMessage[];
   remaining: number;
+  // A question carried over from the dashboard, ready to send.
+  initialDraft?: string;
 };
 
 export function Chat({
   conversationId: initialConversationId,
   initialMessages,
   remaining,
+  initialDraft = "",
 }: ChatProps) {
   const { addConversation, touchConversation } = useCoachStore();
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(initialDraft);
   const [streaming, setStreaming] = useState<{
     content: string;
     status: string | null;

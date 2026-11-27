@@ -18,9 +18,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-async function NewConversation() {
+type CoachPageProps = PageProps<"/seeker/coach">;
+
+async function NewConversation({ searchParams }: Pick<CoachPageProps, "searchParams">) {
   await connection();
   const account = await requireRole("seeker");
+  const asked = (await searchParams).q;
   const [conversations, used] = await Promise.all([
     listConversations(account.id),
     countMessagesToday(account.id),
@@ -39,12 +42,13 @@ async function NewConversation() {
         conversationId={null}
         initialMessages={[]}
         remaining={Math.max(0, dailyMessageLimit - used)}
+        initialDraft={typeof asked === "string" ? asked.trim().slice(0, 300) : ""}
       />
     </CoachShell>
   );
 }
 
-export default function CoachPage() {
+export default function CoachPage({ searchParams }: CoachPageProps) {
   return (
     <div className="space-y-8">
       <div>
@@ -54,7 +58,7 @@ export default function CoachPage() {
         </h1>
       </div>
       <Suspense fallback={<DashboardSkeleton />}>
-        <NewConversation />
+        <NewConversation searchParams={searchParams} />
       </Suspense>
     </div>
   );
