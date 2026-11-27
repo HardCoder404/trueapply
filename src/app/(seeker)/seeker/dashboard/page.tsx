@@ -4,32 +4,49 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { BarList } from "@/components/charts/bar-list";
+import { ChartEmpty, ChartPanel } from "@/components/charts/chart-panel";
+import { DonutChart } from "@/components/charts/donut-chart";
+import { MeterList } from "@/components/charts/meter-list";
+import { SegmentedBar } from "@/components/charts/segmented-bar";
+import { StatBand } from "@/components/charts/stat-band";
+import { TrendChart } from "@/components/charts/trend-chart";
+import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StageBadge } from "@/features/applications/components/stage-badge";
+import {
+  attemptOutcomes,
+  average,
+  stageColors,
+  stageCounts,
+  standingLabel,
+} from "@/features/analytics/overview";
+import { seekerInsights } from "@/features/analytics/queries";
+import { StageBadge, stageLabels } from "@/features/applications/components/stage-badge";
 import { listSeekerApplications } from "@/features/applications/queries";
 import { ProfileCompletion } from "@/features/auth/components/profile-completion";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import { requireRole } from "@/features/auth/queries";
+import { AiTag } from "@/features/challenges/components/ai-tag";
 import {
   submissionHref,
   submissionStatusCopy,
 } from "@/features/challenges/components/challenge-card";
-import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
-import { listUserSkillScores, listUserSubmissions } from "@/features/challenges/queries";
+import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { countPendingInvites } from "@/features/talent/queries";
 import { experienceLevelLabels } from "@/lib/constants";
+import { formatDay, formatHours } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   robots: { index: false },
 };
 
-const label = "h-7 px-3 font-semibold";
-const list =
-  "mt-4 divide-y divide-border rounded-3xl border border-border bg-card shadow-soft";
+const more =
+  "tap-target text-sm font-medium text-primary underline-offset-4 hover:underline";
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 async function SeekerDashboard() {
   await connection();
@@ -37,17 +54,32 @@ async function SeekerDashboard() {
   const profile = account.seekerProfile;
   const completion = seekerCompletion(profile);
   const firstName = account.name.split(" ")[0];
-  const [scores, recent, applications, pendingInvites] = await Promise.all([
+  const [scores, attempts, applications, pendingInvites, insights] = await Promise.all([
     listUserSkillScores(account.id),
-    listUserSubmissions(account.id, 5),
+    listUserAttempts(account.id),
     listSeekerApplications(account.id),
     countPendingInvites(account.id),
+    seekerInsights(account.id),
   ]);
 
+  // Oldest first, the way the line reads.
+  const graded = attempts
+    .filter((attempt) => attempt.status === "evaluated" && attempt.score != null)
+    .reverse();
+  const authorship = graded.flatMap((attempt) =>
+    attempt.authorship == null ? [] : [attempt.authorship],
+  );
+  const best = scores[0];
+  const standing = new Map(insights.percentiles.map((p) => [p.skill.toLowerCase(), p]));
+  const claims = (profile?.skills ?? []).filter(
+    (skill) => !scores.some((score) => score.skill.toLowerCase() === skill.toLowerCase()),
+  );
+  const { responseRate, medianResponseHours } = insights.applications;
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <div>
-        <Badge className={label}>Welcome back</Badge>
+        <Badge className="h-7 px-3 font-semibold">Welcome back</Badge>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
           Hi, <span className="text-gradient-hero">{firstName}</span>.
         </h1>
@@ -83,117 +115,297 @@ async function SeekerDashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <ProfileCompletion completion={completion} />
+      <StatBand
+        label="Your numbers"
+        stats={[
+          {
+            label: "Verified skills",
+            value: scores.length,
+            hint: best
+              ? `Best: ${best.skill} at ${best.score}`
+              : "A graded challenge verifies one",
+          },
+          {
+            label: "Average verified score",
+            value: average(scores.map((score) => score.score)) ?? "—",
+            hint: scores.length
+              ? "What companies see in the talent pool"
+              : "Appears with your first score",
+          },
+          {
+            label: "Authorship",
+            value: average(authorship) ?? "—",
+            hint: authorship.length
+              ? `Across ${plural(authorship.length, "explain-your-code round")}`
+              : "From the round after each challenge",
+          },
+          {
+            label: "Applications",
+            value: applications.length,
+            hint: applications.length
+              ? `${responseRate ?? 0}% got a reply`
+              : "None sent yet",
+          },
+        ]}
+      />
 
-        <section
-          aria-labelledby="skills-heading"
-          className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1.55fr_1fr]">
+        <ChartPanel
+          id="scores-heading"
+          title="Scores over time"
+          action={
+            <Link href="/seeker/insights" className={more}>
+              Insights
+            </Link>
+          }
+          note={
+            graded.length > 0 &&
+            "Every graded attempt, oldest first. The verified score is the code score scaled by authorship, and it is the one that ranks."
+          }
         >
-          <div className="flex items-center justify-between gap-4">
-            <Badge asChild className={label}>
-              <h2 id="skills-heading">Skills</h2>
-            </Badge>
-            {profile?.experienceLevel && (
+          {graded.length ? (
+            <TrendChart
+              title="Verified and code score for each graded attempt"
+              max={100}
+              points={graded.map((attempt) => {
+                const day = formatDay(attempt.submittedAt ?? attempt.startedAt);
+                return {
+                  label: day,
+                  title: attempt.title,
+                  note: `${attempt.skill} · ${day}`,
+                };
+              })}
+              series={[
+                {
+                  name: "Verified score",
+                  color: "var(--chart-1)",
+                  values: graded.map((attempt) => attempt.score ?? 0),
+                },
+                {
+                  name: "Code score",
+                  color: "var(--chart-2)",
+                  values: graded.map(
+                    (attempt) => attempt.codeScore ?? attempt.score ?? 0,
+                  ),
+                },
+              ]}
+            />
+          ) : (
+            <ChartEmpty>
+              No graded challenge yet. Take one for a role you like and the line starts
+              here.
+            </ChartEmpty>
+          )}
+        </ChartPanel>
+
+        <ChartPanel
+          id="stages-heading"
+          title="Applications by stage"
+          centered
+          note={
+            !applications.length
+              ? "Finish a role's challenge, then apply with the score. Each application shows up here by stage."
+              : responseRate
+                ? `${responseRate}% got a reply${medianResponseHours == null ? "" : `, half of them within ${formatHours(medianResponseHours)}`}.`
+                : "No company has replied yet. Each has seven days before it is marked a slow responder."
+          }
+        >
+          <DonutChart
+            title="Applications by stage"
+            unit={["application", "applications"]}
+            segments={stageCounts(applications.map((a) => a.status)).map(
+              ({ stage, count }) => ({
+                label: stageLabels[stage],
+                value: count,
+                color: stageColors[stage],
+              }),
+            )}
+          />
+        </ChartPanel>
+      </div>
+
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
+        <ChartPanel
+          id="skills-heading"
+          title="Verified skills"
+          action={
+            profile?.experienceLevel && (
               <Badge variant="secondary">
                 {experienceLevelLabels[profile.experienceLevel]}
               </Badge>
-            )}
-          </div>
-          <div className="mt-5">
-            <SkillScoreList scores={scores} claimed={profile?.skills ?? []} />
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Filled badges are verified by graded challenges. Outlined ones are still
-            claims.
-          </p>
-        </section>
+            )
+          }
+          note={
+            scores.length > 0 &&
+            "Scores come from graded challenges. Beside each is where you stand among everyone verified in that skill."
+          }
+        >
+          {scores.length ? (
+            <MeterList
+              rows={scores.map((score) => {
+                return {
+                  id: score.id,
+                  label: (
+                    <>
+                      <span className="truncate">{score.skill}</span>
+                      {score.mode === "ai_allowed" && <AiTag />}
+                    </>
+                  ),
+                  value: score.score,
+                  detail: standingLabel(standing.get(score.skill.toLowerCase())),
+                };
+              })}
+            />
+          ) : (
+            <ChartEmpty>
+              Nothing verified yet. Each graded challenge turns one claimed skill into a
+              score.
+            </ChartEmpty>
+          )}
+          {claims.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+              <span className="text-xs font-medium text-muted-foreground">
+                Still claims
+              </span>
+              {claims.map((skill) => (
+                <Badge
+                  key={skill}
+                  variant="outline"
+                  className="font-medium text-muted-foreground"
+                >
+                  {skill}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </ChartPanel>
+
+        <ChartPanel
+          id="demand-heading"
+          title="Demand for your skills"
+          note={
+            insights.demand.length > 0 &&
+            "Open roles on TrueApply that ask for each verified skill, with the median of their salary bands."
+          }
+        >
+          {insights.demand.length ? (
+            <BarList
+              rows={insights.demand.slice(0, 5).map((demand) => ({
+                label:
+                  scores.find((score) => score.skill.toLowerCase() === demand.skill)
+                    ?.skill ?? demand.skill,
+                value: demand.openings,
+                detail: `median ₹${demand.medianLakhs}L`,
+              }))}
+              unit={["role", "roles"]}
+            />
+          ) : (
+            <ChartEmpty>
+              {scores.length
+                ? "No open role asks for your verified skills right now."
+                : "Verify a skill and this shows how many open roles ask for it and what they pay."}
+            </ChartEmpty>
+          )}
+        </ChartPanel>
       </div>
 
-      {applications.length > 0 && (
-        <section aria-labelledby="applications-heading">
-          <div className="flex items-center justify-between gap-4">
-            <Badge asChild className={label}>
-              <h2 id="applications-heading">Applications</h2>
-            </Badge>
-            <Link
-              href="/seeker/applications"
-              className="tap-target text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Track all
-            </Link>
-          </div>
-          <ul className={list}>
-            {applications.slice(0, 4).map((application) => (
-              <li key={application.id} className="flex items-center gap-4 p-4 sm:px-5">
-                <CompanyMark
-                  name={application.job.company.name}
-                  className="size-10 text-base"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold tracking-tight">
-                    {application.job.title}
-                  </p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {application.job.company.name}
-                  </p>
-                </div>
-                <StageBadge stage={application.status} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+        <ChartPanel id="challenges-heading" title="Challenges">
+          {attempts.length ? (
+            <>
+              <SegmentedBar
+                title="Your attempts"
+                segments={attemptOutcomes(attempts.map((attempt) => attempt.status))}
+              />
+              <ul className="mt-5 divide-y divide-border border-t border-border">
+                {attempts.slice(0, 5).map((attempt) => (
+                  <li
+                    key={attempt.id}
+                    className="flex items-center justify-between gap-4 py-3.5 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold tracking-tight">
+                        <Link
+                          href={submissionHref(attempt.challengeId, attempt.status)}
+                          className="tap-target transition-colors hover:text-primary"
+                        >
+                          {attempt.title}
+                        </Link>
+                      </p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {attempt.jobTitle} · {attempt.skill}
+                        {attempt.live && " · live round"}
+                      </p>
+                    </div>
+                    {attempt.status === "evaluated" ? (
+                      <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
+                        {attempt.score}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          {" "}
+                          / 100
+                        </span>
+                      </span>
+                    ) : (
+                      <Badge
+                        variant={attempt.status === "failed" ? "outline" : "warning"}
+                      >
+                        {submissionStatusCopy[attempt.status]}
+                      </Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <ChartEmpty>
+              You have not started a challenge. Open a role and its challenges are one
+              click away.
+            </ChartEmpty>
+          )}
+        </ChartPanel>
 
-      {recent.length > 0 && (
-        <section aria-labelledby="recent-heading">
-          <Badge asChild className={label}>
-            <h2 id="recent-heading">Recent challenges</h2>
-          </Badge>
-          <ul className={list}>
-            {recent.map((submission) => (
-              <li
-                key={submission.id}
-                className="flex items-center justify-between gap-4 p-4 sm:px-5"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-bold tracking-tight">
-                    <Link
-                      href={submissionHref(submission.challengeId, submission.status)}
-                      className="tap-target transition-colors hover:text-primary"
-                    >
-                      {submission.challenge.title}
-                    </Link>
-                  </p>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {submission.challenge.job.title} · {submission.challenge.skill}
-                  </p>
-                </div>
-                {submission.status === "evaluated" ? (
-                  <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
-                    {submission.score}
-                    <span className="text-sm font-normal text-muted-foreground">
-                      {" "}
-                      / 100
-                    </span>
-                  </span>
-                ) : (
-                  <Badge variant={submission.status === "failed" ? "outline" : "warning"}>
-                    {submissionStatusCopy[submission.status]}
-                  </Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        <div className="space-y-4">
+          <ProfileCompletion completion={completion} />
+          {applications.length > 0 && (
+            <ChartPanel
+              id="applications-heading"
+              title="Latest applications"
+              action={
+                <Link href="/seeker/applications" className={more}>
+                  Track all
+                </Link>
+              }
+            >
+              <ul className="-my-3 divide-y divide-border">
+                {applications.slice(0, 4).map((application) => (
+                  <li key={application.id} className="flex items-center gap-3 py-3">
+                    <CompanyMark
+                      name={application.job.company.name}
+                      className="size-9 text-sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold tracking-tight">
+                        {application.job.title}
+                      </p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {application.job.company.name}
+                      </p>
+                    </div>
+                    <StageBadge stage={application.status} />
+                  </li>
+                ))}
+              </ul>
+            </ChartPanel>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function SeekerDashboardPage() {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<OverviewSkeleton />}>
       <SeekerDashboard />
     </Suspense>
   );

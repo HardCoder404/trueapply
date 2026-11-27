@@ -137,7 +137,7 @@ async function Insights() {
                 value: d.openings,
                 detail: `median ₹${d.medianLakhs}L`,
               }))}
-              unit={data.demand.some((d) => d.openings !== 1) ? " roles" : " role"}
+              unit={["role", "roles"]}
             />
           </div>
           <p className="mt-3 text-xs text-muted-foreground">

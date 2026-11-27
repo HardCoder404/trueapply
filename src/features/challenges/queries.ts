@@ -1,9 +1,10 @@
 import { cache } from "react";
-import { and, asc, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
 import {
   challenges,
+  jobs,
   skillScores,
   submissionSnapshots,
   submissions,
@@ -174,6 +175,32 @@ export async function listUserSubmissions(userId: string, limit = 10) {
     orderBy: [desc(submissions.startedAt)],
     limit,
   });
+}
+
+// Every attempt with its scores and none of its code, newest first: light
+// enough for the dashboard to chart all of them.
+export function listUserAttempts(userId: string) {
+  return getDb()
+    .select({
+      id: submissions.id,
+      challengeId: submissions.challengeId,
+      status: submissions.status,
+      score: submissions.score,
+      codeScore: submissions.codeScore,
+      authorship: submissions.authorship,
+      startedAt: submissions.startedAt,
+      submittedAt: submissions.submittedAt,
+      title: challenges.title,
+      skill: challenges.skill,
+      live: sql<boolean>`${challenges.liveForUserId} is not null`,
+      jobTitle: jobs.title,
+    })
+    .from(submissions)
+    .innerJoin(challenges, eq(submissions.challengeId, challenges.id))
+    .innerJoin(jobs, eq(challenges.jobId, jobs.id))
+    .where(eq(submissions.userId, userId))
+    .orderBy(desc(submissions.startedAt))
+    .limit(200);
 }
 
 export async function listUserSkillScores(userId: string) {
