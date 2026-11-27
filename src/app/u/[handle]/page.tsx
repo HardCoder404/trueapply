@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
+import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { getCachedPortfolio } from "@/features/challenges/cache";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
@@ -48,8 +50,12 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
             {portfolio.name.trim().charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
               {portfolio.name}
+              {isVerifiedPerson(
+                portfolio.emailVerified,
+                portfolio.skillScores.length,
+              ) && <VerifiedTick className="size-7 sm:size-8" />}
             </h1>
             {profile?.headline && (
               <p className="mt-1 text-lg text-muted-foreground">{profile.headline}</p>

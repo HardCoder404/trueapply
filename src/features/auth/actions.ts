@@ -86,6 +86,7 @@ export async function completeOnboarding(
     name: data.name,
     handle: `${slugify(data.name)}-${id.slice(0, 6)}`,
     role: data.role,
+    emailVerified: clerkUser.primaryEmailAddress?.verification?.status === "verified",
   };
 
   if (data.role === "seeker") {

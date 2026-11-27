@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
+import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
@@ -73,7 +75,12 @@ async function Invites() {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <h2 className="font-bold tracking-tight">
+                  <h2 className="flex items-center gap-1.5 font-bold tracking-tight">
+                    {revealed &&
+                      isVerifiedPerson(
+                        invite.user.emailVerified,
+                        invite.user.skillScores.length,
+                      ) && <VerifiedTick className="order-last size-5" />}
                     {revealed ? (
                       invite.user.handle ? (
                         <Link

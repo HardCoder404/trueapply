@@ -71,6 +71,13 @@
       "when": 1795700402792,
       "tag": "0009_ai_track_live_round",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795766306712,
+      "tag": "0010_email_verified",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
+import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
@@ -80,7 +82,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                 <div className="flex min-w-0 items-center gap-3">
                   <Initials name={user.name} />
                   <div className="min-w-0">
-                    <h2 className="font-bold tracking-tight">
+                    <h2 className="flex items-center gap-1.5 font-bold tracking-tight">
                       {user.handle ? (
                         <Link
                           href={`/u/${user.handle}`}
@@ -90,6 +92,9 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         </Link>
                       ) : (
                         user.name
+                      )}
+                      {isVerifiedPerson(user.emailVerified, user.skillScores.length) && (
+                        <VerifiedTick className="size-5" />
                       )}
                     </h2>
                     {user.seekerProfile?.headline && (

@@ -126,8 +126,11 @@ export async function listJobSubmissions(jobId: string) {
         },
       },
       user: {
-        columns: { id: true, name: true, handle: true },
-        with: { seekerProfile: { columns: { headline: true, resumeUrl: true } } },
+        columns: { id: true, name: true, handle: true, emailVerified: true },
+        with: {
+          seekerProfile: { columns: { headline: true, resumeUrl: true } },
+          skillScores: { columns: { id: true }, limit: 1 },
+        },
       },
       snapshots: {
         columns: { chars: true, takenAt: true },

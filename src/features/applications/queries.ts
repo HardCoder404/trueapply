@@ -134,7 +134,7 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
     where: and(...conditions),
     with: {
       user: {
-        columns: { id: true, name: true, handle: true },
+        columns: { id: true, name: true, handle: true, emailVerified: true },
         with: {
           seekerProfile: {
             columns: {
@@ -145,6 +145,7 @@ export async function listJobApplicants(jobId: string, filters: ApplicantFilters
               resumeUrl: true,
             },
           },
+          skillScores: { columns: { id: true }, limit: 1 },
         },
       },
     },

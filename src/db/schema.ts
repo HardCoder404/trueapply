@@ -61,6 +61,9 @@ export const users = pgTable(
     name: text("name").notNull(),
     handle: text("handle"),
     role: userRoleEnum("role").notNull(),
+    // Copied from Clerk (primary email confirmed) so pages that never call
+    // Clerk can still decide whether to show the verified tick.
+    emailVerified: boolean("email_verified").default(false).notNull(),
     ...timestamps,
   },
   (table) => [

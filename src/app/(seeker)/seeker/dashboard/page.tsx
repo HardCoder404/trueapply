@@ -1,9 +1,10 @@
 import { currentUser } from "@clerk/nextjs/server";
+import { eq } from "drizzle-orm";
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 
 import { ChartEmpty, ChartPanel } from "@/components/charts/chart-panel";
@@ -12,8 +13,11 @@ import { StatBand } from "@/components/charts/stat-band";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { VerifiedTick } from "@/components/layout/verified-tick";
+import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getDb } from "@/db";
+import { users } from "@/db/schema";
 import {
   attemptOutcomes,
   average,
@@ -76,9 +80,16 @@ async function SeekerDashboard() {
   const photo = clerkUser?.hasImage ? clerkUser.imageUrl : null;
   // The tick means two things were checked: the email was confirmed at sign-in
   // and at least one skill was proven in a graded challenge.
-  const verified =
-    clerkUser?.primaryEmailAddress?.verification?.status === "verified" &&
-    scores.length > 0;
+  const emailVerified =
+    clerkUser?.primaryEmailAddress?.verification?.status === "verified";
+  const verified = isVerifiedPerson(emailVerified, scores.length);
+  // Pages that show this person to others read the stored copy, so keep it in
+  // step with Clerk whenever the two differ.
+  if (clerkUser && emailVerified !== account.emailVerified) {
+    after(() =>
+      getDb().update(users).set({ emailVerified }).where(eq(users.id, account.id)),
+    );
+  }
 
   // Oldest first, the way the line reads.
   const graded = attempts
@@ -173,12 +184,7 @@ async function SeekerDashboard() {
                 <span>
                   Hi, <span className="text-gradient">{firstName}</span>.
                 </span>
-                {verified && (
-                  <VerifiedTick
-                    title="Verified: confirmed email and at least one skill proven in a graded challenge"
-                    className="size-7 sm:size-8"
-                  />
-                )}
+                {verified && <VerifiedTick className="size-7 sm:size-8" />}
               </h1>
             </div>
           </div>

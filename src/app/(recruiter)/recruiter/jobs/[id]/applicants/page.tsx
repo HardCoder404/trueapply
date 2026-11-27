@@ -6,6 +6,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
+import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -181,7 +183,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                   <Initials name={application.user.name} className="hidden sm:grid" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      <h2 className="text-lg font-bold tracking-tight">
+                      <h2 className="flex items-center gap-1.5 text-lg font-bold tracking-tight">
                         {application.user.handle ? (
                           <Link
                             href={`/u/${application.user.handle}`}
@@ -192,6 +194,10 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
                         ) : (
                           application.user.name
                         )}
+                        {isVerifiedPerson(
+                          application.user.emailVerified,
+                          application.user.skillScores.length,
+                        ) && <VerifiedTick className="size-5" />}
                       </h2>
                       <StageBadge stage={application.status} className="h-7 px-3" />
                       {stale && (

@@ -59,8 +59,9 @@ if (!seekerClerk || !recruiterClerk) {
 async function insertUser(clerkUser, role, name) {
   const id = randomUUID();
   const email = clerkUser.emailAddresses[0].emailAddress;
-  await sql`insert into users (id, clerk_id, email, name, handle, role)
-    values (${id}, ${clerkUser.id}, ${email}, ${name}, ${`${slugify(name)}-${id.slice(0, 6)}`}, ${role})`;
+  const emailVerified = clerkUser.primaryEmailAddress?.verification?.status === "verified";
+  await sql`insert into users (id, clerk_id, email, name, handle, role, email_verified)
+    values (${id}, ${clerkUser.id}, ${email}, ${name}, ${`${slugify(name)}-${id.slice(0, 6)}`}, ${role}, ${emailVerified})`;
   return id;
 }
 

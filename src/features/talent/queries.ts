@@ -194,7 +194,7 @@ export async function listCompanyInvites(companyId: string) {
     with: {
       job: { columns: { id: true, title: true, slug: true } },
       user: {
-        columns: { id: true, name: true, handle: true },
+        columns: { id: true, name: true, handle: true, emailVerified: true },
         with: {
           seekerProfile: { columns: { experienceLevel: true, location: true } },
           skillScores: { orderBy: [desc(skillScores.score)] },

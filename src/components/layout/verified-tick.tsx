@@ -1,13 +1,14 @@
+import { verifiedTitle } from "@/features/auth/verified";
 import { cn } from "@/lib/utils";
 
 // The familiar verified badge: a scalloped blue seal with a white tick. The
 // seal outline is the one lucide ships as badge-check, filled instead of
 // stroked.
 export function VerifiedTick({
-  title,
+  title = verifiedTitle,
   className,
 }: {
-  title: string;
+  title?: string;
   className?: string;
 }) {
   return (
