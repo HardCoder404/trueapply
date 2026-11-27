@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
-import { PageHeader } from "@/components/layout/page-header";
+import { BackLink } from "@/components/layout/page-header";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerSettingsView } from "@/features/settings/components/seeker-settings-view";
 
@@ -33,15 +33,16 @@ async function Settings() {
 export default function SeekerSettingsPage() {
   return (
     <div className="space-y-8">
-      <PageHeader
-        eyebrow="Settings"
-        title={
-          <>
-            Privacy, email and <span className="text-gradient-hero">account</span>.
-          </>
-        }
-        description="Who can find you, which emails reach you and how you sign in. What your profile says is edited on your profile."
-      />
+      <div>
+        <BackLink href="/seeker/profile">Your profile</BackLink>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          Privacy, email and <span className="text-gradient-hero">account</span>.
+        </h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          Who can find you, which emails reach you and how you sign in. What your profile
+          says is edited on your profile.
+        </p>
+      </div>
       <Suspense fallback={<DashboardSkeleton />}>
         <Settings />
       </Suspense>

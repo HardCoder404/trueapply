@@ -1,8 +1,6 @@
 import { ArrowUpRight, Globe, Printer, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import { Eyebrow } from "@/components/layout/page-header";
-
 import { AccountCard } from "./account-card";
 import { SeekerPreferencesForm } from "./seeker-preferences-form";
 
@@ -48,7 +46,8 @@ function PageLink({
 }
 
 // Settings for a seeker: the choices they save on the left, the account and
-// the pages those choices affect on the right.
+// the pages those choices affect on the right. Both columns stretch to the
+// same height, so neither ends early.
 export function SeekerSettingsView({
   email,
   emailVerified,
@@ -58,7 +57,7 @@ export function SeekerSettingsView({
   emailInvites,
 }: SeekerSettingsViewProps) {
   return (
-    <div className="grid gap-4 *:min-w-0 lg:grid-cols-12 lg:gap-5">
+    <div className="grid gap-5 *:min-w-0 lg:grid-cols-12">
       <div className="lg:col-span-7">
         <SeekerPreferencesForm
           discoverable={discoverable}
@@ -67,16 +66,19 @@ export function SeekerSettingsView({
         />
       </div>
 
-      <div className="space-y-4 lg:col-span-5 lg:space-y-5">
+      <div className="flex flex-col gap-5 lg:col-span-5">
         <AccountCard email={email} emailVerified={emailVerified} />
 
         <section
           aria-labelledby="pages-heading"
-          className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
+          className="flex-1 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7"
         >
-          <Eyebrow as="h2" id="pages-heading">
+          <h2 id="pages-heading" className="text-lg font-bold tracking-tight">
             Your pages
-          </Eyebrow>
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            What these settings change, one tap away.
+          </p>
           <ul className="mt-5 divide-y divide-border">
             <PageLink
               href="/seeker/profile"

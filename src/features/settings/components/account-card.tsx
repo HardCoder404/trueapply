@@ -24,12 +24,12 @@ export function AccountCard({
     >
       <h2
         id="account-heading"
-        className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold"
+        className="flex items-center gap-2 text-lg font-bold tracking-tight"
       >
-        <ShieldCheck className="size-3.5" aria-hidden />
+        <ShieldCheck className="size-4.5 text-white/70" aria-hidden />
         Account
       </h2>
-      <p className="mt-5 text-sm text-white/60">Signed in as</p>
+      <p className="mt-4 text-sm text-white/60">Signed in as</p>
       <p className="truncate text-lg font-semibold">{email}</p>
       <p className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80">
         {emailVerified ? "Email confirmed" : "Email not confirmed yet"}
