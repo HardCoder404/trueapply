@@ -1,5 +1,7 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { currentUser } from "@clerk/nextjs/server";
+import { ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -58,13 +60,24 @@ async function SeekerDashboard() {
   const profile = account.seekerProfile;
   const completion = seekerCompletion(profile);
   const firstName = account.name.split(" ")[0];
-  const [scores, attempts, applications, pendingInvites, insights] = await Promise.all([
-    listUserSkillScores(account.id),
-    listUserAttempts(account.id),
-    listSeekerApplications(account.id),
-    countPendingInvites(account.id),
-    seekerInsights(account.id),
-  ]);
+  const [scores, attempts, applications, pendingInvites, insights, clerkUser] =
+    await Promise.all([
+      listUserSkillScores(account.id),
+      listUserAttempts(account.id),
+      listSeekerApplications(account.id),
+      countPendingInvites(account.id),
+      seekerInsights(account.id),
+      currentUser(),
+    ]);
+
+  // Clerk hands out a generated avatar when nobody uploaded one; the initial
+  // reads better than that.
+  const photo = clerkUser?.hasImage ? clerkUser.imageUrl : null;
+  // The tick means two things were checked: the email was confirmed at sign-in
+  // and at least one skill was proven in a graded challenge.
+  const verified =
+    clerkUser?.primaryEmailAddress?.verification?.status === "verified" &&
+    scores.length > 0;
 
   // Oldest first, the way the line reads.
   const graded = attempts
@@ -139,14 +152,35 @@ async function SeekerDashboard() {
                   strokeDasharray={`${completion.percent} 100`}
                 />
               </svg>
-              <span className="text-xl font-bold sm:text-2xl">
-                {firstName.charAt(0).toUpperCase()}
-              </span>
+              {photo ? (
+                <Image
+                  src={photo}
+                  alt=""
+                  width={80}
+                  height={80}
+                  className="absolute inset-1.5 size-[calc(100%-0.75rem)] rounded-full object-cover"
+                />
+              ) : (
+                <span className="text-xl font-bold sm:text-2xl">
+                  {firstName.charAt(0).toUpperCase()}
+                </span>
+              )}
             </Link>
             <div className="min-w-0">
               <p className="text-sm font-medium text-white/60">Welcome back</p>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Hi, <span className="text-gradient">{firstName}</span>.
+              <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
+                <span>
+                  Hi, <span className="text-gradient">{firstName}</span>.
+                </span>
+                {verified && (
+                  <span
+                    title="Verified: confirmed email and at least one skill proven in a graded challenge"
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-sky-500 sm:size-7"
+                  >
+                    <Check className="size-4 text-white" strokeWidth={3.5} aria-hidden />
+                    <span className="sr-only">Verified</span>
+                  </span>
+                )}
               </h1>
             </div>
           </div>
