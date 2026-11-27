@@ -1,12 +1,18 @@
 import {
   ArrowRight,
   BadgeCheck,
+  Building2,
   Compass,
+  FilePlus2,
   MailOpen,
   MessagesSquare,
+  Reply,
+  Rocket,
   Send,
+  Share2,
   Timer,
   UserRound,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -122,6 +128,101 @@ export function seekerSteps({
       title: "Browse open roles",
       detail: "You are caught up. See what is new.",
       href: "/jobs",
+    });
+  }
+  return steps.slice(0, 4);
+}
+
+type Role = {
+  id: string;
+  title: string;
+  status: string;
+  applicants: number;
+  waiting: number;
+  invites: number;
+};
+
+// The recruiter's version, most pressing first: applicants still waiting for a
+// first response, drafts never published, open roles nobody has reached yet,
+// then the company profile.
+export function recruiterSteps({
+  roles,
+  completion,
+}: {
+  roles: Role[];
+  completion: { percent: number; missing: string[] };
+}) {
+  const steps: Step[] = [];
+  const plural = (count: number, word: string) =>
+    `${count} ${word}${count === 1 ? "" : "s"}`;
+
+  for (const role of roles) {
+    if (role.waiting) {
+      steps.push({
+        icon: Reply,
+        tone: orange,
+        title: `Answer ${plural(role.waiting, "applicant")}`,
+        detail: `${role.title} · waiting for a first response`,
+        href: `/recruiter/jobs/${role.id}/applicants`,
+      });
+    }
+  }
+  if (!roles.length) {
+    steps.push({
+      icon: FilePlus2,
+      tone: blue,
+      title: "Post your first role",
+      detail: "It is scored for realness before it goes live",
+      href: "/recruiter/jobs/new",
+    });
+  }
+  for (const role of roles) {
+    if (role.status === "draft") {
+      steps.push({
+        icon: Rocket,
+        tone: violet,
+        title: `Publish ${role.title}`,
+        detail: "Still a draft, candidates cannot see it",
+        href: `/recruiter/jobs/${role.id}`,
+      });
+    }
+  }
+  for (const role of roles) {
+    if (role.status !== "open" || role.applicants) continue;
+    steps.push(
+      role.invites
+        ? {
+            icon: Share2,
+            tone: green,
+            title: `Share ${role.title}`,
+            detail: "No applicants yet · open the role for its public link",
+            href: `/recruiter/jobs/${role.id}`,
+          }
+        : {
+            icon: Users,
+            tone: blue,
+            title: `Invite talent to ${role.title}`,
+            detail: "No applicants yet · see who already proved the skills",
+            href: `/recruiter/jobs/${role.id}/matches`,
+          },
+    );
+  }
+  if (completion.percent < 100) {
+    steps.push({
+      icon: Building2,
+      tone: violet,
+      title: `Finish your company profile, ${completion.percent}% done`,
+      detail: `Missing: ${completion.missing.join(", ")}`,
+      href: "/recruiter/settings",
+    });
+  }
+  if (!steps.length) {
+    steps.push({
+      icon: Compass,
+      tone: blue,
+      title: "Browse the talent pool",
+      detail: "You are caught up. See who proved their skills this week.",
+      href: "/recruiter/talent",
     });
   }
   return steps.slice(0, 4);

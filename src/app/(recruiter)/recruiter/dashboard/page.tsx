@@ -1,67 +1,54 @@
-import { BadgeCheck, Briefcase, ChartColumn, FilePlus2, Users } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { BarList } from "@/components/charts/bar-list";
 import { ChartEmpty, ChartPanel } from "@/components/charts/chart-panel";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { DonutChart } from "@/components/charts/donut-chart";
 import { SegmentedBar } from "@/components/charts/segmented-bar";
 import { StatBand } from "@/components/charts/stat-band";
 import { TrendChart } from "@/components/charts/trend-chart";
+import { CompletionRing } from "@/components/layout/completion-ring";
 import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
+import { VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { NextSteps, recruiterSteps } from "@/features/analytics/components/next-steps";
 import { stageColors } from "@/features/analytics/overview";
 import { recruiterAnalytics } from "@/features/analytics/queries";
 import { stageLabels } from "@/features/applications/components/stage-badge";
-import { ProfileCompletion } from "@/features/auth/components/profile-completion";
 import { recruiterCompletion } from "@/features/auth/profile-completion";
 import { requireRole } from "@/features/auth/queries";
-import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { formatHours } from "@/lib/format";
-
-import { Eyebrow } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   robots: { index: false },
 };
 
-const shortcuts = [
-  {
-    href: "/recruiter/jobs/new",
-    title: "Post a role",
-    hint: "Scored before it goes live",
-    icon: FilePlus2,
-    tone: "from-[#9ab8ff] to-[#3d6dff]",
-  },
-  {
-    href: "/recruiter/jobs",
-    title: "Manage roles",
-    hint: "Applicants, briefs and scores",
-    icon: Briefcase,
-    tone: "from-[#d4a9ff] to-[#8b4dff]",
-  },
-  {
-    href: "/recruiter/talent",
-    title: "Browse talent",
-    hint: "People who proved their skills",
-    icon: Users,
-    tone: "from-[#ffd29a] to-[#ff9a3d]",
-  },
-  {
-    href: "/recruiter/analytics",
-    title: "Analytics",
-    hint: "Response time and conversion",
-    icon: ChartColumn,
-    tone: "from-[#9af0c4] to-[#1fb56f]",
-  },
-];
-
 const more =
   "tap-target text-sm font-medium text-primary underline-offset-4 hover:underline";
+
+// A secondary action on the dark header.
+const onInk =
+  "inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold transition-colors hover:bg-white/10";
+
+// Role, then four counts and the average score. Phones keep the role and its
+// applicants; the rest joins from the lg breakpoint.
+const roleGrid =
+  "grid-cols-[minmax(0,1fr)_auto] gap-x-6 lg:grid-cols-[minmax(0,2.2fr)_6rem_5rem_6rem_4rem_minmax(10rem,1.3fr)]";
+
+const statusTone = {
+  open: "success",
+  draft: "warning",
+  closed: "secondary",
+  archived: "outline",
+} as const;
+
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 async function RecruiterDashboard() {
   await connection();
@@ -70,40 +57,164 @@ async function RecruiterDashboard() {
   const completion = recruiterCompletion(company);
   const data = company ? await recruiterAnalytics(company.id) : null;
   const waiting = data?.totals.waiting ?? 0;
+  const applicants = data?.totals.applicants ?? 0;
   const name = company?.name ?? account.name;
 
   // Open roles first, busiest on top.
   const roles = data
-    ? [...data.perJob]
-        .sort(
-          (a, b) =>
-            Number(b.status === "open") - Number(a.status === "open") ||
-            b.applicants - a.applicants,
-        )
-        .slice(0, 6)
+    ? [...data.perJob].sort(
+        (a, b) =>
+          Number(b.status === "open") - Number(a.status === "open") ||
+          b.applicants - a.applicants,
+      )
     : [];
+  const steps = recruiterSteps({ roles, completion });
+  const waitingRoles = roles.filter((role) => role.waiting > 0).slice(0, 3);
+  const responseRate = data?.totals.responseRate ?? null;
+
+  const facts = [
+    `Profile ${completion.percent}% complete`,
+    company?.size && `${company.size} people`,
+    company?.industry,
+    company?.domain,
+  ].filter((fact): fact is string => Boolean(fact));
 
   return (
     <div className="space-y-8">
-      <div className="max-w-3xl">
-        <Eyebrow as="p">Overview</Eyebrow>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Welcome back, <span className="text-gradient-hero">{name}</span>
-        </h1>
-        <p className="mt-3 text-[15px] text-muted-foreground sm:text-base">
-          Signed in as {account.name}.
-        </p>
-        {waiting > 0 && (
-          <Link
-            href="/recruiter/jobs"
-            className="mt-5 inline-flex min-h-11 items-center highlight-pill px-5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-          >
-            {waiting} applicant{waiting === 1 ? "" : "s"} waiting for a first response →
-          </Link>
-        )}
-      </div>
+      <section className="ink-panel grid gap-8 rounded-3xl p-6 *:min-w-0 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10">
+        <div>
+          <div className="flex items-center gap-4">
+            <CompletionRing
+              percent={completion.percent}
+              href="/recruiter/settings"
+              label={`Company profile ${completion.percent}% complete. Edit it`}
+            >
+              <span className="text-gradient text-xl font-bold sm:text-2xl">
+                {name.trim().charAt(0).toUpperCase()}
+              </span>
+            </CompletionRing>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-white/60">Welcome back</p>
+              <h1 className="flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
+                <span className="text-gradient">{name}</span>
+                {company?.verified && (
+                  <VerifiedTick
+                    title="Verified domain: the sign-up email is on the company's own domain"
+                    className="size-7 sm:size-8"
+                  />
+                )}
+              </h1>
+            </div>
+          </div>
 
-      {data ? (
+          <p className="mt-5 text-lg text-white/70">Signed in as {account.name}</p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/80">
+            {facts.map((fact) => (
+              <li key={fact} className="rounded-full bg-white/10 px-3 py-1.5">
+                {fact}
+              </li>
+            ))}
+          </ul>
+          {company && !company.verified && (
+            <p className="mt-4 max-w-md text-xs leading-relaxed text-white/60">
+              Sign up with an email on your company domain to earn the verified mark. It
+              adds 15 points to every Reality Score.
+            </p>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild className="h-11 px-5 text-sm">
+              <Link href="/recruiter/jobs/new">Post a role</Link>
+            </Button>
+            <Link href="/recruiter/jobs" className={onInk}>
+              Manage roles
+            </Link>
+            <Link href="/recruiter/talent" className={onInk}>
+              Browse talent
+            </Link>
+          </div>
+        </div>
+
+        <section
+          aria-labelledby="pledge-heading"
+          className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 sm:p-6"
+        >
+          <p className="inline-flex h-7 w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold">
+            <Clock className="size-3.5" aria-hidden />
+            Response pledge
+          </p>
+          <h2 id="pledge-heading" className="mt-4 text-xl font-bold tracking-tight">
+            {waiting
+              ? `${plural(waiting, "applicant")} waiting for a first response`
+              : applicants
+                ? "Every applicant has an answer"
+                : "No applicants to answer yet"}
+          </h2>
+          <p className="mt-1 text-sm text-white/60">
+            Every applicant hears back within seven days, with a reason. Candidates see
+            how well each company keeps that.
+          </p>
+
+          <div className="mt-5">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-white/70">Answered so far</span>
+              <span className="font-bold tabular-nums">
+                {responseRate == null ? "—" : `${responseRate}%`}
+              </span>
+            </div>
+            <div
+              aria-hidden
+              className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                className="h-full rounded-full bg-brand"
+                style={{ width: `${responseRate ?? 0}%` }}
+              />
+            </div>
+          </div>
+
+          {waitingRoles.length > 0 ? (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {waitingRoles.map((role) => (
+                <li key={role.id} className="min-w-0">
+                  <Link
+                    href={`/recruiter/jobs/${role.id}/applicants`}
+                    className="tap-target inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white/85 transition-colors hover:bg-white/10"
+                  >
+                    <span className="truncate">{role.title}</span>
+                    <span className="shrink-0 text-white/60">{role.waiting} waiting</span>
+                    <ArrowRight className="size-3.5 shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/85">
+              <li className="rounded-full border border-white/15 px-3 py-2">
+                First response: {formatHours(data?.totals.meanResponseHours ?? null)}
+              </li>
+              <li className="rounded-full border border-white/15 px-3 py-2">
+                Pledge: 7 days
+              </li>
+              <li>
+                <Link
+                  href="/recruiter/analytics"
+                  className="tap-target inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 transition-colors hover:bg-white/10"
+                >
+                  Analytics
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              </li>
+            </ul>
+          )}
+        </section>
+      </section>
+
+      <ChartPanel id="steps-heading" title="Next steps">
+        <NextSteps steps={steps} />
+      </ChartPanel>
+
+      {data && data.totals.roles > 0 ? (
         <>
           <StatBand
             label="Hiring at a glance"
@@ -133,7 +244,7 @@ async function RecruiterDashboard() {
               {
                 label: "Average skill score",
                 value: data.totals.meanScore ?? "—",
-                hint: `${data.totals.strongApplicants} applicant${data.totals.strongApplicants === 1 ? "" : "s"} at 70 or more`,
+                hint: `${plural(data.totals.strongApplicants, "applicant")} at 70 or more`,
               },
             ]}
           />
@@ -192,7 +303,100 @@ async function RecruiterDashboard() {
             </ChartPanel>
           </div>
 
-          <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
+          <div className="space-y-4">
+            <ChartPanel
+              id="roles-heading"
+              title="Your roles"
+              action={
+                <Link href="/recruiter/jobs" className={more}>
+                  All roles
+                </Link>
+              }
+            >
+              <div>
+                <div
+                  aria-hidden
+                  className={`${roleGrid} hidden rounded-xl bg-secondary/70 px-3 py-2.5 text-xs font-semibold text-muted-foreground lg:grid`}
+                >
+                  <span>Role</span>
+                  <span className="text-right">Applicants</span>
+                  <span className="text-right">Waiting</span>
+                  <span className="text-right">Interviews</span>
+                  <span className="text-right">Offers</span>
+                  <span>Average skill score</span>
+                </div>
+                <ul className="divide-y divide-border">
+                  {roles.slice(0, 6).map((role) => (
+                    <li
+                      key={role.id}
+                      className={`${roleGrid} grid items-center py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/50 lg:px-3 lg:first:pt-3.5 lg:last:pb-3.5`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <p className="truncate font-semibold tracking-tight">
+                          <Link
+                            href={`/recruiter/jobs/${role.id}/applicants`}
+                            className="tap-target transition-colors hover:text-primary"
+                          >
+                            {role.title}
+                          </Link>
+                        </p>
+                        <Badge
+                          variant={statusTone[role.status]}
+                          className="shrink-0 capitalize"
+                        >
+                          {role.status}
+                        </Badge>
+                      </div>
+                      <span className="text-right text-lg font-bold tracking-tight tabular-nums lg:text-sm lg:font-normal">
+                        {role.applicants}
+                        <span className="text-sm font-normal text-muted-foreground lg:hidden">
+                          {" "}
+                          {role.applicants === 1 ? "applicant" : "applicants"}
+                        </span>
+                      </span>
+                      <span
+                        className={`hidden text-right text-sm tabular-nums lg:block ${role.waiting ? "font-semibold text-warning-foreground" : ""}`}
+                      >
+                        {role.waiting}
+                      </span>
+                      <span className="hidden text-right text-sm tabular-nums lg:block">
+                        {role.interviews}
+                      </span>
+                      <span className="hidden text-right text-sm tabular-nums lg:block">
+                        {role.offers}
+                      </span>
+                      <div className="hidden items-center justify-end gap-3 lg:flex">
+                        {role.meanScore == null ? (
+                          <span className="flex-1 text-sm text-muted-foreground">
+                            No scored applicant yet
+                          </span>
+                        ) : (
+                          <>
+                            <span
+                              aria-hidden
+                              className="h-2 flex-1 overflow-hidden rounded-full bg-chart-1/15"
+                            >
+                              <span
+                                className="block h-full rounded-full bg-chart-1"
+                                style={{ width: `${Math.max(2, role.meanScore)}%` }}
+                              />
+                            </span>
+                            <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums">
+                              {role.meanScore}
+                              <span className="text-sm font-normal text-muted-foreground">
+                                {" "}
+                                / 100
+                              </span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ChartPanel>
+
             <ChartPanel
               id="work-heading"
               title="Work you received"
@@ -203,83 +407,58 @@ async function RecruiterDashboard() {
                   </span>
                 )
               }
-              note={
-                data.work.graded > 0 &&
-                "Verified scores of the graded attempts on your challenges, and how sure the platform is that each candidate wrote and understands the code."
-              }
+              note="Verified scores of the graded attempts on your challenges, how sure the platform is that each candidate wrote and understands the code, and how the people you invited from the talent pool answered."
             >
-              {data.work.graded ? (
-                <>
+              <div className="grid gap-8 *:min-w-0 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-10">
+                {data.work.graded ? (
                   <ColumnChart
                     title="Attempts by verified score"
                     unit={["attempt", "attempts"]}
                     columns={data.work.distribution}
                   />
-                  <div className="mt-6 border-t border-border pt-5">
+                ) : (
+                  <ChartEmpty>
+                    No graded attempt yet. Share a role&apos;s public page and the scores
+                    land here.
+                  </ChartEmpty>
+                )}
+                <div className="space-y-6">
+                  <div>
                     <p className="mb-3 text-sm font-medium">Authorship confidence</p>
                     <SegmentedBar
                       title="Attempts by authorship confidence"
                       segments={data.work.authorship}
                     />
                   </div>
-                </>
-              ) : (
-                <ChartEmpty>
-                  No graded attempt yet. Share a role&apos;s public page and the scores
-                  land here.
-                </ChartEmpty>
-              )}
-            </ChartPanel>
-
-            <ChartPanel
-              id="roles-heading"
-              title="Applicants per role"
-              action={
-                <Link href="/recruiter/jobs" className={more}>
-                  All roles
-                </Link>
-              }
-            >
-              <BarList
-                unit={["applicant", "applicants"]}
-                rows={roles.map((job) => ({
-                  label: job.title,
-                  href: `/recruiter/jobs/${job.id}/applicants`,
-                  value: job.applicants,
-                  detail: [
-                    job.status === "open" ? null : job.status,
-                    job.waiting ? `${job.waiting} waiting` : null,
-                    job.meanScore == null ? null : `average score ${job.meanScore}`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
-                }))}
-              />
-              <div className="mt-6 border-t border-border pt-5">
-                <p className="mb-3 text-sm font-medium">
-                  Invitations from the talent pool
-                </p>
-                <SegmentedBar
-                  title="Invitations by answer"
-                  segments={[
-                    {
-                      label: "Accepted",
-                      value: data.invites.accepted,
-                      color: "var(--chart-step-5)",
-                    },
-                    {
-                      label: "Waiting",
-                      value:
-                        data.invites.sent - data.invites.accepted - data.invites.declined,
-                      color: "var(--chart-step-2)",
-                    },
-                    {
-                      label: "Declined",
-                      value: data.invites.declined,
-                      color: "var(--chart-muted)",
-                    },
-                  ]}
-                />
+                  <div className="border-t border-border pt-5">
+                    <p className="mb-3 text-sm font-medium">
+                      Invitations from the talent pool
+                    </p>
+                    <SegmentedBar
+                      title="Invitations by answer"
+                      segments={[
+                        {
+                          label: "Accepted",
+                          value: data.invites.accepted,
+                          color: "var(--chart-step-5)",
+                        },
+                        {
+                          label: "Waiting",
+                          value:
+                            data.invites.sent -
+                            data.invites.accepted -
+                            data.invites.declined,
+                          color: "var(--chart-step-2)",
+                        },
+                        {
+                          label: "Declined",
+                          value: data.invites.declined,
+                          color: "var(--chart-muted)",
+                        },
+                      ]}
+                    />
+                  </div>
+                </div>
               </div>
             </ChartPanel>
           </div>
@@ -290,93 +469,6 @@ async function RecruiterDashboard() {
           scores you receive.
         </ChartEmpty>
       )}
-
-      <nav aria-label="Shortcuts">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {shortcuts.map(({ href, title, hint, icon: Icon, tone }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="gradient-ring flex h-full items-center gap-4 rounded-2xl bg-card p-4 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-soft"
-              >
-                <span
-                  className={`grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white shadow-[inset_0_8px_18px_rgb(255_255_255_/_0.35)] ${tone}`}
-                >
-                  <Icon className="size-6" strokeWidth={1.75} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-bold">{title}</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">
-                    {hint}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1fr_1.4fr]">
-        <ProfileCompletion completion={completion} href="/recruiter/settings" />
-
-        <section
-          aria-labelledby="company-heading"
-          className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6"
-        >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <CompanyMark name={name} />
-            <div className="min-w-0 flex-1 basis-40">
-              <h2
-                id="company-heading"
-                className="truncate text-lg font-bold tracking-tight"
-              >
-                {name}
-              </h2>
-              <p className="truncate text-sm text-muted-foreground">
-                {company?.domain ?? "No domain on file"}
-              </p>
-            </div>
-            {company?.verified ? (
-              <Badge variant="success" className="h-7 px-3">
-                <BadgeCheck />
-                Verified domain
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="h-7 px-3">
-                Unverified
-              </Badge>
-            )}
-          </div>
-
-          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-5 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="text-xs font-medium text-muted-foreground">Size</dt>
-              <dd className="mt-1 font-semibold">
-                {company?.size ? `${company.size} people` : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted-foreground">Industry</dt>
-              <dd className="mt-1 font-semibold">{company?.industry ?? "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-muted-foreground">
-                Awaiting your reply
-              </dt>
-              <dd className="mt-1 font-semibold tabular-nums">
-                {waiting} applicant{waiting === 1 ? "" : "s"}
-              </dd>
-            </div>
-          </dl>
-
-          {!company?.verified && (
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-              Sign up with an email on your company domain to earn the verified mark. It
-              adds 15 points to every Reality Score.
-            </p>
-          )}
-        </section>
-      </div>
     </div>
   );
 }
