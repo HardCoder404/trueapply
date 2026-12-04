@@ -28,7 +28,7 @@ export const profileSections: readonly ProfileSection[] = [
     id: "basics",
     title: "Basics",
     icon: UserRound,
-    parts: ["Headline", "Current position", "Location"],
+    parts: ["Professional headline", "Current role", "Current city"],
   },
   {
     id: "skills-roles",
@@ -58,7 +58,7 @@ export function sectionFor(part: string) {
 // empty part of the form, a role to take a challenge for, or the account.
 export function gapHref(gap: VerificationGap, missing: readonly string[]) {
   if (gap.kind === "profile")
-    return `/seeker/profile/edit#${sectionFor(missing[0] ?? "Headline")}`;
+    return `/seeker/profile/edit#${sectionFor(missing[0] ?? "Professional headline")}`;
   if (gap.kind === "skill") return "/jobs";
   return "/seeker/settings";
 }

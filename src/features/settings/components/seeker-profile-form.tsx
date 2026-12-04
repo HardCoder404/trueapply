@@ -368,10 +368,16 @@ export function SeekerProfileForm({
       <div className="space-y-5">
         <Card id="basics" title="Basics" lead="The lines a company reads first.">
           <div className={two}>
-            <Field id="name" label="Your name" error={errors.name?.[0]}>
+            <Field
+              id="name"
+              label="Your name"
+              hint="As companies and your portfolio show it."
+              error={errors.name?.[0]}
+            >
               <Input
                 id="name"
                 name="name"
+                aria-describedby={errors.name ? "name-error" : "name-hint"}
                 defaultValue={user.name}
                 autoComplete="name"
                 required
@@ -380,37 +386,51 @@ export function SeekerProfileForm({
             </Field>
             <Field
               id="headline"
-              label="Headline"
-              hint="One line. What you do, not your job title."
+              label="Professional headline"
+              hint="Shown under your name. What you do, not your job title."
               error={errors.headline?.[0]}
             >
               <Input
                 id="headline"
                 name="headline"
+                aria-describedby={errors.headline ? "headline-error" : "headline-hint"}
                 defaultValue={profile?.headline ?? ""}
+                placeholder="Frontend engineer who ships"
                 maxLength={120}
               />
             </Field>
             <Field
               id="currentPosition"
-              label="Current position"
-              hint="Where you are right now, studying or working."
+              label="Current role"
+              hint="Your job and company now, or your course and college."
               error={errors.currentPosition?.[0]}
             >
               <Input
                 id="currentPosition"
                 name="currentPosition"
+                aria-describedby={
+                  errors.currentPosition
+                    ? "currentPosition-error"
+                    : "currentPosition-hint"
+                }
                 defaultValue={profile?.currentPosition ?? ""}
                 placeholder="Frontend engineer at Razorpay"
                 autoComplete="organization-title"
                 maxLength={100}
               />
             </Field>
-            <Field id="location" label="Location" error={errors.location?.[0]}>
+            <Field
+              id="location"
+              label="Current city"
+              hint="Where you live now, so companies know if you can come in."
+              error={errors.location?.[0]}
+            >
               <Input
                 id="location"
                 name="location"
+                aria-describedby={errors.location ? "location-error" : "location-hint"}
                 defaultValue={profile?.location ?? ""}
+                placeholder="Bengaluru, India"
                 autoComplete="address-level2"
                 maxLength={80}
               />

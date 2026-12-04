@@ -87,7 +87,7 @@ export function OnboardingForm({
             <>
               <Field
                 id="headline"
-                label="Headline"
+                label="Professional headline"
                 optional
                 hint="One line. What you do, not your job title."
                 error={errors.headline?.[0]}
@@ -122,7 +122,7 @@ export function OnboardingForm({
                 }))}
                 error={errors.experienceLevel?.[0]}
               />
-              <Field id="location" label="Location" optional error={errors.location?.[0]}>
+              <Field id="location" label="Current city" optional error={errors.location?.[0]}>
                 <Input
                   id="location"
                   name="location"

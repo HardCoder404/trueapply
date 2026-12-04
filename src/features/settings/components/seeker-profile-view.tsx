@@ -582,7 +582,7 @@ export function SeekerProfileView({
                 {profile?.workMode ? workModeLabels[profile.workMode] : missing}
               </Detail>
 
-              <Detail icon={MapPin} label="Location">
+              <Detail icon={MapPin} label="Current city">
                 {profile?.location ?? missing}
               </Detail>
               <Detail icon={Wallet} label="Current CTC" locked>

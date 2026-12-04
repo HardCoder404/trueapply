@@ -49,9 +49,9 @@ describe("profile completion", () => {
     expect(seekerCompletion(null)).toEqual({
       percent: 0,
       missing: [
-        "Headline",
-        "Current position",
-        "Location",
+        "Professional headline",
+        "Current role",
+        "Current city",
         "Skills",
         "Preferred roles",
         "Experience level",

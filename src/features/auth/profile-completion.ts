@@ -45,9 +45,9 @@ function summarise(checks: Array<[label: string, done: boolean]>): Completion {
 // has a site or a hosted resume, and pay is theirs to keep to themselves.
 export function seekerCompletion(profile: CompletionProfile | null): Completion {
   return summarise([
-    ["Headline", Boolean(profile?.headline)],
-    ["Current position", Boolean(profile?.currentPosition)],
-    ["Location", Boolean(profile?.location)],
+    ["Professional headline", Boolean(profile?.headline)],
+    ["Current role", Boolean(profile?.currentPosition)],
+    ["Current city", Boolean(profile?.location)],
     ["Skills", (profile?.skills.length ?? 0) > 0],
     ["Preferred roles", (profile?.preferredRoles.length ?? 0) > 0],
     ["Experience level", Boolean(profile?.experienceLevel)],
