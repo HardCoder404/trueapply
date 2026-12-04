@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { wantsEmail } from "@/features/settings/notifications";
 import { profileLinks, siteName } from "@/features/settings/links";
 import { seekerProfileSchema } from "@/features/settings/schemas";
-import { isFullPhone, phoneDigits } from "@/lib/phone";
 
 describe("wantsEmail", () => {
   it("sends everything to someone who never saved a choice", () => {
@@ -84,20 +83,11 @@ describe("seekerProfileSchema", () => {
     ).toBe(true);
   });
 
-  it("needs the country code on every number, since a code is texted to it", () => {
-    const parsed = seekerProfileSchema.safeParse({ ...form, phone: "98765 43210" });
-    expect(parsed.error?.issues[0].path).toEqual(["phone"]);
+  it("needs the country code on the number before WhatsApp can be switched on", () => {
+    const local = { ...form, phone: "98765 43210" };
+    expect(seekerProfileSchema.safeParse(local).success).toBe(true);
+    const parsed = seekerProfileSchema.safeParse({ ...local, whatsapp: true });
     expect(parsed.error?.issues[0].message).toMatch(/country code/);
-    expect(seekerProfileSchema.parse({ ...form, phone: "+1 (415) 555-0100" }).phone).toBe(
-      "+1 (415) 555-0100",
-    );
-  });
-
-  it("reads a typed number as the plus and digits Clerk keeps", () => {
-    expect(phoneDigits("+91 98765-43210")).toBe("+919876543210");
-    expect(isFullPhone("+91 98765 43210")).toBe(true);
-    expect(isFullPhone("98765 43210")).toBe(false);
-    expect(isFullPhone("+91 987")).toBe(false);
   });
 
   it("keeps the GitHub and LinkedIn fields to their own sites", () => {

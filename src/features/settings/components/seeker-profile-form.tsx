@@ -37,7 +37,6 @@ import { saveSeekerProfile, type SettingsState } from "../actions";
 import { profileLinks } from "../links";
 import { profileSections } from "../profile-sections";
 import { ExtraLinks } from "./extra-links";
-import { PhoneField } from "./phone-field";
 
 const two = "mt-6 grid gap-5 sm:grid-cols-2";
 const wide = "sm:col-span-2";
@@ -76,7 +75,6 @@ function formDraft(values: FormData): Draft {
       preferredRoles: list("preferredRoles"),
       bio: text("bio"),
       phone: text("phone"),
-      phoneVerifiedAt: values.get("phoneVerified") ? new Date() : null,
       // Only presence counts here; the server checks the values.
       experienceLevel: text("experienceLevel") as CompletionProfile["experienceLevel"],
       noticePeriod: text("noticePeriod") as CompletionProfile["noticePeriod"],
@@ -732,11 +730,24 @@ export function SeekerProfileForm({
                   : "Your sign-in address. TrueApply sends your updates here."}
               </p>
             </div>
-            <PhoneField
-              initial={profile?.phone ?? null}
-              verified={Boolean(profile?.phone && profile.phoneVerifiedAt)}
+            <Field
+              id="phone"
+              label="Phone number"
+              hint="With the country code, so a company abroad can call too."
               error={errors.phone?.[0]}
-            />
+            >
+              <NumberInput
+                id="phone"
+                name="phone"
+                kind="phone"
+                autoComplete="tel"
+                placeholder="+91 98765 43210"
+                defaultValue={profile?.phone ?? ""}
+                aria-describedby={errors.phone ? "phone-error" : "phone-hint"}
+                aria-invalid={Boolean(errors.phone)}
+                maxLength={24}
+              />
+            </Field>
           </div>
           <div className="mt-6 divide-y divide-border border-t border-border pt-5">
             <SwitchRow

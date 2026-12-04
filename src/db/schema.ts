@@ -117,10 +117,6 @@ export const seekerProfiles = pgTable(
     // sees them beside the resume link once the person applied to its role or
     // took its challenge. Pay is in lakhs of rupees a year.
     phone: text("phone"),
-    // When the number was last proved theirs with a code texted to it. A
-    // number is saved only once it is, so this is empty only with no number
-    // or one kept from before the check existed.
-    phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
     // Whether companies that may see the phone number can also message it on
     // WhatsApp, and whether they may see the sign-in email as well.
     whatsapp: boolean("whatsapp").default(false).notNull(),

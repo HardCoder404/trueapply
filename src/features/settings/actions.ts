@@ -11,20 +11,15 @@ import { companies, profileCovers, seekerProfiles, users } from "@/db/schema";
 import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
-import { phoneDigits } from "@/lib/phone";
-import { checkCode, sendCode, type VerifyProblem } from "@/lib/sms/twilio-verify";
 
 import { checkCover } from "./cover";
-import { phone, recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
-import { numberTaken } from "./queries";
+import { recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
 
 export type SettingsState = {
   errors?: Record<string, string[] | undefined>;
   message?: string;
   saved?: boolean;
 } | null;
-
-export type PhoneState = { sent?: boolean; phone?: string; message?: string };
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -89,27 +84,13 @@ export async function saveSeekerProfile(
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
   const data = parsed.data;
-  // A number is kept only once a code texted to it came back, which saves
-  // it on the spot; so a number here is either that one or unproved.
-  const stored = account.seekerProfile;
-  const verifiedAt =
-    data.phone &&
-    stored?.phone &&
-    stored.phoneVerifiedAt &&
-    phoneDigits(stored.phone) === phoneDigits(data.phone)
-      ? stored.phoneVerifiedAt
-      : null;
-  if (data.phone && !verifiedAt)
-    return { errors: { phone: ["Verify this number first: tap Send OTP"] } };
-
-  const values = { ...profileValues(data), phoneVerifiedAt: verifiedAt };
   const db = getDb();
   await db.batch([
     db.update(users).set({ name: data.name }).where(eq(users.id, account.id)),
     db
       .insert(seekerProfiles)
-      .values({ userId: account.id, ...values })
-      .onConflictDoUpdate({ target: seekerProfiles.userId, set: values }),
+      .values({ userId: account.id, ...profileValues(data) })
+      .onConflictDoUpdate({ target: seekerProfiles.userId, set: profileValues(data) }),
   ]);
   revalidateUser(account.clerkId);
   if (data.name !== account.name) await syncClerkName(account.clerkId, data.name);
@@ -120,79 +101,6 @@ export async function saveSeekerProfile(
   revalidatePortfolio(account.handle);
   revalidatePath(`/u/${account.handle}`);
   redirect("/seeker/profile?saved=1");
-}
-
-const phoneProblems: Record<VerifyProblem, string> = {
-  "not-set-up": "Phone checks are not set up on this server yet.",
-  "bad-number": "This number could not be reached. Check the country code.",
-  "trial-number":
-    "While TrueApply is on a Twilio trial, codes go only to numbers added in Twilio first.",
-  "too-many-sends": "Too many codes for this number. Wait ten minutes, then try again.",
-  "too-many-checks": "Too many wrong tries. Send a new code.",
-  expired: "That code has expired. Send a new one.",
-  "wrong-code": "That code is not right. Check the text and try again.",
-};
-
-const unavailable = "Phone checks are not working right now. Try again in a while.";
-
-// Wrong keys or Twilio itself failing: logged for us, a plain line for them.
-function twilioDown(error: unknown) {
-  console.error(error);
-  return null;
-}
-
-async function seekerAccount() {
-  const { isAuthenticated } = await auth();
-  const account = isAuthenticated ? await getCurrentUser() : null;
-  return account?.role === "seeker" ? account : null;
-}
-
-// The number in the form Twilio texts to, or null when it is not one.
-function textable(typed: string) {
-  const parsed = phone.safeParse(typed);
-  return parsed.success && parsed.data ? parsed.data : null;
-}
-
-// Texts a code to the number, unless another account already proved it.
-export async function sendPhoneCode(typed: string): Promise<PhoneState> {
-  const account = await seekerAccount();
-  if (!account) return { message: "Sign in as a job seeker." };
-  const number = textable(typed);
-  if (!number) return { message: "Start with + and the country code, like +91." };
-  if (await numberTaken(phoneDigits(number), account.id))
-    return { message: "This number is already verified on another TrueApply account." };
-
-  const result = await sendCode(phoneDigits(number)).catch(twilioDown);
-  if (!result) return { message: unavailable };
-  return result.ok ? { sent: true } : { message: phoneProblems[result.problem] };
-}
-
-// Checks the code and, when it is right, saves the number as verified there
-// and then, so it stays verified even if the rest of the form is never saved.
-export async function checkPhoneCode(typed: string, code: string): Promise<PhoneState> {
-  const account = await seekerAccount();
-  if (!account) return { message: "Sign in as a job seeker." };
-  const number = textable(typed);
-  if (!number) return { message: "Start with + and the country code, like +91." };
-  if (!/^\d{4,10}$/.test(code)) return { message: phoneProblems["wrong-code"] };
-
-  const result = await checkCode(phoneDigits(number), code).catch(twilioDown);
-  if (!result) return { message: unavailable };
-  if (!result.ok) return { message: phoneProblems[result.problem] };
-
-  const values = { phone: number, phoneVerifiedAt: new Date() };
-  await getDb()
-    .insert(seekerProfiles)
-    .values({ userId: account.id, ...values })
-    .onConflictDoUpdate({ target: seekerProfiles.userId, set: values });
-
-  revalidateUser(account.clerkId);
-  await syncSeekerIndex(account.id);
-  revalidatePath("/seeker/dashboard");
-  revalidatePath("/seeker/profile");
-  revalidatePortfolio(account.handle);
-  revalidatePath(`/u/${account.handle}`);
-  return { phone: number };
 }
 
 function profileValues(data: z.infer<typeof seekerProfileSchema>) {

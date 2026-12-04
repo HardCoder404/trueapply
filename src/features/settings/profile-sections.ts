@@ -46,7 +46,7 @@ export const profileSections: readonly ProfileSection[] = [
   { id: "about", title: "About", icon: PenLine, parts: ["Bio"] },
   { id: "links", title: "Links", icon: Link2, parts: [] },
   { id: "resume", title: "Resume", icon: FileText, parts: [] },
-  { id: "contact", title: "Contact", icon: Phone, parts: ["Verified phone number"] },
+  { id: "contact", title: "Contact", icon: Phone, parts: ["Phone number"] },
 ];
 
 // Where on the edit form a part of the completion check is filled in.

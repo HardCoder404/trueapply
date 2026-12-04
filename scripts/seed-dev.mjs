@@ -68,12 +68,11 @@ async function insertUser(clerkUser, role, name) {
 // --- people -----------------------------------------------------------------
 const seekerId = await insertUser(seekerClerk, "seeker", "Test Seeker");
 // Every part of the completion check is filled in, so the seeker can carry
-// the verified tick once a challenge is graded. The phone number is a dummy
-// that cannot take a text, so it goes in as already checked.
-await sql`insert into seeker_profiles (user_id, headline, current_position, bio, skills, location, experience_level, notice_period, work_mode, preferred_roles, phone, phone_verified_at, discoverable)
+// the verified tick once a challenge is graded. The phone number is a dummy.
+await sql`insert into seeker_profiles (user_id, headline, current_position, bio, skills, location, experience_level, notice_period, work_mode, preferred_roles, phone, discoverable)
   values (${seekerId}, ${"Frontend engineer who ships"}, ${"Frontend engineer at a fintech startup"},
     ${"Four years building React products for fintech and marketplaces. I care about accessible UI, fast pages and tests that catch real bugs."},
-    ${["React", "TypeScript", "Postgres", "Playwright", "Node.js"]}, ${"Bengaluru"}, ${"mid"}, ${"30-days"}, ${"hybrid"}, ${["Frontend Engineer", "Full-stack Engineer"]}, ${"+91 90000 00000"}, now(), true)`;
+    ${["React", "TypeScript", "Postgres", "Playwright", "Node.js"]}, ${"Bengaluru"}, ${"mid"}, ${"30-days"}, ${"hybrid"}, ${["Frontend Engineer", "Full-stack Engineer"]}, ${"+91 90000 00000"}, true)`;
 
 const recruiterId = await insertUser(recruiterClerk, "recruiter", "Test Recruiter");
 const companyId = randomUUID();

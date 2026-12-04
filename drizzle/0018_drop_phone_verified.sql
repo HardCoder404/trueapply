@@ -1,0 +1,1 @@
+ALTER TABLE "seeker_profiles" DROP COLUMN "phone_verified_at";

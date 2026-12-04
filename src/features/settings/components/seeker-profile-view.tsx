@@ -139,19 +139,12 @@ function NotYet({ card, children }: { card: string; children: ReactNode }) {
   );
 }
 
-// A contact detail with the green mark when a code proved it, or a plain note
-// when it was kept from before numbers were checked.
+// The sign-in email, with the green mark once it was proved.
 function Checked({ verified, children }: { verified: boolean; children: ReactNode }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="truncate">{children}</span>
-      {verified ? (
-        <VerifiedText />
-      ) : (
-        <span className="shrink-0 text-xs font-normal text-muted-foreground">
-          Not verified
-        </span>
-      )}
+      {verified && <VerifiedText />}
     </span>
   );
 }
@@ -624,13 +617,7 @@ export function SeekerProfileView({
                 <Checked verified={emailVerified}>{email}</Checked>
               </Detail>
               <Detail icon={Phone} label="Phone number">
-                {profile?.phone ? (
-                  <Checked verified={Boolean(profile.phoneVerifiedAt)}>
-                    {profile.phone}
-                  </Checked>
-                ) : (
-                  missing
-                )}
+                {profile?.phone ?? missing}
               </Detail>
               <Detail icon={MessageCircle} label="WhatsApp">
                 {profile?.phone && profile.whatsapp ? (

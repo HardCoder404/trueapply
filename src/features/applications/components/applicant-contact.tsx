@@ -1,9 +1,7 @@
 import { ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
 
 import type { SeekerProfile } from "@/features/auth/types";
-import { VerifiedText } from "@/components/verified-text";
 import { formatLakhs } from "@/lib/format";
-import { phoneDigits } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 const link =
@@ -21,18 +19,12 @@ export function ApplicantContact({
   email: string;
   profile: Pick<
     SeekerProfile,
-    | "resumeUrl"
-    | "phone"
-    | "phoneVerifiedAt"
-    | "whatsapp"
-    | "shareEmail"
-    | "currentCtc"
-    | "expectedCtc"
+    "resumeUrl" | "phone" | "whatsapp" | "shareEmail" | "currentCtc" | "expectedCtc"
   > | null;
   className?: string;
 }) {
   if (!profile) return null;
-  const digits = profile.phone ? phoneDigits(profile.phone) : "";
+  const digits = profile.phone?.replace(/[^\d+]/g, "") ?? "";
   const items = [
     profile.resumeUrl && (
       <a
@@ -47,13 +39,10 @@ export function ApplicantContact({
       </a>
     ),
     profile.phone && (
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-        <a href={`tel:${digits}`} className={link}>
-          <Phone className="size-3.5" aria-hidden />
-          {profile.phone}
-        </a>
-        {profile.phoneVerifiedAt && <VerifiedText />}
-      </span>
+      <a href={`tel:${digits}`} className={link}>
+        <Phone className="size-3.5" aria-hidden />
+        {profile.phone}
+      </a>
     ),
     profile.phone && profile.whatsapp && (
       <a
