@@ -117,15 +117,6 @@ function Section({
   );
 }
 
-function EditLink({ card, label }: { card: string; label: string }) {
-  return (
-    <Link href={`${edit}#${card}`} aria-label={`Edit ${label}`} className={link}>
-      <Pencil className="size-3.5" aria-hidden />
-      Edit
-    </Link>
-  );
-}
-
 // What a section says while its part of the profile is still empty.
 function NotYet({ card, children }: { card: string; children: ReactNode }) {
   return (
@@ -436,11 +427,7 @@ export function SeekerProfileView({
             </div>
           </section>
 
-          <Section
-            id="about-heading"
-            title="About"
-            action={<EditLink card="about" label="about" />}
-          >
+          <Section id="about-heading" title="About">
             {profile?.bio ? (
               <p className="text-[15px] leading-relaxed whitespace-pre-line">
                 {profile.bio}
@@ -452,11 +439,7 @@ export function SeekerProfileView({
             )}
           </Section>
 
-          <Section
-            id="skills-heading"
-            title="Skills"
-            action={<EditLink card="skills-roles" label="skills" />}
-          >
+          <Section id="skills-heading" title="Skills">
             {hasSkills ? (
               <>
                 <SkillScoreList scores={scores} claimed={profile?.skills ?? []} />
@@ -473,12 +456,7 @@ export function SeekerProfileView({
             )}
           </Section>
 
-          <Section
-            id="roles-heading"
-            title="Roles you want next"
-            className="flex-1"
-            action={<EditLink card="skills-roles" label="roles you want next" />}
-          >
+          <Section id="roles-heading" title="Roles you want next" className="flex-1">
             {profile?.preferredRoles.length ? (
               <ul className="flex flex-wrap gap-2">
                 {profile.preferredRoles.map((role) => (
@@ -564,11 +542,7 @@ export function SeekerProfileView({
             </div>
           </Section>
 
-          <Section
-            id="details-heading"
-            title="Details"
-            action={<EditLink card="work" label="details" />}
-          >
+          <Section id="details-heading" title="Details">
             <ul className="divide-y divide-border">
               <Detail icon={BriefcaseBusiness} label="Experience">
                 {profile?.experienceLevel
@@ -598,13 +572,7 @@ export function SeekerProfileView({
             </ul>
           </Section>
 
-          <Section
-            id="contact-heading"
-            title="Contact"
-            locked
-            className="flex-1"
-            action={<EditLink card="contact" label="contact" />}
-          >
+          <Section id="contact-heading" title="Contact" locked className="flex-1">
             <p className="text-sm text-pretty text-muted-foreground">
               What a company you applied to, or whose challenge you took, can use to reach
               you.
@@ -631,12 +599,7 @@ export function SeekerProfileView({
         </aside>
       </div>
 
-      <Section
-        id="resume-heading"
-        title="Resume"
-        locked
-        action={<EditLink card="resume" label="resume" />}
-      >
+      <Section id="resume-heading" title="Resume" locked>
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           <li>
             {profile?.resumeUrl ? (
