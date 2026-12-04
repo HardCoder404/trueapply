@@ -7,6 +7,7 @@ import { BackLink } from "@/components/layout/page-header";
 import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerProfileForm } from "@/features/settings/components/seeker-profile-form";
+import { dialCodes } from "@/features/settings/dial-codes";
 
 export const metadata: Metadata = {
   title: "Edit profile",
@@ -16,9 +17,14 @@ export const metadata: Metadata = {
 async function EditProfile() {
   await connection();
   const account = await requireRole("seeker");
-  const signIn = await accountEmail(account);
+  const [signIn, codes] = await Promise.all([accountEmail(account), dialCodes()]);
   return (
-    <SeekerProfileForm user={account} signIn={signIn} profile={account.seekerProfile} />
+    <SeekerProfileForm
+      user={account}
+      signIn={signIn}
+      dialCodes={codes}
+      profile={account.seekerProfile}
+    />
   );
 }
 

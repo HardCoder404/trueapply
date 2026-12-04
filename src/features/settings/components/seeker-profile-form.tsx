@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { NumberInput } from "@/components/forms/number-input";
+import { PhoneInput } from "@/components/forms/phone-input";
 import { SegmentedChoice } from "@/components/forms/segmented-choice";
 import { Field } from "@/components/forms/field";
 import { SwitchRow } from "@/components/forms/switch-row";
@@ -34,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { keepTyped } from "@/lib/keep-typed";
 
 import { saveSeekerProfile, type SettingsState } from "../actions";
+import type { DialCode } from "../dial-codes";
 import { profileLinks } from "../links";
 import { profileSections } from "../profile-sections";
 import { ExtraLinks } from "./extra-links";
@@ -225,12 +227,15 @@ function Question({
 export function SeekerProfileForm({
   user,
   signIn,
+  dialCodes,
   profile,
 }: {
   user: User;
   // The live sign-in address, which is changed in Clerk, not here, and not
   // at all when it came with a Google sign-in.
   signIn: { email: string; emailVerified: boolean; fromGoogle: boolean };
+  // Countries and their calling codes, for the phone number.
+  dialCodes: DialCode[];
   profile: SeekerProfile | null;
 }) {
   const clerk = useClerk();
@@ -733,19 +738,16 @@ export function SeekerProfileForm({
             <Field
               id="phone"
               label="Phone number"
-              hint="With the country code, so a company abroad can call too."
+              hint="Pick the country, then type the number."
               error={errors.phone?.[0]}
             >
-              <NumberInput
+              <PhoneInput
                 id="phone"
                 name="phone"
-                kind="phone"
-                autoComplete="tel"
-                placeholder="+91 98765 43210"
-                defaultValue={profile?.phone ?? ""}
-                aria-describedby={errors.phone ? "phone-error" : "phone-hint"}
-                aria-invalid={Boolean(errors.phone)}
-                maxLength={24}
+                codes={dialCodes}
+                defaultValue={profile?.phone}
+                describedBy={errors.phone ? "phone-error" : "phone-hint"}
+                invalid={Boolean(errors.phone)}
               />
             </Field>
           </div>
@@ -756,8 +758,7 @@ export function SeekerProfileForm({
               defaultChecked={profile?.whatsapp ?? false}
               error={errors.whatsapp?.[0]}
             >
-              Companies that can see your number may message it on WhatsApp. It needs the
-              country code.
+              Companies that can see your number may message it on WhatsApp.
             </SwitchRow>
             <SwitchRow
               name="shareEmail"
