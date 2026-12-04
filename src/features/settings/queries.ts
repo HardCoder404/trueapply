@@ -1,9 +1,9 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { users } from "@/db/schema";
+import { seekerProfiles, users } from "@/db/schema";
 
 import { wantsEmail, type SeekerEmailKind } from "./notifications";
 
@@ -16,4 +16,22 @@ export async function seekerInbox(userId: string, kind: SeekerEmailKind) {
     with: { seekerProfile: { columns: { emailUpdates: true, emailInvites: true } } },
   });
   return seeker && wantsEmail(seeker.seekerProfile, kind) ? seeker : null;
+}
+
+// Whether someone else already proved this number, given as + and digits.
+// Numbers are stored the way they were typed, so they are compared without
+// their spaces, dashes and brackets.
+export async function numberTaken(digits: string, userId: string) {
+  const [row] = await getDb()
+    .select({ userId: seekerProfiles.userId })
+    .from(seekerProfiles)
+    .where(
+      and(
+        isNotNull(seekerProfiles.phoneVerifiedAt),
+        ne(seekerProfiles.userId, userId),
+        sql`regexp_replace(${seekerProfiles.phone}, '[^0-9+]', '', 'g') = ${digits}`,
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
 }

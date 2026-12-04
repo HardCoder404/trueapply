@@ -1,11 +1,6 @@
 "use client";
 
-import { useReverification, useUser } from "@clerk/nextjs";
-import {
-  isClerkAPIResponseError,
-  isReverificationCancelledError,
-} from "@clerk/nextjs/errors";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CodeInput } from "@/components/forms/code-input";
 import { NumberInput } from "@/components/forms/number-input";
@@ -23,39 +18,18 @@ import { VerifiedText } from "@/components/verified-text";
 import { isFullPhone, phoneDigits } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
-import { keepVerifiedPhone } from "../actions";
+import { checkPhoneCode, sendPhoneCode } from "../actions";
 
-type ClerkPhone = NonNullable<ReturnType<typeof useUser>["user"]>["phoneNumbers"][number];
 type Step = "sending" | "code" | "checking" | "failed";
 
-// Clerk texts six digits, and allows a new text every so often.
+// Twilio texts six digits; a new text can be asked for after a short wait.
 const codeLength = 6;
 const resendSeconds = 30;
+const offline = "Could not reach TrueApply. Check your connection and try again.";
 
-// What went wrong, in words for the person, from what Clerk answered.
-function describe(error: unknown, fallback: string) {
-  if (!isClerkAPIResponseError(error)) return fallback;
-  const [first] = error.errors;
-  switch (first?.code) {
-    case "form_identifier_exists":
-      return "This number is already on another TrueApply account.";
-    case "form_param_format_invalid":
-      return "This number could not be read. Check the country code.";
-    case "form_code_incorrect":
-      return "That code is not right. Check the text and try again.";
-    case "verification_expired":
-      return "That code has expired. Send a new one.";
-    case "verification_failed":
-    case "too_many_requests":
-      return "Too many tries. Wait a minute, then send a new code.";
-    default:
-      return first?.longMessage ?? first?.message ?? fallback;
-  }
-}
-
-// The phone number, proved with a code before it is kept. Clerk adds the
-// number to the account, texts the code and checks it; the server then reads
-// the result from Clerk itself before saving the number as verified.
+// The phone number, proved with a code before it is kept. The server asks
+// Twilio to text a code and to check the one typed back, and saves the number
+// as verified only when Twilio says it matched.
 export function PhoneField({
   initial,
   verified,
@@ -65,12 +39,6 @@ export function PhoneField({
   verified: boolean;
   error?: string;
 }) {
-  const { user } = useUser();
-  const addNumber = useReverification((phoneNumber: string) => {
-    if (!user) throw new Error("Signed out");
-    return user.createPhoneNumber({ phoneNumber });
-  });
-
   const [value, setValue] = useState(initial ?? "");
   // The number the server last kept as verified, as + and digits.
   const [kept, setKept] = useState(verified && initial ? phoneDigits(initial) : null);
@@ -80,7 +48,6 @@ export function PhoneField({
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
-  const number = useRef<ClerkPhone | null>(null);
 
   const isVerified = kept !== null && phoneDigits(value) === kept;
   const canSend = isFullPhone(value) && !isVerified;
@@ -91,71 +58,39 @@ export function PhoneField({
     return () => clearTimeout(tick);
   }, [wait]);
 
-  async function keep(typed: string) {
-    const result = await keepVerifiedPhone(typed).catch(() => ({
-      phone: undefined,
-      message: "The number was verified but could not be saved. Try again.",
-    }));
-    if (!result.phone) {
-      setProblem(result.message ?? "The number could not be saved. Try again.");
-      setStep("failed");
-      return;
-    }
-    setValue(result.phone);
-    setKept(phoneDigits(result.phone));
-    setOpen(false);
-  }
-
   async function send() {
     const typed = value.trim();
-    const digits = phoneDigits(typed);
     setSentTo(typed);
     setCode("");
     setProblem(null);
     setStep("sending");
     setOpen(true);
-    try {
-      if (!user) throw new Error("Signed out");
-      let fresh = await user.reload();
-      let found = fresh.phoneNumbers.find((item) => item.phoneNumber === digits);
-      if (!found) {
-        const added = await addNumber(digits);
-        fresh = await user.reload();
-        found = fresh.phoneNumbers.find((item) => item.id === added.id);
-      }
-      if (!found) throw new Error("Number not added");
-      number.current = found;
-      // Proved on this account already, say before the profile was saved.
-      if (found.verification.status === "verified") return await keep(typed);
-      await found.prepareVerification();
+    const result = await sendPhoneCode(typed).catch(() => ({ message: offline }));
+    if ("sent" in result && result.sent) {
       setStep("code");
       setWait(resendSeconds);
-    } catch (caught) {
-      if (isReverificationCancelledError(caught)) {
-        setOpen(false);
-        return;
-      }
-      setProblem(
-        describe(caught, "Something went wrong on the way. Try again in a moment."),
-      );
-      setStep("failed");
+      return;
     }
+    setProblem(result.message ?? offline);
+    setStep("failed");
   }
 
   async function check(entered: string) {
-    if (!number.current || step !== "code") return;
+    if (step !== "code") return;
     setStep("checking");
     setProblem(null);
-    try {
-      const result = await number.current.attemptVerification({ code: entered });
-      if (result.verification.status !== "verified") throw new Error("Not verified");
-    } catch (caught) {
-      setProblem(describe(caught, "That code did not work. Try again."));
-      setCode("");
-      setStep("code");
+    const result = await checkPhoneCode(sentTo, entered).catch(() => ({
+      message: offline,
+    }));
+    if ("phone" in result && result.phone) {
+      setValue(result.phone);
+      setKept(phoneDigits(result.phone));
+      setOpen(false);
       return;
     }
-    await keep(sentTo);
+    setProblem(result.message ?? offline);
+    setCode("");
+    setStep("code");
   }
 
   const hint = isVerified
