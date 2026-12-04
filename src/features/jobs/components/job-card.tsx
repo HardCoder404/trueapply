@@ -1,4 +1,12 @@
-import { BadgeCheck, Banknote, Briefcase, Building2, MapPin, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Banknote,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  MapPin,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +22,8 @@ import { RealityBadge } from "./reality-badge";
 
 function postedLabel(date: Date) {
   const days = daysSince(date);
-  if (days === 0) return "Today";
-  return `${days} day${days === 1 ? "" : "s"} ago`;
+  if (days === 0) return "Posted today";
+  return `Posted ${days} day${days === 1 ? "" : "s"} ago`;
 }
 
 export function JobCard({
@@ -37,6 +45,7 @@ export function JobCard({
   const facts = [
     { icon: Briefcase, text: `Closes in ${daysLeft} day${daysLeft === 1 ? "" : "s"}` },
     { icon: Banknote, text: `${formatSalaryRange(job.salaryMin, job.salaryMax)} / year` },
+    { icon: CalendarDays, text: postedLabel(job.publishedAt ?? job.createdAt) },
   ];
   if (job.company.size) facts.push({ icon: Users, text: `${job.company.size} people` });
   if (job.company.industry) facts.push({ icon: Building2, text: job.company.industry });
@@ -149,18 +158,21 @@ export function JobCard({
         {job.description}
       </p>
 
-      <div className="mt-auto flex flex-wrap items-center gap-4 pt-7">
-        <span
-          className={buttonVariants({
-            variant: featured || ink ? "default" : "outline",
-            size: "lg",
-          })}
+      {/* Above the card's own link, so it goes straight to applying. */}
+      <div className="mt-auto pt-7">
+        <Link
+          href={`/jobs/${job.slug}/apply`}
+          aria-label={`Apply to ${job.title} at ${job.company.name}`}
+          className={cn(
+            buttonVariants({
+              variant: featured || ink ? "default" : "outline",
+              size: "lg",
+            }),
+            "relative z-10 w-full",
+          )}
         >
           Apply Now
-        </span>
-        <span className={cn("text-[15px]", muted)}>
-          {postedLabel(job.publishedAt ?? job.createdAt)}
-        </span>
+        </Link>
       </div>
     </article>
   );
