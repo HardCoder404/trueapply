@@ -18,12 +18,32 @@ function toneFor(name: string) {
 export function CompanyMark({
   name,
   size = "default",
+  shape = "disc",
   className,
 }: {
   name: string;
   size?: "default" | "lg";
+  // "tile" is the rounded square filled with the colour, used on job cards.
+  shape?: "disc" | "tile";
   className?: string;
 }) {
+  const letter = name.trim().charAt(0).toUpperCase();
+  if (shape === "tile") {
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          "grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]",
+          size === "lg" ? "size-16 text-2xl" : "size-12 text-lg",
+          toneFor(name),
+          className,
+        )}
+      >
+        {letter}
+      </span>
+    );
+  }
+
   return (
     <span
       aria-hidden
@@ -36,7 +56,7 @@ export function CompanyMark({
       <span
         className={cn("bg-gradient-to-br bg-clip-text text-transparent", toneFor(name))}
       >
-        {name.trim().charAt(0).toUpperCase()}
+        {letter}
       </span>
     </span>
   );
