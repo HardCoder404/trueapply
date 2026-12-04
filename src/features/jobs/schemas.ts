@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { companySizes } from "@/lib/constants";
 import { daysBetween } from "@/lib/format";
 
 const lakhs = z.coerce
@@ -41,13 +42,25 @@ export const jobSchema = z
 
 export type JobInput = z.infer<typeof jobSchema>;
 
+// Each field falls back to unset on its own, so one bad value in the address
+// drops only that filter instead of the whole search.
+const optional = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
+
+export const postedWithin = ["1", "7", "30"] as const;
+export const jobSorts = ["new", "salary", "closing"] as const;
+
 export const jobFiltersSchema = z.object({
-  q: z.string().trim().max(80).optional(),
-  location: z.string().trim().max(80).optional(),
-  remote: z.literal("1").optional(),
-  min: z.coerce.number().min(0).max(1000).optional(),
-  skill: z.string().trim().max(40).optional(),
-  page: z.coerce.number().int().min(1).optional(),
+  q: optional(z.string().trim().max(80)),
+  location: optional(z.string().trim().max(80)),
+  remote: optional(z.literal("1")),
+  min: optional(z.coerce.number().min(0).max(1000)),
+  skill: optional(z.string().trim().max(40)),
+  score: optional(z.enum(["likely", "verified"])),
+  posted: optional(z.enum(postedWithin)),
+  size: optional(z.enum(companySizes)),
+  verified: optional(z.literal("1")),
+  sort: optional(z.enum(jobSorts)),
+  page: optional(z.coerce.number().int().min(1)),
 });
 
 export type JobFilters = z.infer<typeof jobFiltersSchema>;

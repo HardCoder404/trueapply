@@ -2,19 +2,22 @@ import { cache } from "react";
 import {
   and,
   arrayOverlaps,
+  asc,
   count,
   desc,
   eq,
   gt,
   gte,
   ilike,
+  inArray,
   or,
   sql,
 } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { jobs } from "@/db/schema";
+import { companies, jobs } from "@/db/schema";
 import { companyResponseStats } from "@/features/applications/queries";
+import { realityThresholds } from "@/lib/constants";
 import { lakhsToInr } from "@/lib/format";
 
 import { categoryMatchers } from "./categories";
@@ -25,6 +28,14 @@ export const pageSize = 20;
 
 function openJobConditions() {
   return [eq(jobs.status, "open"), gt(jobs.deadline, new Date())];
+}
+
+function orderFor(sort: JobFilters["sort"]) {
+  const strongest = sql`${jobs.realityScore} desc nulls last`;
+  if (sort === "new") return [desc(jobs.publishedAt), strongest];
+  if (sort === "salary") return [desc(jobs.salaryMax), strongest];
+  if (sort === "closing") return [asc(jobs.deadline), strongest];
+  return [strongest, desc(jobs.publishedAt)];
 }
 
 export async function listOpenJobs(filters: JobFilters) {
@@ -56,6 +67,31 @@ export async function listOpenJobs(filters: JobFilters) {
   if (filters.remote) conditions.push(eq(jobs.remote, true));
   if (filters.min) conditions.push(gte(jobs.salaryMax, lakhsToInr(filters.min)));
   if (filters.skill) conditions.push(arrayOverlaps(jobs.skills, [filters.skill]));
+  if (filters.score) {
+    const floor =
+      filters.score === "verified"
+        ? realityThresholds.verified
+        : realityThresholds.likelyReal;
+    conditions.push(gte(jobs.realityScore, floor));
+  }
+  if (filters.posted) {
+    const since = new Date(Date.now() - Number(filters.posted) * 86_400_000);
+    conditions.push(gte(jobs.publishedAt, since));
+  }
+  if (filters.size || filters.verified) {
+    const companyRules = [];
+    if (filters.size) companyRules.push(eq(companies.size, filters.size));
+    if (filters.verified) companyRules.push(eq(companies.verified, true));
+    conditions.push(
+      inArray(
+        jobs.companyId,
+        db
+          .select({ id: companies.id })
+          .from(companies)
+          .where(and(...companyRules)),
+      ),
+    );
+  }
 
   const where = and(...conditions);
   const page = filters.page ?? 1;
@@ -64,7 +100,7 @@ export async function listOpenJobs(filters: JobFilters) {
     db.query.jobs.findMany({
       where,
       with: { company: true },
-      orderBy: [sql`${jobs.realityScore} desc nulls last`, desc(jobs.publishedAt)],
+      orderBy: orderFor(filters.sort),
       limit: pageSize,
       offset: (page - 1) * pageSize,
     }),
