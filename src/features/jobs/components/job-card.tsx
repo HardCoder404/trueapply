@@ -135,7 +135,7 @@ export function JobCard({
             {job.company.verified && (
               <>
                 <BadgeCheck
-                  className="size-5 shrink-0 fill-[#1d9bf0] text-white"
+                  className="size-[22px] shrink-0 fill-[#1d9bf0] text-white"
                   aria-hidden
                 />
                 <span className="sr-only">Verified domain</span>
