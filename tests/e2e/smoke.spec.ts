@@ -139,10 +139,11 @@ test.describe("seeker", () => {
       values: [
         ["input[name=headline]", "Frontend engineer who ships"],
         ["input[name=phone]", "+91 90000 00000"],
-        // The sign-in address comes from the account and is not editable here.
-        ["input#email", seeker],
       ],
     });
+    // The sign-in address is shown, not offered as a field to type in.
+    await expect(page.locator("#email")).toContainText(seeker);
+    await expect(page.locator("input#email")).toHaveCount(0);
 
     await expectPage(page, "/seeker/settings", [
       "Your profile",

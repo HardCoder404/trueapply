@@ -27,6 +27,7 @@ import type { ReactNode } from "react";
 import { NotVerifiedYet, VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { VerifiedText } from "@/components/verified-text";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import type { SeekerProfile } from "@/features/auth/types";
 import type { VerificationGap } from "@/features/auth/verified";
@@ -47,8 +48,9 @@ export type SeekerProfileViewProps = {
   photo: string | null;
   // Their cover image. Null shows the default wash of colour.
   cover: string | null;
-  // Their live sign-in address.
+  // Their live sign-in address, and whether it was proved.
   email: string;
+  emailVerified: boolean;
   // What still stands between them and the blue tick. Empty means verified.
   gaps: VerificationGap[];
   profile: SeekerProfile | null;
@@ -137,6 +139,23 @@ function NotYet({ card, children }: { card: string; children: ReactNode }) {
   );
 }
 
+// A contact detail with the green mark when a code proved it, or a plain note
+// when it was kept from before numbers were checked.
+function Checked({ verified, children }: { verified: boolean; children: ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span className="truncate">{children}</span>
+      {verified ? (
+        <VerifiedText />
+      ) : (
+        <span className="shrink-0 text-xs font-normal text-muted-foreground">
+          Not verified
+        </span>
+      )}
+    </span>
+  );
+}
+
 function Detail({
   icon: Icon,
   label,
@@ -221,6 +240,7 @@ export function SeekerProfileView({
   photo,
   cover,
   email,
+  emailVerified,
   gaps,
   profile,
   scores,
@@ -601,10 +621,16 @@ export function SeekerProfileView({
                 icon={Mail}
                 label={profile?.shareEmail ? "Email, shared" : "Email, not shared"}
               >
-                {email}
+                <Checked verified={emailVerified}>{email}</Checked>
               </Detail>
               <Detail icon={Phone} label="Phone number">
-                {profile?.phone ?? missing}
+                {profile?.phone ? (
+                  <Checked verified={Boolean(profile.phoneVerifiedAt)}>
+                    {profile.phone}
+                  </Checked>
+                ) : (
+                  missing
+                )}
               </Detail>
               <Detail icon={MessageCircle} label="WhatsApp">
                 {profile?.phone && profile.whatsapp ? (

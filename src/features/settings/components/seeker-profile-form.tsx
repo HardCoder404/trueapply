@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { VerifiedText } from "@/components/verified-text";
 import {
   seekerCompletion,
   type CompletionProfile,
@@ -36,6 +37,7 @@ import { saveSeekerProfile, type SettingsState } from "../actions";
 import { profileLinks } from "../links";
 import { profileSections } from "../profile-sections";
 import { ExtraLinks } from "./extra-links";
+import { PhoneField } from "./phone-field";
 
 const two = "mt-6 grid gap-5 sm:grid-cols-2";
 const wide = "sm:col-span-2";
@@ -74,6 +76,7 @@ function formDraft(values: FormData): Draft {
       preferredRoles: list("preferredRoles"),
       bio: text("bio"),
       phone: text("phone"),
+      phoneVerifiedAt: values.get("phoneVerified") ? new Date() : null,
       // Only presence counts here; the server checks the values.
       experienceLevel: text("experienceLevel") as CompletionProfile["experienceLevel"],
       noticePeriod: text("noticePeriod") as CompletionProfile["noticePeriod"],
@@ -223,12 +226,13 @@ function Question({
 // read-only page.
 export function SeekerProfileForm({
   user,
-  email,
+  signIn,
   profile,
 }: {
   user: User;
-  // The live sign-in address, which is changed in Clerk, not here.
-  email: string;
+  // The live sign-in address, which is changed in Clerk, not here, and not
+  // at all when it came with a Google sign-in.
+  signIn: { email: string; emailVerified: boolean; fromGoogle: boolean };
   profile: SeekerProfile | null;
 }) {
   const clerk = useClerk();
@@ -700,44 +704,39 @@ export function SeekerProfileForm({
           <div className={two}>
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
-                <Label htmlFor="email">Email</Label>
-                <button
-                  type="button"
-                  onClick={() => clerk.openUserProfile()}
-                  className="tap-target text-xs font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  Change
-                </button>
+                <Label id="email-label">Email</Label>
+                {!signIn.fromGoogle && (
+                  <button
+                    type="button"
+                    onClick={() => clerk.openUserProfile()}
+                    className="tap-target text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Change
+                  </button>
+                )}
               </div>
-              <Input
+              {/* Shown, not typed in: it cannot take a caret or focus. */}
+              <div
                 id="email"
-                type="email"
-                value={email}
-                readOnly
+                role="group"
+                aria-labelledby="email-label"
                 aria-describedby="email-hint"
-                className="bg-secondary/60 text-muted-foreground"
-              />
+                className="flex h-11 items-center gap-3 rounded-full border border-input bg-secondary/60 px-4 text-base text-muted-foreground md:text-sm"
+              >
+                <span className="min-w-0 flex-1 truncate">{signIn.email}</span>
+                {signIn.emailVerified && <VerifiedText />}
+              </div>
               <p id="email-hint" className="text-xs text-muted-foreground">
-                Your sign-in address. TrueApply sends your updates here.
+                {signIn.fromGoogle
+                  ? "From your Google sign-in, so it stays as it is. Updates come here."
+                  : "Your sign-in address. TrueApply sends your updates here."}
               </p>
             </div>
-            <Field
-              id="phone"
-              label="Phone number"
-              hint="With the country code, so a company abroad can call too."
+            <PhoneField
+              initial={profile?.phone ?? null}
+              verified={Boolean(profile?.phone && profile.phoneVerifiedAt)}
               error={errors.phone?.[0]}
-            >
-              <NumberInput
-                id="phone"
-                name="phone"
-                kind="phone"
-                autoComplete="tel"
-                placeholder="+91 98765 43210"
-                defaultValue={profile?.phone ?? ""}
-                aria-describedby="phone-hint"
-                maxLength={24}
-              />
-            </Field>
+            />
           </div>
           <div className="mt-6 divide-y divide-border border-t border-border pt-5">
             <SwitchRow

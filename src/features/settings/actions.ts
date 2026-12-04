@@ -11,15 +11,19 @@ import { companies, profileCovers, seekerProfiles, users } from "@/db/schema";
 import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
+import { phoneDigits } from "@/lib/phone";
 
 import { checkCover } from "./cover";
-import { recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
+import { phone, recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
+import { phoneVerifiedAt, verifiedPhones } from "./verified-phone";
 
 export type SettingsState = {
   errors?: Record<string, string[] | undefined>;
   message?: string;
   saved?: boolean;
 } | null;
+
+export type PhoneState = { phone?: string; message?: string };
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -84,13 +88,21 @@ export async function saveSeekerProfile(
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
   const data = parsed.data;
+  // A number is kept only once a code texted to it came back.
+  const verifiedAt = data.phone
+    ? await phoneVerifiedAt(data.phone, account.seekerProfile)
+    : null;
+  if (data.phone && !verifiedAt)
+    return { errors: { phone: ["Verify this number first: tap Send OTP"] } };
+
+  const values = { ...profileValues(data), phoneVerifiedAt: verifiedAt };
   const db = getDb();
   await db.batch([
     db.update(users).set({ name: data.name }).where(eq(users.id, account.id)),
     db
       .insert(seekerProfiles)
-      .values({ userId: account.id, ...profileValues(data) })
-      .onConflictDoUpdate({ target: seekerProfiles.userId, set: profileValues(data) }),
+      .values({ userId: account.id, ...values })
+      .onConflictDoUpdate({ target: seekerProfiles.userId, set: values }),
   ]);
   revalidateUser(account.clerkId);
   if (data.name !== account.name) await syncClerkName(account.clerkId, data.name);
@@ -101,6 +113,49 @@ export async function saveSeekerProfile(
   revalidatePortfolio(account.handle);
   revalidatePath(`/u/${account.handle}`);
   redirect("/seeker/profile?saved=1");
+}
+
+// Called once Clerk has checked the code texted to the number. The number is
+// saved straight away, so it stays verified even if the rest of the form is
+// never saved, and any other number on the account is let go.
+export async function keepVerifiedPhone(typed: string): Promise<PhoneState> {
+  const { isAuthenticated } = await auth();
+  const account = isAuthenticated ? await getCurrentUser() : null;
+  if (!account || account.role !== "seeker")
+    return { message: "Sign in as a job seeker." };
+
+  const parsed = phone.safeParse(typed);
+  const number = parsed.success ? parsed.data : null;
+  if (!number) return { message: "Check the number and its country code." };
+
+  const proved = (await verifiedPhones()).find(
+    (verified) => verified.phoneNumber === phoneDigits(number),
+  );
+  if (!proved) return { message: "This number is not verified yet. Send a new code." };
+
+  const values = { phone: number, phoneVerifiedAt: new Date() };
+  await getDb()
+    .insert(seekerProfiles)
+    .values({ userId: account.id, ...values })
+    .onConflictDoUpdate({ target: seekerProfiles.userId, set: values });
+
+  // One number per account. The old ones go so they can be used elsewhere;
+  // if Clerk refuses one, it is simply left there.
+  const client = await clerkClient();
+  const user = await client.users.getUser(account.clerkId);
+  await Promise.allSettled(
+    user.phoneNumbers
+      .filter((other) => other.id !== proved.id)
+      .map((other) => client.phoneNumbers.deletePhoneNumber(other.id)),
+  );
+
+  revalidateUser(account.clerkId);
+  await syncSeekerIndex(account.id);
+  revalidatePath("/seeker/dashboard");
+  revalidatePath("/seeker/profile");
+  revalidatePortfolio(account.handle);
+  revalidatePath(`/u/${account.handle}`);
+  return { phone: number };
 }
 
 function profileValues(data: z.infer<typeof seekerProfileSchema>) {

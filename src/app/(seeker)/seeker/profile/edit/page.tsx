@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 async function EditProfile() {
   await connection();
   const account = await requireRole("seeker");
-  const { email } = await accountEmail(account);
+  const signIn = await accountEmail(account);
   return (
-    <SeekerProfileForm user={account} email={email} profile={account.seekerProfile} />
+    <SeekerProfileForm user={account} signIn={signIn} profile={account.seekerProfile} />
   );
 }
 

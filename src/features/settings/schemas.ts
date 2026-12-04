@@ -7,6 +7,8 @@ import {
   noticePeriods,
   workModes,
 } from "@/lib/constants";
+import { isFullPhone } from "@/lib/phone";
+
 import { maxExtraLinks } from "./links";
 
 const optionalText = (max: number) =>
@@ -51,14 +53,15 @@ const optionalChoice = <const T extends readonly [string, ...string[]]>(values: 
 
 const name = z.string().trim().min(2, "Tell us your name").max(80);
 
-// Digits with an optional country code; spaces, dashes and brackets between
-// them are fine and are kept the way they were typed.
-const phone = z
+// The country code and the number, since a code is texted to it before it
+// is kept. Spaces, dashes and brackets between the digits are fine and are
+// kept the way they were typed.
+export const phone = z
   .string()
   .trim()
   .max(24)
-  .refine((value) => !value || /^\+?\d{8,15}$/.test(value.replace(/[\s().-]/g, "")), {
-    error: "Use 8 to 15 digits, with the country code if you like",
+  .refine((value) => !value || isFullPhone(value), {
+    error: "Start with + and the country code, like +91 98765 43210",
   })
   .transform((value) => value.replace(/\s+/g, " ") || null);
 
@@ -115,15 +118,7 @@ export const seekerProfileSchema = z
   .refine((profile) => !profile.whatsapp || profile.phone, {
     path: ["whatsapp"],
     error: "Add the phone number first",
-  })
-  // A WhatsApp link needs the full international number.
-  .refine(
-    (profile) => !profile.whatsapp || !profile.phone || profile.phone.startsWith("+"),
-    {
-      path: ["whatsapp"],
-      error: "Start the number with its country code, like +91, so WhatsApp finds it",
-    },
-  );
+  });
 
 export const recruiterSettingsSchema = z.object({
   name,

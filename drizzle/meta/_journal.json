@@ -120,6 +120,13 @@
       "when": 1795783563390,
       "tag": "0016_drop_expected_lakhs",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795787434216,
+      "tag": "0017_phone_verified",
+      "breakpoints": true
     }
   ]
 }

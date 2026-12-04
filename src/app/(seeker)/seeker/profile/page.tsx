@@ -39,6 +39,7 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
       photo={clerkUser?.hasImage ? clerkUser.imageUrl : null}
       cover={coverUrl(account.id, account.seekerProfile?.coverUpdatedAt)}
       email={email}
+      emailVerified={emailVerified}
       gaps={verificationGaps(emailVerified, scores.length, account.seekerProfile)}
       profile={account.seekerProfile}
       scores={scores}

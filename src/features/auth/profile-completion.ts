@@ -18,6 +18,7 @@ export const completionColumns = {
   workMode: true,
   preferredRoles: true,
   phone: true,
+  phoneVerifiedAt: true,
 } as const;
 
 export type CompletionProfile = Pick<SeekerProfile, keyof typeof completionColumns>;
@@ -54,7 +55,8 @@ export function seekerCompletion(profile: CompletionProfile | null): Completion 
     ["Notice period", Boolean(profile?.noticePeriod)],
     ["Work preference", Boolean(profile?.workMode)],
     ["Bio", Boolean(profile?.bio)],
-    ["Phone number", Boolean(profile?.phone)],
+    // A number counts once a code texted to it came back.
+    ["Verified phone number", Boolean(profile?.phone && profile.phoneVerifiedAt)],
   ]);
 }
 

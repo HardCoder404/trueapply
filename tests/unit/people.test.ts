@@ -22,6 +22,7 @@ const complete: CompletionProfile = {
   workMode: "hybrid",
   preferredRoles: ["Frontend Engineer"],
   phone: "+91 90000 00000",
+  phoneVerifiedAt: new Date("2026-11-01"),
 };
 
 describe("isVerifiedPerson", () => {
@@ -58,10 +59,17 @@ describe("profile completion", () => {
         "Notice period",
         "Work preference",
         "Bio",
-        "Phone number",
+        "Verified phone number",
       ],
     });
     expect(recruiterCompletion(null).percent).toBe(0);
+  });
+
+  it("counts a phone number only once a code proved it", () => {
+    expect(seekerCompletion({ ...complete, phoneVerifiedAt: null })).toEqual({
+      percent: 90,
+      missing: ["Verified phone number"],
+    });
   });
 
   it("counts an empty list as missing", () => {
