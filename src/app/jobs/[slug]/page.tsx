@@ -20,10 +20,15 @@ import { Suspense, type ReactNode } from "react";
 import { auth } from "@clerk/nextjs/server";
 
 import { ResponseBadge } from "@/features/applications/components/response-badge";
-import { companyResponseStats, getApplication } from "@/features/applications/queries";
+import {
+  companyResponseStats,
+  getApplication,
+  jobSkillScore,
+} from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { listJobChallenges } from "@/features/challenges/queries";
 import { getCachedJob } from "@/features/jobs/cache";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
@@ -118,18 +123,19 @@ function hostOf(url: string) {
   }
 }
 
-// The signed-in seeker's application to this role, if there is one.
-async function seekerApplication(jobId: string) {
+// The signed-in seeker, or null for visitors, recruiters and admins.
+async function currentSeeker() {
   await connection();
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;
-  return account?.role === "seeker" ? getApplication(jobId, account.id) : null;
+  return account?.role === "seeker" ? account : null;
 }
 
 // Sits with the badges under the title, so it is the first thing a returning
 // applicant sees.
 async function AppliedBadge({ jobId }: { jobId: string }) {
-  const application = await seekerApplication(jobId);
+  const seeker = await currentSeeker();
+  const application = seeker ? await getApplication(jobId, seeker.id) : null;
   if (!application) return null;
   return (
     <Badge variant="brand" className="h-7 gap-1.5 px-3 [&>svg]:size-3.5!">
@@ -139,15 +145,43 @@ async function AppliedBadge({ jobId }: { jobId: string }) {
   );
 }
 
+// The next step for whoever is looking: track an application already sent,
+// apply once a challenge is graded, or start the challenges.
 async function JobActions({ job }: { job: JobWithCompany }) {
-  const application = await seekerApplication(job.id);
+  const seeker = await currentSeeker();
+  const [application, progress] = seeker
+    ? await Promise.all([
+        getApplication(job.id, seeker.id),
+        jobSkillScore(job.id, seeker.id),
+      ])
+    : [null, null];
 
   if (application) {
     return (
+      <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
+        <Link href="/seeker/applications">Track your application</Link>
+      </Button>
+    );
+  }
+  if (progress?.score != null) {
+    const graded = progress.challenges.length;
+    const left = (await listJobChallenges(job.id)).length - graded;
+    return (
       <>
         <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
-          <Link href="/seeker/applications">Track your application</Link>
+          <Link href={`/jobs/${job.slug}/apply`}>Apply with your score</Link>
         </Button>
+        <p className="mt-2 text-xs text-muted-foreground lg:text-right">
+          Your score: {progress.score}/100.{" "}
+          {left > 0 && (
+            <Link
+              href={`/jobs/${job.slug}/challenges`}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {left} more challenge{left === 1 ? "" : "s"} to try
+            </Link>
+          )}
+        </p>
       </>
     );
   }
