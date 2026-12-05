@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Clock, Play } from "lucide-react";
 import dynamic from "next/dynamic";
 import {
   useActionState,
@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { keepTyped } from "@/lib/keep-typed";
 
 import { recordSnapshot, submitChallenge, type SubmissionState } from "../actions";
+import { challengeLanguageLabels, type ChallengeLanguage } from "../schemas";
+import { ChallengeTimer } from "./challenge-timer";
 import { runJavascript } from "./run-javascript";
 
 const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEditor), {
@@ -30,6 +32,9 @@ type SubmissionFormProps = {
   restored: boolean;
   // On the AI-allowed track pasting is part of the job.
   allowPaste?: boolean;
+  // When the clock runs out. The editor hands in what it holds at that
+  // moment, so nothing typed is lost.
+  endsAt: string;
 };
 
 export function SubmissionForm({
@@ -38,6 +43,7 @@ export function SubmissionForm({
   initialCode,
   restored,
   allowPaste = false,
+  endsAt,
 }: SubmissionFormProps) {
   const [state, formAction, pending] = useActionState<SubmissionState, FormData>(
     submitChallenge,
@@ -55,6 +61,8 @@ export function SubmissionForm({
     openedAt: 0,
   });
   const latest = useRef({ code: initialCode, sent: null as string | null });
+  const formRef = useRef<HTMLFormElement>(null);
+  const [timeUp, setTimeUp] = useState(false);
   const canRun = language === "javascript";
   const isCode = language !== null;
 
@@ -87,6 +95,16 @@ export function SubmissionForm({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
+
+  // At 0:00 the form submits itself with whatever is in the editor.
+  useEffect(() => {
+    const wait = new Date(endsAt).getTime() - Date.now();
+    const id = setTimeout(() => setTimeUp(true), Math.max(0, wait));
+    return () => clearTimeout(id);
+  }, [endsAt]);
+  useEffect(() => {
+    if (timeUp) formRef.current?.requestSubmit();
+  }, [timeUp]);
 
   const onPasteBlocked = useCallback(() => {
     integrity.current.pasteAttempts += 1;
@@ -125,23 +143,41 @@ export function SubmissionForm({
   }
 
   return (
-    <form onReset={keepTyped()} action={submitWithSignals} className="space-y-4">
+    <form
+      ref={formRef}
+      onReset={keepTyped()}
+      action={submitWithSignals}
+      className="space-y-4"
+    >
       <input type="hidden" name="challengeId" value={challengeId} />
       <input type="hidden" name="runOutput" value={runOutput} />
+      {timeUp && <input type="hidden" name="timeUp" value="1" />}
 
-      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft focus-within:border-ring">
-        <div className="flex items-center justify-between border-b border-border px-4 py-2">
-          <Badge variant="secondary">{language ?? "written answer"}</Badge>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] focus-within:border-ring">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="h-6 px-2.5">
+              {language
+                ? (challengeLanguageLabels[language as ChallengeLanguage] ?? language)
+                : "Written answer"}
+            </Badge>
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-foreground">
+              <Clock className="size-3.5" aria-hidden />
+              <ChallengeTimer endsAt={endsAt} />
+              <span className="font-normal">left</span>
+            </span>
+          </div>
           {canRun && (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={run}
               disabled={running || !answer.trim()}
+              className="h-8"
             >
               <Play data-icon="inline-start" />
-              {running ? "Running…" : "Run"}
+              {running ? "Running…" : "Run code"}
             </Button>
           )}
         </div>
@@ -182,9 +218,14 @@ export function SubmissionForm({
       )}
 
       {canRun && runOutput && (
-        <pre className="max-h-48 overflow-auto rounded-2xl bg-secondary p-4 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
-          {runOutput}
-        </pre>
+        <div className="overflow-hidden rounded-2xl bg-ink text-white">
+          <p className="border-b border-white/10 px-4 py-2 text-xs font-medium text-white/60">
+            Output
+          </p>
+          <pre className="max-h-48 overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+            {runOutput}
+          </pre>
+        </div>
       )}
 
       {state?.errors?.answer?.[0] && (
@@ -200,12 +241,13 @@ export function SubmissionForm({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          {restored ? "Restored from your last autosave. " : ""}Saved every 30 seconds.
-          One attempt per challenge; grading takes a few seconds.
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {restored ? "Restored from your last autosave. " : ""}
+          Your work saves every 30 seconds. The clock keeps running if you leave the page,
+          and at 0:00 whatever you have is submitted for you. One attempt per challenge.
         </p>
-        <Button type="submit" disabled={pending} className="h-11 px-5 text-sm">
-          {pending ? "Grading…" : "Submit for grading"}
+        <Button type="submit" disabled={pending} className="h-11 shrink-0 px-5 text-sm">
+          {pending ? "Grading…" : timeUp ? "Submitting…" : "Submit for grading"}
           <ArrowRight data-icon="inline-end" />
         </Button>
       </div>

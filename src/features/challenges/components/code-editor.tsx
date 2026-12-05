@@ -18,7 +18,11 @@ type CodeEditorProps = {
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "transparent", fontSize: "13px", minHeight: "26rem" },
+    "&": {
+      backgroundColor: "transparent",
+      fontSize: "13px",
+      minHeight: "max(26rem, calc(100dvh - 19rem))",
+    },
     ".cm-scroller": {
       fontFamily: "var(--font-mono)",
       lineHeight: "1.6",

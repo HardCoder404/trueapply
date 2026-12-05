@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -10,17 +10,30 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Defense } from "@/db/schema";
 import { requireRole } from "@/features/auth/queries";
-import { abandonChallenge, finalizeDefense } from "@/features/challenges/actions";
+import { finalizeDefense } from "@/features/challenges/actions";
 import {
   defenseEndsAt,
   defenseExpired,
   defenseMinutesPerQuestion,
 } from "@/features/challenges/authorship";
+import { ChallengeBriefView } from "@/features/challenges/components/challenge-brief";
 import { ChallengeTimer } from "@/features/challenges/components/challenge-timer";
+import {
+  attemptDeadline,
+  attemptOverdue,
+  closeAttempt,
+} from "@/features/challenges/expiry";
 import { DefenseForm } from "@/features/challenges/components/defense-form";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
 import { getChallenge, getSubmission, lastSnapshot } from "@/features/challenges/queries";
+import { cn } from "@/lib/utils";
+
+const difficultyTone: Record<string, string> = {
+  easy: "bg-emerald-50 text-emerald-700",
+  medium: "bg-amber-50 text-amber-700",
+  hard: "bg-rose-50 text-rose-700",
+};
 
 type LoadedChallenge = NonNullable<Awaited<ReturnType<typeof getChallenge>>>;
 type LoadedSubmission = NonNullable<Awaited<ReturnType<typeof getSubmission>>>;
@@ -53,9 +66,12 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
   }
   if (submission.status !== "started") redirect(`/challenges/${challenge.id}/result`);
 
-  const endsAt = new Date(
-    submission.startedAt.getTime() + challenge.timeLimitMinutes * 60_000,
-  );
+  const endsAt = attemptDeadline(submission, challenge);
+  // The clock ran out while the page was closed: grade what was saved.
+  if (attemptOverdue(submission, challenge)) {
+    await closeAttempt(submission, challenge, null);
+    redirect(`/challenges/${challenge.id}`);
+  }
   // A reload or a crashed tab picks up from the last autosave, not the
   // starter code.
   const draft = await lastSnapshot(submission.id);
@@ -63,85 +79,62 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
   const aiAllowed = challenge.mode === "ai_allowed";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
-      <div className="space-y-6">
-        <div>
-          <Badge
-            asChild
-            className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal"
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
+      <article className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col">
+        <header className="border-b border-border p-5 sm:p-6">
+          <Link
+            href={`/jobs/${challenge.job.slug}/challenges`}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
           >
-            <Link href={`/jobs/${challenge.job.slug}`}>
-              {challenge.job.company.name} · {challenge.job.title}
-            </Link>
-          </Badge>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            <ArrowLeft className="size-3.5" aria-hidden />
+            {challenge.job.company.name} · {challenge.job.title}
+          </Link>
+          <h1 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
             {challenge.title}
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {live && <Badge className="h-7 px-3">Live round</Badge>}
-            {aiAllowed && <Badge className="h-7 px-3">AI allowed</Badge>}
-            <Badge variant="secondary" className="h-7 px-3">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {live && <Badge className="h-6 px-2.5">Live round</Badge>}
+            {aiAllowed && <Badge className="h-6 px-2.5">AI allowed</Badge>}
+            <Badge variant="secondary" className="h-6 px-2.5">
               {challenge.skill}
             </Badge>
-            <Badge variant="secondary" className="h-7 px-3 capitalize">
+            <Badge
+              variant="secondary"
+              className={cn(
+                "h-6 px-2.5 capitalize",
+                difficultyTone[challenge.difficulty],
+              )}
+            >
               {challenge.difficulty}
             </Badge>
-            <Badge variant="secondary" className="h-7 px-3 tabular-nums">
+            <Badge variant="secondary" className="h-6 px-2.5 tabular-nums">
               {challenge.timeLimitMinutes} min
             </Badge>
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-foreground">
-              <Clock className="size-3.5" />
-              Time left <ChallengeTimer endsAt={endsAt.toISOString()} />
-            </span>
           </div>
+        </header>
+
+        <div className="space-y-6 p-5 sm:p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          {live && (
+            <p className="rounded-xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
+              {challenge.job.company.name} asked for this live round. It was written for
+              this round, runs {challenge.timeLimitMinutes} minutes in one sitting, and
+              the result goes to this company only.
+            </p>
+          )}
+          {aiAllowed && (
+            <p className="rounded-xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
+              AI tools are allowed on this one and pasting is on. You are graded on what
+              you catch and fix, and you still explain your answer afterwards in your own
+              words.
+            </p>
+          )}
+          <ChallengeBriefView
+            brief={challenge.brief}
+            description={challenge.description}
+            rubric={challenge.rubric}
+          />
         </div>
-
-        {live && (
-          <p className="rounded-2xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
-            {challenge.job.company.name} asked for this live round. It was written for
-            this round, runs {challenge.timeLimitMinutes} minutes in one sitting, and the
-            result goes to this company only.
-          </p>
-        )}
-        {aiAllowed && (
-          <p className="rounded-2xl bg-accent px-4 py-3 text-sm leading-relaxed text-accent-foreground">
-            AI tools are allowed on this one and pasting is on. You are graded on what you
-            catch and fix, and you still explain your answer afterwards in your own words.
-          </p>
-        )}
-
-        <div className="text-[15px] leading-relaxed whitespace-pre-line">
-          {challenge.description}
-        </div>
-
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-          <Badge asChild className="h-7 px-3 font-semibold">
-            <h2>Graded on</h2>
-          </Badge>
-          <ul className="mt-3 space-y-2 text-sm">
-            {challenge.rubric.map((item) => (
-              <li key={item} className="flex gap-2.5">
-                <span
-                  aria-hidden
-                  className="mt-2 size-1.5 shrink-0 rounded-full bg-brand"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <form action={abandonChallenge}>
-          <input type="hidden" name="challengeId" value={challenge.id} />
-          <Button
-            type="submit"
-            variant="ghost"
-            className="h-9 px-3 text-xs text-muted-foreground"
-          >
-            Give up this attempt
-          </Button>
-        </form>
-      </div>
+      </article>
 
       <SubmissionForm
         challengeId={challenge.id}
@@ -149,6 +142,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
         initialCode={draft?.code ?? challenge.starterCode ?? ""}
         restored={draft !== null && draft.code !== (challenge.starterCode ?? "")}
         allowPaste={aiAllowed}
+        endsAt={new Date(endsAt).toISOString()}
       />
     </div>
   );
@@ -212,11 +206,14 @@ function DefenseRound({
       {pending && (
         <div className={card}>
           <p className="text-lg font-bold tracking-tight">
-            Your questions are not ready yet.
+            {defense.deferred === "time_up"
+              ? "Time ran out, so your work was graded as it stood."
+              : "Your questions are not ready yet."}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            The question writer was busy when your code was graded. Fetch them when you
-            are ready. The clock starts only once they appear.
+            {defense.deferred === "time_up"
+              ? "Take a breath first. Get your questions when you are ready to answer; their clock starts only once they appear."
+              : "The question writer was busy when your code was graded. Fetch them when you are ready. The clock starts only once they appear."}
           </p>
           <PrepareDefenseButton challengeId={challenge.id} />
         </div>

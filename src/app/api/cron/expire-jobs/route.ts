@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 
 import { getDb } from "@/db";
 import { jobs } from "@/db/schema";
+import { closeExpiredAttempts } from "@/features/challenges/expiry";
 import { settleStaleDefenses } from "@/features/challenges/settle";
 import { removeJobIndex } from "@/features/coach/index-jobs";
 import { revalidateJobCache } from "@/features/jobs/cache";
@@ -25,9 +26,12 @@ export function GET(request: Request) {
       }
     }
 
+    // Attempts whose clock ran out with nobody on the page get their last
+    // autosave graded.
+    const closed = await closeExpiredAttempts();
     // Defence rounds nobody came back to in a day settle with what they have.
     const settled = await settleStaleDefenses();
 
-    return { archived: archived.length, settled };
+    return { archived: archived.length, closed, settled };
   });
 }

@@ -107,7 +107,7 @@ describe("attemptOutcomes", () => {
       ["In progress", 2],
       ["Explaining", 1],
       ["Scored", 2],
-      ["Closed", 1],
+      ["Grading failed", 1],
     ]);
   });
 });

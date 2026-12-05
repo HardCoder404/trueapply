@@ -12,9 +12,7 @@ import { getCurrentUser } from "@/features/auth/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 
-import { generateDefenseQuestions } from "./defense";
 import { writerUnavailable } from "./ensure";
-import { evaluateSubmission } from "./evaluator";
 import { generateAiReviewChallenge, generateChallenges } from "./generator";
 import {
   countJobSubmissions,
@@ -32,14 +30,14 @@ import {
   submissionSchema,
 } from "./schemas";
 import { defenseExpired } from "./authorship";
+import { attemptDeadline, closeAttempt, graceMs } from "./expiry";
+import { asked, gradeAndStore, writeQuestions } from "./grading";
 import { gradeDefenseAndSettle } from "./settle";
 
 export type SubmissionState = {
   errors?: Record<string, string[] | undefined>;
   message?: string;
 } | null;
-
-const graceMs = 60_000;
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -162,70 +160,6 @@ export async function startChallenge(formData: FormData) {
   redirect(`/challenges/${challenge.id}`);
 }
 
-type LoadedChallenge = NonNullable<Awaited<ReturnType<typeof getChallenge>>>;
-
-// The questions for the explain-your-code round, or null when the writer is
-// unavailable.
-async function writeQuestions(challenge: LoadedChallenge, code: string) {
-  try {
-    return await generateDefenseQuestions({ challenge, code });
-  } catch (error) {
-    if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
-      throw error;
-    return null;
-  }
-}
-
-const asked = (questions: string[]) =>
-  questions.map((question) => ({ question, answer: null, score: null, note: null }));
-
-async function gradeAndStore(
-  submissionId: string,
-  challenge: LoadedChallenge,
-  answer: string,
-  runOutput: string | null,
-) {
-  const db = getDb();
-  try {
-    const result = await evaluateSubmission({ challenge, answer, runOutput });
-    await db
-      .update(submissions)
-      .set({
-        codeScore: result.score,
-        feedback: result.feedback,
-        breakdown: result.breakdown,
-      })
-      .where(eq(submissions.id, submissionId));
-
-    // The code is graded; now the candidate has to explain it. If the
-    // question writer is down the round still opens, without questions, and
-    // the candidate fetches them when the writer is back (prepareDefense).
-    // Skipping the round instead would let a busy model wave everyone through.
-    const questions = await writeQuestions(challenge, answer);
-    const defense: Defense = {
-      questions: asked(questions ?? []),
-      askedAt: new Date().toISOString(),
-      answeredAt: null,
-      integrity: null,
-      score: null,
-      summary: null,
-    };
-    await db
-      .update(submissions)
-      .set({ status: "defending", defense })
-      .where(eq(submissions.id, submissionId));
-    return true;
-  } catch (error) {
-    if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
-      throw error;
-    await db
-      .update(submissions)
-      .set({ status: "failed" })
-      .where(eq(submissions.id, submissionId));
-    return false;
-  }
-}
-
 export async function submitChallenge(
   _previous: SubmissionState,
   formData: FormData,
@@ -239,21 +173,20 @@ export async function submitChallenge(
     return { message: "This challenge has already been submitted." };
   }
 
+  // The clock ran out: whatever the editor holds now (the page sends it at
+  // 0:00) or, failing that, the last autosave is what gets graded.
+  if (Date.now() > attemptDeadline(submission, challenge) || text(formData, "timeUp")) {
+    const late = Date.now() > attemptDeadline(submission, challenge) + graceMs;
+    await closeAttempt(submission, challenge, late ? null : text(formData, "answer"));
+    revalidatePath("/seeker/dashboard");
+    redirect(`/challenges/${challenge.id}`);
+  }
+
   const parsed = submissionSchema.safeParse({
     answer: text(formData, "answer"),
     runOutput: text(formData, "runOutput") || undefined,
   });
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
-
-  const deadline =
-    submission.startedAt.getTime() + challenge.timeLimitMinutes * 60_000 + graceMs;
-  if (Date.now() > deadline) {
-    await getDb()
-      .update(submissions)
-      .set({ status: "failed" })
-      .where(eq(submissions.id, submission.id));
-    return { message: "Time is up for this challenge. The attempt has been closed." };
-  }
 
   const runOutput = parsed.data.runOutput ?? null;
   await getDb()
@@ -409,6 +342,9 @@ export async function recordSnapshot(input: { challengeId: string; code: string 
 
   const submission = await getSubmission(parsed.data.challengeId, account.id);
   if (!submission || submission.status !== "started") return;
+  // After the clock, nothing new counts towards the answer.
+  const challenge = await getChallenge(parsed.data.challengeId);
+  if (!challenge || Date.now() > attemptDeadline(submission, challenge) + graceMs) return;
 
   // Nothing new to keep: the editor did not change, or a reload re-sent the
   // draft it had just restored.
@@ -467,20 +403,4 @@ export async function retryEvaluation(formData: FormData) {
   await gradeAndStore(submission.id, challenge, submission.code, submission.runOutput);
   revalidatePath("/seeker/dashboard");
   redirect(`/challenges/${challenge.id}/result`);
-}
-
-export async function abandonChallenge(formData: FormData) {
-  const account = await seekerAccount();
-  if (!account) return;
-  await getDb()
-    .update(submissions)
-    .set({ status: "failed" })
-    .where(
-      and(
-        eq(submissions.challengeId, text(formData, "challengeId")),
-        eq(submissions.userId, account.id),
-        eq(submissions.status, "started"),
-      ),
-    );
-  redirect("/seeker/dashboard");
 }

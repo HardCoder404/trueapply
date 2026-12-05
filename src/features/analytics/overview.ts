@@ -114,6 +114,6 @@ export function attemptOutcomes(statuses: SubmissionStatus[]) {
     },
     { label: "Explaining", value: count("defending"), color: "var(--chart-step-3)" },
     { label: "Scored", value: count("evaluated"), color: "var(--chart-step-5)" },
-    { label: "Closed", value: count("failed"), color: "var(--chart-muted)" },
+    { label: "Grading failed", value: count("failed"), color: "var(--chart-muted)" },
   ];
 }
