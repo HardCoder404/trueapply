@@ -245,6 +245,17 @@ export type IntegritySignals = {
   activeSeconds: number;
 };
 
+// A proctored attempt runs in full screen. Each time the candidate leaves it
+// (another tab or window, out of full screen, or the Exit button) is one
+// strike; the third ends the attempt and submits what is there.
+export type ProctorLeave = "tab" | "window" | "fullscreen" | "exit";
+
+export type Proctoring = {
+  strikes: number;
+  events: { kind: ProctorLeave; at: string }[];
+  endedForLeaving: boolean;
+};
+
 export type EvaluationBreakdown = {
   correctness: number;
   quality: number;
@@ -312,6 +323,7 @@ export const submissions = pgTable(
     feedback: text("feedback"),
     breakdown: jsonb("breakdown").$type<EvaluationBreakdown>(),
     integrity: jsonb("integrity").$type<IntegritySignals>(),
+    proctoring: jsonb("proctoring").$type<Proctoring>(),
     defense: jsonb("defense").$type<Defense>(),
     startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -322,6 +334,24 @@ export const submissions = pgTable(
     index("submissions_user_id_idx").on(table.userId),
     index("submissions_user_status_idx").on(table.userId, table.status),
   ],
+);
+
+// Webcam stills from a proctored attempt. The page checks the camera every
+// few seconds and keeps a frame when the picture changed (someone moved,
+// left or joined) and once a minute otherwise. Kept as small JPEG data URLs.
+export const proctorFrames = pgTable(
+  "proctor_frames",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submissionId: uuid("submission_id")
+      .references(() => submissions.id, { onDelete: "cascade" })
+      .notNull(),
+    takenAt: timestamp("taken_at", { withTimezone: true }).defaultNow().notNull(),
+    // How much the picture changed since the last kept frame, 0-100.
+    motion: smallint("motion").notNull(),
+    image: text("image").notNull(),
+  },
+  (table) => [index("proctor_frames_submission_idx").on(table.submissionId, table.takenAt)],
 );
 
 // The editor's contents every half minute during an attempt, so a recruiter

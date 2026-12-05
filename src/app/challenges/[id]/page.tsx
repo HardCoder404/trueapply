@@ -36,6 +36,8 @@ import {
 import { CodeView } from "@/features/challenges/components/code-view";
 import { DefenseForm } from "@/features/challenges/components/defense-form";
 import { NoCopy } from "@/features/challenges/components/no-copy";
+import { ProctorGuard } from "@/features/challenges/proctor/proctor-guard";
+import { proctored } from "@/features/challenges/proctoring";
 import { PendingButton } from "@/features/challenges/components/pending-button";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
@@ -90,7 +92,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
   const live = challenge.liveForUserId !== null;
   const aiAllowed = challenge.mode === "ai_allowed";
 
-  return (
+  const workspace = (
     // On a laptop the workspace fills the window below the header and the
     // page itself does not scroll: the brief scrolls on the left, the editor
     // and console fill the right.
@@ -164,6 +166,18 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
         sqlSetup={challenge.language === "sql" ? sqlSetup(challenge) : null}
       />
     </div>
+  );
+
+  if (!proctored(challenge)) return workspace;
+  return (
+    <ProctorGuard
+      challengeId={challenge.id}
+      title={challenge.title}
+      backHref={`/jobs/${challenge.job.slug}/challenges`}
+      initialStrikes={submission.proctoring?.strikes ?? 0}
+    >
+      {workspace}
+    </ProctorGuard>
   );
 }
 

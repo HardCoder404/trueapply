@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -7,6 +7,8 @@ import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
+import { LeaveFullscreen } from "@/features/challenges/proctor/leave-fullscreen";
+import { proctorStrikeLimit } from "@/features/challenges/proctoring";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { retryEvaluation } from "@/features/challenges/actions";
@@ -43,6 +45,7 @@ async function ChallengeResult({
 
   return (
     <div className="mx-auto w-full max-w-[86rem] space-y-8 py-4 sm:py-6">
+      <LeaveFullscreen />
       <div>
         <Badge className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal">
           {challenge.job.company.name} · {challenge.job.title} · {challenge.skill}
@@ -60,6 +63,14 @@ async function ChallengeResult({
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
             {challenge.job.company.name} sees this result beside your application. It does
             not change your portfolio.
+          </p>
+        )}
+        {submission.proctoring?.endedForLeaving && (
+          <p className="mt-4 flex max-w-2xl gap-2.5 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            Your test ended early because you left it {proctorStrikeLimit} times. Your
+            code was graded as it stood, and {challenge.job.company.name} can see why it
+            ended.
           </p>
         )}
       </div>

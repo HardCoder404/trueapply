@@ -5,6 +5,7 @@ import {
   MessagesSquare,
   RotateCcw,
   Save,
+  ShieldCheck,
   Timer,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -49,7 +50,12 @@ const rules = [
   {
     icon: ClipboardX,
     title: "Paste is off",
-    body: "Type your own answer. Paste attempts and tab switches are shown to the company.",
+    body: "Type your own answer. Paste attempts are shown to the company.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Full screen, camera on",
+    body: "Tests run in full screen with your camera on. Leaving three times ends the test. AI-allowed tasks are the exception.",
   },
   {
     icon: MessagesSquare,

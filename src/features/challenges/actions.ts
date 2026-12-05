@@ -1,13 +1,20 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
-import { challenges, submissionSnapshots, submissions, type Defense } from "@/db/schema";
+import {
+  challenges,
+  proctorFrames,
+  submissionSnapshots,
+  submissions,
+  type Defense,
+  type Proctoring,
+} from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
@@ -31,6 +38,7 @@ import {
 } from "./schemas";
 import { defenseExpired } from "./authorship";
 import { attemptDeadline, closeAttempt, graceMs } from "./expiry";
+import { proctorStrikeLimit, proctored } from "./proctoring";
 import { asked, gradeAndStore, writeQuestions } from "./grading";
 import { gradeDefenseAndSettle } from "./settle";
 
@@ -191,9 +199,15 @@ export async function submitChallenge(
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
   const runOutput = parsed.data.runOutput ?? null;
+  // Left the test as many times as allowed: graded all the same, with the
+  // reason it ended kept for the company.
+  const proctoring = submission.proctoring;
   await getDb()
     .update(submissions)
     .set({
+      ...(proctoring && proctoring.strikes >= proctorStrikeLimit
+        ? { proctoring: { ...proctoring, endedForLeaving: true } }
+        : {}),
       status: "submitted",
       code: parsed.data.answer,
       runOutput,
@@ -337,7 +351,112 @@ export async function finalizeDefense(formData: FormData) {
 }
 
 // Called by the editor every half minute while an attempt is open.
-export async function recordSnapshot(input: { challengeId: string; code: string }) {
+const leaveSchema = z.object({
+  challengeId: z.uuid(),
+  kind: z.enum(["tab", "window", "fullscreen", "exit"]),
+});
+
+// One time the candidate left a proctored attempt. Returns the strikes so
+// far, so the page can warn or, at the limit, submit.
+export async function recordLeave(input: {
+  challengeId: string;
+  kind: Proctoring["events"][number]["kind"];
+}): Promise<{ strikes: number } | null> {
+  const parsed = leaveSchema.safeParse(input);
+  const account = await seekerAccount();
+  if (!parsed.success || !account) return null;
+
+  const challenge = await getChallenge(parsed.data.challengeId);
+  const submission = challenge && (await getSubmission(challenge.id, account.id));
+  if (!challenge || !submission || !proctored(challenge)) return null;
+  if (submission.status !== "started") return null;
+  if (Date.now() > attemptDeadline(submission, challenge) + graceMs) return null;
+
+  // In one statement, so two events landing together both count.
+  const event = { kind: parsed.data.kind, at: new Date().toISOString() };
+  const [row] = await getDb()
+    .update(submissions)
+    .set({
+      proctoring: sql`jsonb_build_object(
+        'strikes', coalesce((${submissions.proctoring}->>'strikes')::int, 0) + 1,
+        'events', coalesce(${submissions.proctoring}->'events', '[]'::jsonb) || ${JSON.stringify([event])}::jsonb,
+        'endedForLeaving', false
+      )`,
+    })
+    .where(and(eq(submissions.id, submission.id), eq(submissions.status, "started")))
+    .returning({ proctoring: submissions.proctoring });
+  return row?.proctoring ? { strikes: row.proctoring.strikes } : null;
+}
+
+const frameSchema = z.object({
+  challengeId: z.uuid(),
+  motion: z.number().int().min(0).max(100),
+  image: z
+    .string()
+    .max(80_000)
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/),
+});
+
+// A webcam still from a proctored attempt.
+export async function recordFrame(input: {
+  challengeId: string;
+  motion: number;
+  image: string;
+}) {
+  const parsed = frameSchema.safeParse(input);
+  const account = await seekerAccount();
+  if (!parsed.success || !account) return;
+
+  const challenge = await getChallenge(parsed.data.challengeId);
+  const submission = challenge && (await getSubmission(challenge.id, account.id));
+  if (!challenge || !submission || !proctored(challenge)) return;
+  if (submission.status !== "started") return;
+  if (Date.now() > attemptDeadline(submission, challenge) + graceMs) return;
+
+  // The page sends at most one every few seconds; anything faster is dropped.
+  const [last] = await getDb()
+    .select({ takenAt: proctorFrames.takenAt })
+    .from(proctorFrames)
+    .where(eq(proctorFrames.submissionId, submission.id))
+    .orderBy(desc(proctorFrames.takenAt))
+    .limit(1);
+  if (last && Date.now() - last.takenAt.getTime() < 2000) return;
+
+  await getDb().insert(proctorFrames).values({
+    submissionId: submission.id,
+    motion: parsed.data.motion,
+    image: parsed.data.image,
+  });
+}
+
+// The webcam stills of one attempt, for the company that owns the role.
+export async function loadFrames(submissionId: string) {
+  const { isAuthenticated } = await auth();
+  const account = isAuthenticated ? await getCurrentUser() : null;
+  const company = account?.role === "recruiter" ? account.company : null;
+  if (!company || !z.uuid().safeParse(submissionId).success) return [];
+
+  const submission = await getSubmissionForCompany(submissionId, company.id);
+  if (!submission) return [];
+
+  const rows = await getDb()
+    .select()
+    .from(proctorFrames)
+    .where(eq(proctorFrames.submissionId, submission.id))
+    .orderBy(asc(proctorFrames.takenAt));
+  return rows.map((row) => ({
+    id: row.id,
+    takenAt: row.takenAt.toISOString(),
+    motion: row.motion,
+    image: row.image,
+  }));
+}
+
+export async function recordSnapshot(input: {
+  challengeId: string;
+  code: string;
+  leaving?: boolean;
+}) {
   const parsed = snapshotSchema.safeParse(input);
   const account = await seekerAccount();
   if (!parsed.success || !account) return;
@@ -353,7 +472,8 @@ export async function recordSnapshot(input: { challengeId: string; code: string 
   const last = await lastSnapshot(submission.id);
   if (
     last &&
-    (last.code === parsed.data.code || Date.now() - last.takenAt.getTime() < 20_000)
+    (last.code === parsed.data.code ||
+      (!parsed.data.leaving && Date.now() - last.takenAt.getTime() < 20_000))
   )
     return;
 

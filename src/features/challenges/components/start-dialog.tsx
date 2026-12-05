@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  Camera,
+  CameraOff,
   ClipboardX,
   Clock,
+  Maximize,
   MessagesSquare,
   Play,
   RotateCcw,
@@ -11,7 +14,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,8 +27,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import { cn } from "@/lib/utils";
+
 import { startChallenge } from "../actions";
 import { defenseMinutesPerQuestion, defenseQuestionCount } from "../authorship";
+import { cameraLive, openCamera, stopCamera } from "../proctor/camera";
 import { PendingButton } from "./pending-button";
 
 type StartDialogProps = {
@@ -53,6 +59,8 @@ export function StartDialog({
   company,
 }: StartDialogProps) {
   const [agreed, setAgreed] = useState(false);
+  const [cameraOn, setCameraOn] = useState(false);
+  const ready = agreed && (aiAllowed || cameraOn);
   const explainMinutes = defenseQuestionCount * defenseMinutesPerQuestion;
 
   const rules: { icon: LucideIcon; title: string; body: string }[] = [
@@ -75,8 +83,22 @@ export function StartDialog({
       : {
           icon: ClipboardX,
           title: "Type your own answer",
-          body: "Pasting is off. Paste attempts, tab switches and time away from the page are recorded and shown to the company.",
+          body: "Pasting and copying are off. Paste attempts are recorded and shown to the company.",
         },
+    ...(aiAllowed
+      ? []
+      : [
+          {
+            icon: Maximize,
+            title: "Full screen, three warnings",
+            body: `The test runs in full screen. Leaving it, or switching to another tab or window, is a warning. At the third the test ends, your code is submitted and ${company} sees why.`,
+          },
+          {
+            icon: Camera,
+            title: "Camera on for security",
+            body: `Your camera stays on for the whole test. Photos are taken while you work and shown to ${company} with your attempt, so they can trust the result.`,
+          },
+        ]),
     ...(runnable
       ? [
           {
@@ -106,7 +128,13 @@ export function StartDialog({
   ];
 
   return (
-    <Dialog onOpenChange={(open) => !open && setAgreed(false)}>
+    <Dialog
+      onOpenChange={(open) => {
+        if (open) return;
+        setAgreed(false);
+        setCameraOn(false);
+      }}
+    >
       <DialogTrigger asChild>
         <Button className="h-10 w-full px-5 text-sm sm:w-auto">
           Start · {minutes} min
@@ -140,8 +168,15 @@ export function StartDialog({
           ))}
         </ul>
 
+        {!aiAllowed && <CameraCheck onChange={setCameraOn} />}
+
         <form
           action={startChallenge}
+          // The click on Start is what lets the page go full screen.
+          onSubmit={() => {
+            if (!aiAllowed && document.fullscreenEnabled && !document.fullscreenElement)
+              void document.documentElement.requestFullscreen().catch(() => {});
+          }}
           className="space-y-4 border-t border-border bg-secondary/40 p-6"
         >
           <input type="hidden" name="challengeId" value={challengeId} />
@@ -164,12 +199,79 @@ export function StartDialog({
                 Not now
               </Button>
             </DialogClose>
-            <PendingButton pendingText="Starting…" disabled={!agreed}>
+            <PendingButton pendingText="Starting…" disabled={!ready}>
               Start the challenge
             </PendingButton>
           </div>
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// The camera has to be on before a proctored test can start. The preview
+// shows the candidate what the company will see.
+function CameraCheck({ onChange }: { onChange: (on: boolean) => void }) {
+  const [state, setState] = useState<"idle" | "starting" | "on" | "denied">("idle");
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+
+  useEffect(() => () => stopCamera(stream.current), []);
+
+  async function turnOn() {
+    setState("starting");
+    try {
+      stream.current = await openCamera();
+      if (video.current) video.current.srcObject = stream.current;
+      setState(cameraLive(stream.current) ? "on" : "denied");
+      onChange(cameraLive(stream.current));
+    } catch {
+      setState("denied");
+      onChange(false);
+    }
+  }
+
+  return (
+    <section className="flex items-center gap-4 border-t border-border px-6 py-5">
+      <span className="relative grid h-20 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0f1117] ring-1 ring-border">
+        <video
+          ref={video}
+          autoPlay
+          muted
+          playsInline
+          aria-label="Camera preview"
+          className={cn(
+            "size-full -scale-x-100 object-cover",
+            state !== "on" && "hidden",
+          )}
+        />
+        {state !== "on" && <CameraOff className="size-6 text-white/40" aria-hidden />}
+      </span>
+      <div className="min-w-0 text-sm">
+        <p className="font-semibold">
+          {state === "on" ? "Camera is on" : "Camera check"}
+        </p>
+        <p className="mt-0.5 leading-relaxed text-muted-foreground">
+          {state === "on"
+            ? "Keep your face in view for the whole test."
+            : state === "denied"
+              ? "The camera is blocked. Allow it in your browser's site settings, then try again."
+              : "Turn your camera on to start. It is needed for this test."}
+        </p>
+        {state !== "on" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-2.5 h-9 px-3.5 text-sm"
+            disabled={state === "starting"}
+            onClick={turnOn}
+          >
+            <Camera data-icon="inline-start" />
+            {state === "starting" ? "Waiting for permission…" : "Turn camera on"}
+          </Button>
+        )}
+      </div>
+    </section>
   );
 }

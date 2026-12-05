@@ -107,4 +107,6 @@ export const defenseAnswerSchema = z.string().trim().max(1500);
 export const snapshotSchema = z.object({
   challengeId: z.uuid(),
   code: z.string().max(20000),
+  // Sent as the candidate leaves the editor, so the last edits are kept.
+  leaving: z.boolean().optional(),
 });

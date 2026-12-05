@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { recordSnapshot, submitChallenge, type SubmissionState } from "../actions";
 import { runCode, runnable, runTranscript, type RunResult } from "../runner";
 import { challengeLanguageLabels, type ChallengeLanguage } from "../schemas";
+import { saveEvent } from "../proctor/save";
 import { ChallengeTimer, TimerPill } from "./challenge-timer";
 
 const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEditor), {
@@ -157,7 +158,26 @@ export function SubmissionForm({
     };
     snapshot();
     const id = setInterval(snapshot, 30_000);
-    return () => clearInterval(id);
+    // Leaving the editor (Exit, another page, another tab) keeps the last
+    // edits rather than waiting for the next half minute.
+    const flush = () => {
+      const code = latest.current.code;
+      if (code === latest.current.sent) return Promise.resolve();
+      latest.current.sent = code;
+      return recordSnapshot({ challengeId, code, leaving: true });
+    };
+    const onHidden = () => document.hidden && void flush();
+    // Exit asks for the save and waits for it before leaving the page.
+    const onFlush = (event: Event) =>
+      (event as CustomEvent<Promise<unknown>[]>).detail.push(flush());
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener(saveEvent, onFlush);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener(saveEvent, onFlush);
+      void flush();
+    };
   }, [challengeId]);
 
   useEffect(() => {
@@ -276,6 +296,7 @@ export function SubmissionForm({
   return (
     <form
       ref={formRef}
+      data-attempt-form
       onReset={keepTyped()}
       action={submitWithSignals}
       className="relative flex min-h-0 flex-col lg:h-full"

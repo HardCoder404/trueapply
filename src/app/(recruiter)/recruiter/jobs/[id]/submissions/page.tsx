@@ -17,6 +17,7 @@ import { submissionStatusCopy } from "@/features/challenges/components/challenge
 import { DefenseSummary } from "@/features/challenges/components/defense-summary";
 import { EvaluationSummary } from "@/features/challenges/components/evaluation-summary";
 import { IntegrityNote } from "@/features/challenges/components/integrity-note";
+import { CameraGallery } from "@/features/challenges/proctor/camera-gallery";
 import { SnapshotReplay } from "@/features/challenges/components/snapshot-replay";
 import { listJobSubmissions } from "@/features/challenges/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
@@ -149,7 +150,11 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                           {submission.challenge.mode === "ai_allowed" ? (
                             <Badge variant="secondary">AI allowed</Badge>
                           ) : (
-                            <IntegrityNote integrity={submission.integrity} compact />
+                            <IntegrityNote
+                              integrity={submission.integrity}
+                              proctoring={submission.proctoring}
+                              compact
+                            />
                           )}
                           {submission.authorship != null &&
                             submission.authorship < 50 && (
@@ -226,8 +231,17 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         <div>
                           <Eyebrow as="h3">How the attempt went</Eyebrow>
                           <div className="mt-3">
-                            <IntegrityNote integrity={submission.integrity} />
+                            <IntegrityNote
+                              integrity={submission.integrity}
+                              proctoring={submission.proctoring}
+                              startedAt={submission.startedAt}
+                            />
                           </div>
+                          {submission.challenge.mode !== "ai_allowed" && (
+                            <div className="mt-4">
+                              <CameraGallery submissionId={submission.id} />
+                            </div>
+                          )}
                           {submission.challenge.mode === "ai_allowed" && (
                             <p className="mt-3 text-sm text-muted-foreground">
                               AI tools were allowed on this task, so these signals are

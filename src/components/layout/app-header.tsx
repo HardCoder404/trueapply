@@ -17,7 +17,10 @@ type AppHeaderProps = {
 
 export function AppHeader({ area, links = [], menu = [], wide = false }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+    <header
+      data-site-header
+      className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md"
+    >
       <div
         className={`mx-auto flex h-16 w-full items-center justify-between ${wide ? "px-4 sm:px-6" : "max-w-[90rem] px-5 sm:px-8"}`}
       >

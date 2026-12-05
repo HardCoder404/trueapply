@@ -148,6 +148,20 @@
       "when": 1796484034032,
       "tag": "0020_challenge_brief",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796490434726,
+      "tag": "0021_proctoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796490493898,
+      "tag": "0022_proctor_frames",
+      "breakpoints": true
     }
   ]
 }

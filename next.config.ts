@@ -50,9 +50,13 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Proctored tests use the camera. The policy belongs to the document the
+  // visitor first loaded and page changes after that are client-side, so a
+  // per-route policy would block the camera for anyone who arrived through
+  // another page. Only this origin may ask; the browser still asks the user.
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    value: "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
   },
   { key: "X-DNS-Prefetch-Control", value: "on" },
 ];
