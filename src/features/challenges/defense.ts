@@ -9,7 +9,9 @@ import { defenseGrading, defenseQuestions } from "./schemas";
 const questionPrompt = `You interview a candidate about code they submitted a minute ago. Write exactly ${defenseQuestionCount} short questions that only someone who wrote and understood THIS submission can answer well.
 
 Rules:
-- Each question names something concrete in the submission: a function, a variable, a condition, a data structure, an ordering, a decision. Quote the identifier.
+- Ask only about what is actually in the submission. The brief says what was asked for, not what the candidate wrote: never ask about a technique, call or line the submission does not contain.
+- The starter code was given to the candidate. Ask about what they added or changed. If they changed little, ask about the given code they kept: what it does on a specific input, and why it does or does not meet the task.
+- Each question names something concrete in the submission: a function, a variable, a condition, a data structure, an ordering, a decision. Quote identifiers in backticks, copied exactly from the submission.
 - Ask why it is there, what would break without it, or what happens on a specific input. Never ask generic questions ("what does your code do", "how would you test it").
 - One sentence each, under 200 characters, answerable in two minutes of typing by the author.
 - If the submission is prose rather than code, ask about its specific claims and choices the same way.
@@ -37,8 +39,24 @@ type ChallengeContext = {
   brief?: ChallengeBrief | null;
   skill: string;
   language: string | null;
+  starterCode?: string | null;
   mode?: ChallengeMode;
 };
+
+const squeeze = (text: string) => text.replace(/\s+/g, "");
+
+// Each backticked part of a question has to be in the code; "..." inside a
+// quote stands for skipped text, so the pieces around it are checked apart.
+export function quotesCode(question: string, code: string) {
+  const source = squeeze(code);
+  return [...question.matchAll(/`([^`]+)`/g)].every(([, quoted]) =>
+    quoted
+      .split(/\.{3}|…/)
+      .map(squeeze)
+      .filter(Boolean)
+      .every((piece) => source.includes(piece)),
+  );
+}
 
 export async function generateDefenseQuestions({
   challenge,
@@ -47,22 +65,43 @@ export async function generateDefenseQuestions({
   challenge: ChallengeContext;
   code: string;
 }) {
-  const result = await completeJson({
-    system: questionPrompt,
-    user: [
-      `Task: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
-      `Brief:\n${briefText(challenge).slice(0, 4000)}`,
-      `Submission:\n${code.slice(0, 12000)}`,
-      ...(challenge.mode === "ai_allowed"
-        ? [
-            "The candidate was allowed to use AI tools on this task, so do not ask how they wrote it. Ask why a change they made was needed, and what the original draft did wrong on a concrete input.",
-          ]
-        : []),
-    ].join("\n\n"),
-    schema: defenseQuestions,
-    maxTokens: 600,
-  });
-  return result.questions;
+  const context = [
+    `Task: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
+    `Brief:\n${briefText(challenge).slice(0, 4000)}`,
+    challenge.starterCode
+      ? `Starter code (given to the candidate, not written by them):\n${challenge.starterCode.slice(0, 6000)}`
+      : "Starter code: none",
+    `Submission (what the candidate handed in):\n${code.slice(0, 12000)}`,
+    ...(challenge.mode === "ai_allowed"
+      ? [
+          "The candidate was allowed to use AI tools on this task, so do not ask how they wrote it. Ask why a change they made was needed, and what the original draft did wrong on a concrete input.",
+        ]
+      : []),
+  ];
+
+  const ask = (correction?: string[]) =>
+    completeJson({
+      system: questionPrompt,
+      user: [
+        ...context,
+        ...(correction
+          ? [
+              `These questions quote code that is not in the submission. Write all ${defenseQuestionCount} again, about what the submission really contains:\n${correction.map((question) => `- ${question}`).join("\n")}`,
+            ]
+          : []),
+      ].join("\n\n"),
+      schema: defenseQuestions,
+      maxTokens: 600,
+    });
+
+  const first = (await ask()).questions;
+  const invented = first.filter((question) => !quotesCode(question, code));
+  if (!invented.length) return first;
+  // One more go; after that only the questions about real code are kept,
+  // unless none are, since a round needs at least one question.
+  const second = (await ask(invented)).questions;
+  const grounded = second.filter((question) => quotesCode(question, code));
+  return grounded.length ? grounded : second;
 }
 
 export async function gradeDefense({
