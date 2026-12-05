@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  BadgeCheck,
   Banknote,
   CalendarClock,
   CircleCheck,
@@ -223,7 +224,18 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         <div className="mt-6 flex items-center gap-4">
           <CompanyMark name={job.company.name} size="lg" />
           <div className="min-w-0">
-            <p className="truncate text-2xl font-bold">{job.company.name}</p>
+            <p className="flex items-center gap-1.5 text-2xl font-bold">
+              <span className="truncate">{job.company.name}</span>
+              {job.company.verified && (
+                <>
+                  <BadgeCheck
+                    className="size-7 shrink-0 fill-[#1d9bf0] text-white"
+                    aria-hidden
+                  />
+                  <span className="sr-only">Verified domain</span>
+                </>
+              )}
+            </p>
             <p className="mt-0.5 flex items-center gap-1 text-[15px] text-foreground/70">
               <MapPin className="size-4 shrink-0" />
               {job.location}
