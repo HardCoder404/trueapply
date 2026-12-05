@@ -101,11 +101,28 @@ export function ProctorGuard({
   );
 
   // Camera: on for the whole attempt, shown in the bar.
+  // Each request for the camera gets a number. A stream that arrives after a
+  // newer request, or after the test page went away, is stopped at once, so
+  // no camera is ever left running without the page holding it.
+  const request = useRef(0);
+
+  const releaseCamera = useCallback(() => {
+    request.current += 1;
+    stopCamera(stream.current);
+    stream.current = null;
+    if (video.current) video.current.srcObject = null;
+  }, []);
+
   const startCamera = useCallback(async () => {
+    const mine = ++request.current;
     setCamera("starting");
     try {
-      stopCamera(stream.current);
       const next = await openCamera();
+      if (mine !== request.current) {
+        stopCamera(next);
+        return;
+      }
+      stopCamera(stream.current);
       stream.current = next;
       next.getVideoTracks().forEach((track) => {
         track.onended = () => setCamera("off");
@@ -113,7 +130,7 @@ export function ProctorGuard({
       if (video.current) video.current.srcObject = next;
       setCamera("on");
     } catch {
-      setCamera("off");
+      if (mine === request.current) setCamera("off");
     }
   }, []);
 
@@ -121,8 +138,21 @@ export function ProctorGuard({
     // Opening the camera on arrival; its state lands through the callbacks.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void startCamera();
-    return () => stopCamera(stream.current);
-  }, [startCamera]);
+    return releaseCamera;
+  }, [startCamera, releaseCamera]);
+
+  // Once the test page is gone for good (submitted, ended, Exit or any other
+  // way out), the window leaves full screen. Checked a moment later, because
+  // React may take the page down and put it straight back while developing.
+  useEffect(
+    () => () => {
+      setTimeout(() => {
+        if (document.querySelector("[data-proctor-bar]")) return;
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      }, 0);
+    },
+    [],
+  );
 
   // A still every few seconds; kept when the picture changed or a minute
   // has passed since the last one.
@@ -213,17 +243,27 @@ export function ProctorGuard({
     const now = state.current;
     now.leaving = true;
     await Promise.all([recordLeave({ challengeId, kind: "exit" }), saveAttempt()]);
-    stopCamera(stream.current);
+    releaseCamera();
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
     router.push(backHref);
   }
+
+  // Submitted, by the candidate or by the clock: the test is over, so the
+  // camera goes off and leaving no longer counts.
+  const onSubmitted = () => {
+    state.current.ending = true;
+    releaseCamera();
+  };
 
   const left = proctorStrikeLimit - strikes;
   const blocked = ending || camera === "off" || warning !== null || !fullscreen;
 
   return (
     <>
-      <div className={cn("contents", blocked && "[&>*]:blur-md [&>*]:select-none")}>
+      <div
+        className={cn("contents", blocked && "[&>*]:blur-md [&>*]:select-none")}
+        onSubmitCapture={onSubmitted}
+      >
         {children}
       </div>
 
@@ -231,7 +271,10 @@ export function ProctorGuard({
         createPortal(
           <>
             {/* Over the site header: a test has no way out but Exit. */}
-            <div className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-3 border-b bg-background px-4 sm:px-6">
+            <div
+              data-proctor-bar
+              className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-3 border-b bg-background px-4 sm:px-6"
+            >
               <div className="flex min-w-0 items-center gap-3">
                 <span className="text-lg font-bold tracking-tight">.TrueApply</span>
                 <span className="hidden items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground sm:inline-flex">

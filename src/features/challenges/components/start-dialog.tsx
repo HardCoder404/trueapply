@@ -140,8 +140,8 @@ export function StartDialog({
           Start · {minutes} min
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-xl">
-        <DialogHeader className="border-b border-border p-6 pr-12">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:flex sm:h-[min(44rem,calc(100dvh-2rem))] sm:max-w-3xl sm:flex-col sm:overflow-hidden">
+        <DialogHeader className="shrink-0 border-b border-border p-6 pr-12">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             Before you start
           </p>
@@ -154,19 +154,28 @@ export function StartDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <ul className="space-y-4 p-6">
-          {rules.map((rule) => (
-            <li key={rule.title} className="flex gap-3.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary">
-                <rule.icon className="size-4 text-foreground/70" aria-hidden />
-              </span>
-              <span className="text-sm leading-relaxed text-foreground/80">
-                <span className="block font-semibold text-foreground">{rule.title}</span>
-                {rule.body}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* The scroll sits outside the columns: columns with a fixed height
+            spill sideways instead of down. */}
+        <div className="sm:min-h-0 sm:flex-1 sm:overflow-y-auto">
+          <ul className="gap-8 p-6 sm:columns-2">
+            {rules.map((rule) => (
+              <li
+                key={rule.title}
+                className="mb-5 flex break-inside-avoid gap-3.5 last:mb-0"
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary">
+                  <rule.icon className="size-4 text-foreground/70" aria-hidden />
+                </span>
+                <span className="text-sm leading-relaxed text-foreground/80">
+                  <span className="block font-semibold text-foreground">
+                    {rule.title}
+                  </span>
+                  {rule.body}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {!aiAllowed && <CameraCheck onChange={setCameraOn} />}
 
@@ -177,7 +186,7 @@ export function StartDialog({
             if (!aiAllowed && document.fullscreenEnabled && !document.fullscreenElement)
               void document.documentElement.requestFullscreen().catch(() => {});
           }}
-          className="space-y-4 border-t border-border bg-secondary/40 p-6"
+          className="shrink-0 space-y-4 border-t border-border bg-secondary/40 px-6 py-5"
         >
           <input type="hidden" name="challengeId" value={challengeId} />
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
@@ -216,12 +225,28 @@ function CameraCheck({ onChange }: { onChange: (on: boolean) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
 
-  useEffect(() => () => stopCamera(stream.current), []);
+  // Closed while the browser was still asking: whatever stream comes back
+  // afterwards is stopped instead of left running.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      stopCamera(stream.current);
+      stream.current = null;
+    };
+  }, []);
 
   async function turnOn() {
     setState("starting");
     try {
-      stream.current = await openCamera();
+      const next = await openCamera();
+      if (!open.current) {
+        stopCamera(next);
+        return;
+      }
+      stopCamera(stream.current);
+      stream.current = next;
       if (video.current) video.current.srcObject = stream.current;
       setState(cameraLive(stream.current) ? "on" : "denied");
       onChange(cameraLive(stream.current));
@@ -232,7 +257,7 @@ function CameraCheck({ onChange }: { onChange: (on: boolean) => void }) {
   }
 
   return (
-    <section className="flex items-center gap-4 border-t border-border px-6 py-5">
+    <section className="flex shrink-0 items-center gap-4 border-t border-border px-6 py-4">
       <span className="relative grid h-20 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0f1117] ring-1 ring-border">
         <video
           ref={video}
