@@ -9,6 +9,7 @@ import {
   Play,
   RotateCcw,
   TerminalSquare,
+  TriangleAlert,
   Undo2,
 } from "lucide-react";
 import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
@@ -23,6 +24,16 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { keepTyped } from "@/lib/keep-typed";
 import { cn } from "@/lib/utils";
 
@@ -116,6 +127,8 @@ export function SubmissionForm({
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   // The code from before a reset, kept for a few seconds so it can be undone.
   const [undo, setUndo] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [ran, setRan] = useState(false);
   const [pasteNotice, setPasteNotice] = useState(false);
   const integrity = useRef({
     pasteAttempts: 0,
@@ -238,6 +251,7 @@ export function SubmissionForm({
     setPhase("Running…");
     try {
       setResult(await runCode(language, code, { sqlSetup, onPhase: setPhase }));
+      setRan(true);
     } catch (error) {
       setResult({ status: "error", output: String(error), ms: 0 });
     } finally {
@@ -245,6 +259,15 @@ export function SubmissionForm({
       setPhase(null);
     }
   }, [language, sqlSetup]);
+
+  // Things worth a second look before an answer becomes final.
+  const warnings = [
+    ...(answer.trim() === starterCode.trim()
+      ? ["The editor still holds only the starter code."]
+      : []),
+    ...(canRun && !ran ? ["You have not run your code yet."] : []),
+    ...(result?.status === "error" ? ["Your last run ended with an error."] : []),
+  ];
 
   const label = language
     ? (challengeLanguageLabels[language as ChallengeLanguage] ?? language)
@@ -301,15 +324,61 @@ export function SubmissionForm({
                   Reset
                 </button>
               ))}
-            <Button
-              type="submit"
-              disabled={locked}
-              size="sm"
-              className="h-8 px-3.5 text-[13px]"
-            >
-              {pending ? "Grading…" : timeUp ? "Submitting…" : "Submit"}
-              <ArrowRight data-icon="inline-end" />
-            </Button>
+            <Dialog open={confirming} onOpenChange={setConfirming}>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  disabled={locked}
+                  size="sm"
+                  className="h-8 px-3.5 text-[13px]"
+                >
+                  {pending ? "Grading…" : timeUp ? "Submitting…" : "Submit"}
+                  <ArrowRight data-icon="inline-end" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-lg font-semibold tracking-tight">
+                    Submit your answer?
+                  </DialogTitle>
+                  <DialogDescription className="leading-relaxed">
+                    You still have{" "}
+                    <span className="font-semibold text-foreground">
+                      <ChallengeTimer endsAt={endsAt} />
+                    </span>{" "}
+                    left. Once submitted your answer is final and grading starts, then you
+                    explain it in a few short questions.
+                  </DialogDescription>
+                </DialogHeader>
+                {warnings.length > 0 && (
+                  <ul className="space-y-1.5 rounded-xl bg-warning px-4 py-3 text-sm text-warning-foreground">
+                    {warnings.map((warning) => (
+                      <li key={warning} className="flex gap-2">
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                        {warning}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline" className="h-10 px-5 text-sm">
+                      Keep working
+                    </Button>
+                  </DialogClose>
+                  <Button
+                    type="button"
+                    className="h-10 px-5 text-sm"
+                    onClick={() => {
+                      setConfirming(false);
+                      formRef.current?.requestSubmit();
+                    }}
+                  >
+                    Submit for grading
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
