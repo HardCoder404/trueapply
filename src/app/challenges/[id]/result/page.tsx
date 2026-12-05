@@ -12,6 +12,7 @@ import { requireRole } from "@/features/auth/queries";
 import { retryEvaluation } from "@/features/challenges/actions";
 import { DefenseSummary } from "@/features/challenges/components/defense-summary";
 import { EvaluationSummary } from "@/features/challenges/components/evaluation-summary";
+import { PendingButton } from "@/features/challenges/components/pending-button";
 import { getChallenge, getSubmission } from "@/features/challenges/queries";
 
 export const metadata: Metadata = {
@@ -23,8 +24,12 @@ type ResultPageProps = PageProps<"/challenges/[id]/result">;
 
 const card = "rounded-3xl border border-border bg-card p-6 shadow-soft";
 
-async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
+async function ChallengeResult({
+  params,
+  searchParams,
+}: Pick<ResultPageProps, "params" | "searchParams">) {
   await connection();
+  const { retry } = await searchParams;
   const account = await requireRole("seeker");
   const challenge = await getChallenge((await params).id);
   if (!challenge) notFound();
@@ -70,18 +75,37 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
           feedback={submission.feedback ?? ""}
           breakdown={submission.breakdown}
         />
+      ) : submission.status === "evaluated" ? (
+        // Scored without a grading breakdown: the clock ran out before
+        // anything beyond the starter code was written.
+        <div className={card}>
+          <p className="text-3xl font-bold tracking-tight tabular-nums">
+            0<span className="text-base font-normal text-muted-foreground">/100</span>
+          </p>
+          <p className="mt-3 text-lg font-bold tracking-tight">
+            Time ran out before you changed anything.
+          </p>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            When the {challenge.timeLimitMinutes}-minute clock ended, the editor still
+            held only the starter code, so there was nothing to grade. The attempt counts
+            as taken.
+          </p>
+        </div>
       ) : submission.code ? (
         <div className={card}>
-          <p className="text-lg font-bold tracking-tight">Grading did not complete.</p>
+          <p className="text-lg font-bold tracking-tight">
+            {retry === "busy" ? "The grader is still busy." : "Grading did not complete."}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your answer is saved. The grader was unavailable for a moment, so run it
-            again.
+            {retry === "busy"
+              ? "Your answer is safe. Give it a minute, then try again."
+              : "Your answer is saved. The grader was unavailable for a moment, so run it again."}
           </p>
           <form action={retryEvaluation} className="mt-5">
             <input type="hidden" name="challengeId" value={challenge.id} />
-            <Button type="submit" className="h-11 px-5 text-sm">
+            <PendingButton pendingText="Grading… this takes up to a minute">
               Grade again
-            </Button>
+            </PendingButton>
           </form>
         </div>
       ) : (
@@ -130,10 +154,10 @@ async function ChallengeResult({ params }: Pick<ResultPageProps, "params">) {
   );
 }
 
-export default function ResultPage({ params }: ResultPageProps) {
+export default function ResultPage({ params, searchParams }: ResultPageProps) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
-      <ChallengeResult params={params} />
+      <ChallengeResult params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

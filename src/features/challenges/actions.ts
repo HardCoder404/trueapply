@@ -400,7 +400,18 @@ export async function retryEvaluation(formData: FormData) {
   )
     return;
 
-  await gradeAndStore(submission.id, challenge, submission.code, submission.runOutput);
+  const graded = await gradeAndStore(
+    submission.id,
+    challenge,
+    submission.code,
+    submission.runOutput,
+  );
   revalidatePath("/seeker/dashboard");
-  redirect(`/challenges/${challenge.id}/result`);
+  // Graded, the next step is the explain round; still busy, the result page
+  // says so instead of looking unchanged.
+  redirect(
+    graded
+      ? `/challenges/${challenge.id}`
+      : `/challenges/${challenge.id}/result?retry=busy`,
+  );
 }
