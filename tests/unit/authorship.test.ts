@@ -156,3 +156,24 @@ describe("the round's clock", () => {
     expect(defenseExpired({ askedAt, questions: [] })).toBe(false);
   });
 });
+
+describe("proctored attempts", () => {
+  const proctoring = (strikes: number, endedForLeaving = false) => ({
+    strikes,
+    events: [],
+    endedForLeaving,
+  });
+
+  it("charges every warning, and ignores the free tab allowance", () => {
+    expect(processScore(signals(0, 2), proctoring(0))).toBe(100);
+    expect(processScore(signals(0, 2), proctoring(1))).toBe(75);
+    expect(processScore(signals(0, 2), proctoring(2))).toBe(50);
+  });
+
+  it("gives an ended test no trust, whatever the explain round says", () => {
+    expect(processScore(signals(0, 0), proctoring(3, true))).toBe(0);
+    expect(
+      authorshipScore({ process: 0, flow: null, defense: 100, endedEarly: true }),
+    ).toBe(0);
+  });
+});

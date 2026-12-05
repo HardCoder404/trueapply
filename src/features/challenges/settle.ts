@@ -74,7 +74,7 @@ export async function settleSubmission({
   const db = getDb();
   const row = await db.query.submissions.findFirst({
     where: eq(submissions.id, submissionId),
-    columns: { integrity: true, code: true, submittedAt: true },
+    columns: { integrity: true, proctoring: true, code: true, submittedAt: true },
     with: {
       snapshots: {
         columns: { chars: true, takenAt: true },
@@ -93,11 +93,15 @@ export async function settleSubmission({
     challenge.mode === "ai_allowed"
       ? aiAllowedAuthorship(round)
       : authorshipScore({
-          process: processScore(row.integrity),
+          process: processScore(row.integrity, row.proctoring),
           flow: flowScore(points),
           defense: round,
+          endedEarly: row.proctoring?.endedForLeaving ?? false,
         });
-  const score = verifiedScore(codeScore, authorship);
+  // A test ended for leaving ranks at zero; its code score stays visible.
+  const score = row.proctoring?.endedForLeaving
+    ? 0
+    : verifiedScore(codeScore, authorship);
 
   await db
     .update(submissions)

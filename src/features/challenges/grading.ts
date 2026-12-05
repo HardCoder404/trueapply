@@ -8,6 +8,7 @@ import { submissions, type Defense } from "@/db/schema";
 import { generateDefenseQuestions } from "./defense";
 import { writerUnavailable } from "./ensure";
 import { evaluateSubmission } from "./evaluator";
+import { settleSubmission } from "./settle";
 import type { getChallenge } from "./queries";
 
 export type LoadedChallenge = NonNullable<Awaited<ReturnType<typeof getChallenge>>>;
@@ -47,6 +48,23 @@ export async function gradeAndStore(
         breakdown: result.breakdown,
       })
       .where(eq(submissions.id, submissionId));
+
+    // Nothing to explain: no code of theirs, or a test that ended for leaving
+    // and ranks at zero whatever is said about it. Either settles now.
+    const row = await db.query.submissions.findFirst({
+      columns: { userId: true, proctoring: true },
+      where: eq(submissions.id, submissionId),
+    });
+    if (row && (result.untouched || row.proctoring?.endedForLeaving)) {
+      await settleSubmission({
+        submissionId,
+        userId: row.userId,
+        challenge,
+        codeScore: result.score,
+        defense: null,
+      });
+      return true;
+    }
 
     // If the question writer is down the round still opens, without
     // questions, and the candidate fetches them when the writer is back.

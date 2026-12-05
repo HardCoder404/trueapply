@@ -41,14 +41,59 @@ export type Evaluation = {
   score: number;
   feedback: string;
   breakdown: EvaluationBreakdown;
+  // Nothing of the candidate's to grade: an empty answer or the starter code
+  // handed back as it was.
+  untouched?: boolean;
 };
+
+const squash = (code: string) => code.replace(/\s+/g, "");
+
+export function untouched(answer: string, starterCode: string | null) {
+  const mine = squash(answer);
+  return mine === "" || (starterCode != null && mine === squash(starterCode));
+}
+
+type Rubric = {
+  correctness: number;
+  quality: number;
+  edge_cases: number;
+  readability: number;
+  strengths: string[];
+};
+
+// Quality, edge cases and readability describe how a solution is built. With
+// no part of the task done there is no solution, only the starter code or a
+// stub, and its tidiness is not the candidate's work, nor a strength of it.
+export function applyRubricRules<T extends Rubric>(result: T): T {
+  if (result.correctness > 0) return result;
+  return { ...result, quality: 0, edge_cases: 0, readability: 0, strengths: [] };
+}
+
+function nothingToGrade(): Evaluation {
+  return {
+    score: 0,
+    feedback:
+      "The submission is the starter code as it was given, so there is no work of yours to grade. Every part of the rubric scores zero.",
+    breakdown: {
+      correctness: 0,
+      quality: 0,
+      edgeCases: 0,
+      readability: 0,
+      strengths: [],
+      gaps: ["No change was made to the starter code"],
+    },
+    untouched: true,
+  };
+}
 
 export async function evaluateSubmission({
   challenge,
   answer,
   runOutput,
 }: SubmissionToGrade): Promise<Evaluation> {
-  const result = await completeJson({
+  if (untouched(answer, challenge.starterCode)) return nothingToGrade();
+
+  const raw = await completeJson({
     system: evaluatorPrompt,
     user: [
       `Challenge: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
@@ -68,6 +113,7 @@ export async function evaluateSubmission({
     schema: evaluation,
     maxTokens: 1200,
   });
+  const result = applyRubricRules(raw);
 
   return {
     score: result.correctness + result.quality + result.edge_cases + result.readability,

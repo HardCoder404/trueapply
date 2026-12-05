@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { motionBetween } from "@/features/challenges/proctor/camera";
-import { leaveLabel, proctorStrikeLimit, proctored } from "@/features/challenges/proctoring";
+import {
+  leaveLabel,
+  proctorStrikeLimit,
+  proctored,
+} from "@/features/challenges/proctoring";
 
 const frame = (value: number) => new Uint8ClampedArray(32 * 24).fill(value);
 

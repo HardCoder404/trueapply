@@ -1,4 +1,4 @@
-import type { IntegritySignals } from "@/db/schema";
+import type { IntegritySignals, Proctoring } from "@/db/schema";
 
 export const defenseQuestionCount = 3;
 export const defenseMinutesPerQuestion = 2;
@@ -33,12 +33,21 @@ export function defensePenalty(integrity: IntegritySignals | null): number {
 }
 
 // 0-100 from the attempt signals. Pasting costs the most; leaving the tab a
-// couple of times is normal (docs, a glance at the brief) and free.
-export function processScore(integrity: IntegritySignals | null): number {
-  if (!integrity) return 70;
+// couple of times is normal (docs, a glance at the brief) and free. A
+// proctored test is different: the candidate agreed to stay, so every warning
+// costs, and a test that ended for leaving carries no trust at all.
+export function processScore(
+  integrity: IntegritySignals | null,
+  proctoring?: Proctoring | null,
+): number {
+  if (proctoring?.endedForLeaving) return 0;
+  const warningPenalty = (proctoring?.strikes ?? 0) * 25;
+  if (!integrity) return Math.max(0, 70 - warningPenalty);
   const pastePenalty = Math.min(45, integrity.pasteAttempts * 15);
-  const tabPenalty = Math.min(30, Math.max(0, integrity.tabSwitches - 2) * 8);
-  return Math.max(0, 100 - pastePenalty - tabPenalty);
+  const tabPenalty = proctoring
+    ? 0
+    : Math.min(30, Math.max(0, integrity.tabSwitches - 2) * 8);
+  return Math.max(0, 100 - pastePenalty - tabPenalty - warningPenalty);
 }
 
 export type SnapshotPoint = { chars: number; takenAt: Date };
@@ -73,11 +82,20 @@ export type AuthorshipInputs = {
   // null when the defence never ran (the question writer was unavailable),
   // which is not the candidate's fault; a skipped defence is 0, not null.
   defense: number | null;
+  // A proctored test that ended because the candidate kept leaving.
+  endedEarly?: boolean;
 };
 
 // How sure the platform is that the candidate wrote and understands the code:
 // 40% how the attempt went, 60% how well they defended it.
-export function authorshipScore({ process, flow, defense }: AuthorshipInputs): number {
+export function authorshipScore({
+  process,
+  flow,
+  defense,
+  endedEarly,
+}: AuthorshipInputs): number {
+  // Nothing said afterwards restores trust in an attempt that was ended.
+  if (endedEarly) return 0;
   const attempt = flow === null ? process : Math.round((process + flow) / 2);
   if (defense === null) return attempt;
   return Math.round(0.4 * attempt + 0.6 * defense);
