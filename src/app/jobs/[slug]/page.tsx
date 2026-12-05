@@ -1,12 +1,13 @@
 import {
+  ArrowUpRight,
   BadgeCheck,
   Banknote,
-  Building2,
   CalendarClock,
   ChevronRight,
   CircleCheck,
   Globe,
   MapPin,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -19,7 +20,6 @@ import { Suspense, type ReactNode } from "react";
 import { auth } from "@clerk/nextjs/server";
 
 import { ResponseBadge } from "@/features/applications/components/response-badge";
-import { stageLabels } from "@/features/applications/components/stage-badge";
 import { companyResponseStats, getApplication } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
@@ -109,6 +109,15 @@ async function DaysLeft({ deadline }: { deadline: Date }) {
   );
 }
 
+// "northwindlabs.com" from "https://www.northwindlabs.com/".
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 // The signed-in seeker's application to this role, if there is one.
 async function seekerApplication(jobId: string) {
   await connection();
@@ -139,9 +148,6 @@ async function JobActions({ job }: { job: JobWithCompany }) {
         <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
           <Link href="/seeker/applications">Track your application</Link>
         </Button>
-        <p className="mt-2 text-xs text-muted-foreground lg:text-right">
-          Stage: {stageLabels[application.status]}
-        </p>
       </>
     );
   }
@@ -194,13 +200,15 @@ function Fact({
   icon: Icon,
   label,
   children,
+  className,
 }: {
   icon: LucideIcon;
   label: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-3">
+    <div className={cn("flex min-w-0 items-start gap-3", className)}>
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
         <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -380,58 +388,73 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
           </section>
           <section className="p-5 sm:p-7">
             <h2 className="text-lg font-semibold">About the company</h2>
-            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
                 <CompanyMark
                   name={company.name}
                   shape="tile"
-                  className="size-10 rounded-xl text-sm"
+                  className="size-11 rounded-xl text-base"
                 />
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1 text-sm font-semibold">
+                  <p className="flex items-center gap-1 font-semibold">
                     <span className="truncate">{company.name}</span>
                     {company.verified && <VerifiedTick className="size-[18px]" />}
                   </p>
-                  {company.domain && (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {company.domain}
+                  {company.industry && (
+                    <p className="truncate text-sm text-muted-foreground">
+                      {company.industry}
                     </p>
                   )}
                 </div>
               </div>
-              <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground/80">
-                {company.industry && (
-                  <div className="flex items-center gap-2">
-                    <Building2
-                      className="size-4 shrink-0 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <dt className="sr-only">Industry</dt>
-                    <dd>{company.industry}</dd>
-                  </div>
-                )}
-                {company.size && (
-                  <div className="flex items-center gap-2">
-                    <Users
-                      className="size-4 shrink-0 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <dt className="sr-only">Size</dt>
-                    <dd>{company.size} people</dd>
-                  </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <BadgeCheck
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden
-                  />
-                  <dt className="sr-only">Domain</dt>
-                  <dd>
-                    {company.verified ? "Domain verified" : "Domain not verified yet"}
-                  </dd>
-                </div>
-              </dl>
+              {company.website && (
+                <Button asChild variant="outline" size="sm" className="h-9 px-4">
+                  <a href={company.website} target="_blank" rel="noopener noreferrer">
+                    Visit website
+                    <ArrowUpRight data-icon="inline-end" />
+                  </a>
+                </Button>
+              )}
             </div>
+
+            {company.about && (
+              <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
+                {company.about}
+              </p>
+            )}
+
+            <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 p-4 sm:grid-cols-4">
+              <Fact icon={Globe} label="Website" className="col-span-2 sm:col-span-1">
+                {company.website ? (
+                  <a
+                    href={company.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate text-primary underline-offset-4 hover:underline"
+                  >
+                    {hostOf(company.website)}
+                  </a>
+                ) : (
+                  (company.domain ?? "Not shared")
+                )}
+              </Fact>
+              <Fact icon={MapPin} label="Headquarters">
+                {company.headquarters ?? "Not shared"}
+              </Fact>
+              <Fact icon={CalendarClock} label="Founded">
+                {company.foundedYear ?? "Not shared"}
+              </Fact>
+              <Fact icon={Users} label="Team">
+                {company.size ? `${company.size} people` : "Not shared"}
+              </Fact>
+            </dl>
+
+            <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {company.verified && company.domain
+                ? `Domain verified. The recruiter signed up with a ${company.domain} email.`
+                : "Domain not verified yet. Check the company yourself before you share anything private."}
+            </p>
           </section>
         </div>
 

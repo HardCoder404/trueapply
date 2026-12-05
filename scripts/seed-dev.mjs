@@ -59,7 +59,8 @@ if (!seekerClerk || !recruiterClerk) {
 async function insertUser(clerkUser, role, name) {
   const id = randomUUID();
   const email = clerkUser.emailAddresses[0].emailAddress;
-  const emailVerified = clerkUser.primaryEmailAddress?.verification?.status === "verified";
+  const emailVerified =
+    clerkUser.primaryEmailAddress?.verification?.status === "verified";
   await sql`insert into users (id, clerk_id, email, name, handle, role, email_verified)
     values (${id}, ${clerkUser.id}, ${email}, ${name}, ${`${slugify(name)}-${id.slice(0, 6)}`}, ${role}, ${emailVerified})`;
   return id;
@@ -74,10 +75,15 @@ await sql`insert into seeker_profiles (user_id, headline, current_position, bio,
     ${"Four years building React products for fintech and marketplaces. I care about accessible UI, fast pages and tests that catch real bugs."},
     ${["React", "TypeScript", "Postgres", "Playwright", "Node.js"]}, ${"Bengaluru"}, ${"mid"}, ${"30-days"}, ${"hybrid"}, ${["Frontend Engineer", "Full-stack Engineer"]}, ${"+91 90000 00000"}, true)`;
 
+// The demo company is made up; the details just fill its role pages.
+const companyAbout =
+  "Northwind Labs builds billing and payouts infrastructure for Indian SaaS companies. One API handles subscriptions, invoices with GST, and settlements over UPI and cards, so product teams ship pricing changes without touching money code.";
+
 const recruiterId = await insertUser(recruiterClerk, "recruiter", "Test Recruiter");
 const companyId = randomUUID();
-await sql`insert into companies (id, name, domain, size, industry, verified, user_id)
-  values (${companyId}, ${"Northwind Labs"}, ${"northwindlabs.com"}, ${"11-50"}, ${"Developer tools"}, true, ${recruiterId})`;
+await sql`insert into companies (id, name, domain, size, industry, about, website, headquarters, founded_year, verified, user_id)
+  values (${companyId}, ${"Northwind Labs"}, ${"northwindlabs.com"}, ${"11-50"}, ${"Developer tools"},
+    ${companyAbout}, ${"https://northwindlabs.com"}, ${"Bengaluru, India"}, ${2019}, true, ${recruiterId})`;
 
 // Other accounts that already onboarded keep a minimal profile.
 for (const u of clerkUsers) {
@@ -100,12 +106,48 @@ for (const u of clerkUsers) {
 // --- roles ------------------------------------------------------------------
 // Same six signals and weights as src/features/jobs/reality-score.ts.
 const signals = (description, descriptionDetail, deadlineDays) => [
-  { key: "description", label: "Description is specific", points: description, max: 20, detail: descriptionDetail },
-  { key: "salary", label: "Salary range disclosed", points: 20, max: 20, detail: "A tight, published range." },
-  { key: "deadline", label: "Realistic deadline", points: 10, max: 10, detail: `Closes in ${deadlineDays} days.` },
-  { key: "domain", label: "Verified company domain", points: 15, max: 15, detail: "The recruiter signed up with a company email." },
-  { key: "response-rate", label: "Company responds to applicants", points: 10, max: 20, detail: "No applicant history on TrueApply yet, so this starts at half credit." },
-  { key: "hires", label: "Has hired through TrueApply", points: 0, max: 15, detail: "No completed hires on the platform yet." },
+  {
+    key: "description",
+    label: "Description is specific",
+    points: description,
+    max: 20,
+    detail: descriptionDetail,
+  },
+  {
+    key: "salary",
+    label: "Salary range disclosed",
+    points: 20,
+    max: 20,
+    detail: "A tight, published range.",
+  },
+  {
+    key: "deadline",
+    label: "Realistic deadline",
+    points: 10,
+    max: 10,
+    detail: `Closes in ${deadlineDays} days.`,
+  },
+  {
+    key: "domain",
+    label: "Verified company domain",
+    points: 15,
+    max: 15,
+    detail: "The recruiter signed up with a company email.",
+  },
+  {
+    key: "response-rate",
+    label: "Company responds to applicants",
+    points: 10,
+    max: 20,
+    detail: "No applicant history on TrueApply yet, so this starts at half credit.",
+  },
+  {
+    key: "hires",
+    label: "Has hired through TrueApply",
+    points: 0,
+    max: 15,
+    detail: "No completed hires on the platform yet.",
+  },
 ];
 
 async function insertJob(job) {
@@ -119,25 +161,55 @@ const frontendJob = await insertJob({
   title: "Senior Frontend Engineer",
   description:
     "We are a 14-person team building invoicing software for Indian SMEs. You will own the web app: a React 19 + TypeScript codebase with a design system, Playwright coverage and a weekly release train.\n\nFirst three months: ship the new invoice editor, cut the dashboard's LCP under 2 s on mid-range Android phones, and pair with two mid-level engineers on reviews.\n\nYou will work directly with the founders and the two backend engineers. We pay on time, answer every applicant, and publish the salary band because we expect you to negotiate from it.",
-  salaryMin: lakhs(28), salaryMax: lakhs(36), location: "Bengaluru", remote: true,
+  salaryMin: lakhs(28),
+  salaryMax: lakhs(36),
+  location: "Bengaluru",
+  remote: true,
   skills: ["React", "TypeScript", "Playwright", "CSS", "Performance"],
-  deadlineDays: 24, publishedDaysAgo: 6, realityScore: 73, breakdown: signals(18, "Names the team size, the stack, the first three months and how reviews work.", 24),
+  deadlineDays: 24,
+  publishedDaysAgo: 6,
+  realityScore: 73,
+  breakdown: signals(
+    18,
+    "Names the team size, the stack, the first three months and how reviews work.",
+    24,
+  ),
 });
 const backendJob = await insertJob({
   title: "Backend Engineer, Payments",
   description:
     "Own the payments service: Node.js, Postgres and a Stripe/Razorpay integration that moves about ₹40 crore a month. You will design idempotent APIs, reconcile settlements and keep the ledger correct under retries.\n\nExpect to write migrations, read query plans and own on-call for your service one week in four. We review every PR within a day.",
-  salaryMin: lakhs(26), salaryMax: lakhs(38), location: "Bengaluru", remote: false,
+  salaryMin: lakhs(26),
+  salaryMax: lakhs(38),
+  location: "Bengaluru",
+  remote: false,
   skills: ["Node.js", "Postgres", "TypeScript", "Playwright", "System design"],
-  deadlineDays: 31, publishedDaysAgo: 4, realityScore: 74, breakdown: signals(19, "Names the service, the volume it handles, the on-call rota and the review turnaround.", 31),
+  deadlineDays: 31,
+  publishedDaysAgo: 4,
+  realityScore: 74,
+  breakdown: signals(
+    19,
+    "Names the service, the volume it handles, the on-call rota and the review turnaround.",
+    31,
+  ),
 });
 const dataJob = await insertJob({
   title: "Data Engineer",
   description:
     "Build the pipelines behind our reporting: Python, SQL and Airflow on top of Postgres and a small warehouse. First project is replacing nightly CSV exports with incremental models that finance can trust.",
-  salaryMin: lakhs(18), salaryMax: lakhs(30), location: "Remote (India)", remote: true,
+  salaryMin: lakhs(18),
+  salaryMax: lakhs(30),
+  location: "Remote (India)",
+  remote: true,
   skills: ["Python", "SQL", "Airflow", "Postgres"],
-  deadlineDays: 40, publishedDaysAgo: 2, realityScore: 61, breakdown: signals(6, "Names the stack and the first project but nothing about the team or how work is reviewed.", 40),
+  deadlineDays: 40,
+  publishedDaysAgo: 2,
+  realityScore: 61,
+  breakdown: signals(
+    6,
+    "Names the stack and the first project but nothing about the team or how work is reviewed.",
+    40,
+  ),
 });
 
 // --- challenges ---------------------------------------------------------------
@@ -148,61 +220,178 @@ async function insertChallenge(c) {
   return id;
 }
 const reactChallenge = await insertChallenge({
-  jobId: frontendJob, title: "Reusable InvoiceItem row", skill: "React", type: "frontend", difficulty: "medium", minutes: 30, language: "javascript", position: 0,
-  description: "Write a `useInvoiceTotals(items)` hook that returns subtotal, GST at 18% and the grand total, rounded to two decimals, and never recalculates when `items` is referentially equal. Explain in a comment how you would test it.",
-  starter: "export function useInvoiceTotals(items) {\n  // items: { quantity: number, unitPrice: number, taxable: boolean }[]\n}\n",
-  rubric: ["Correct subtotal, GST and total", "Memoised on items identity", "Handles empty and non-taxable items", "Readable, idiomatic hook"],
+  jobId: frontendJob,
+  title: "Reusable InvoiceItem row",
+  skill: "React",
+  type: "frontend",
+  difficulty: "medium",
+  minutes: 30,
+  language: "javascript",
+  position: 0,
+  description:
+    "Write a `useInvoiceTotals(items)` hook that returns subtotal, GST at 18% and the grand total, rounded to two decimals, and never recalculates when `items` is referentially equal. Explain in a comment how you would test it.",
+  starter:
+    "export function useInvoiceTotals(items) {\n  // items: { quantity: number, unitPrice: number, taxable: boolean }[]\n}\n",
+  rubric: [
+    "Correct subtotal, GST and total",
+    "Memoised on items identity",
+    "Handles empty and non-taxable items",
+    "Readable, idiomatic hook",
+  ],
 });
 await insertChallenge({
-  jobId: frontendJob, title: "Flaky checkout test", skill: "Playwright", type: "frontend", difficulty: "medium", minutes: 25, language: "javascript", position: 1,
-  description: "A Playwright test for the checkout page passes locally and fails one run in five on CI. Rewrite it so it waits on the right signals instead of timeouts, and list the two most likely causes of the flake.",
-  starter: "import { test, expect } from '@playwright/test';\n\ntest('pays an invoice', async ({ page }) => {\n  await page.goto('/invoices/42');\n  await page.click('text=Pay now');\n  await page.waitForTimeout(3000);\n  expect(await page.textContent('.status')).toBe('Paid');\n});\n",
-  rubric: ["Replaces fixed waits with assertions on state", "Uses role or test-id locators", "Names realistic flake causes"],
+  jobId: frontendJob,
+  title: "Flaky checkout test",
+  skill: "Playwright",
+  type: "frontend",
+  difficulty: "medium",
+  minutes: 25,
+  language: "javascript",
+  position: 1,
+  description:
+    "A Playwright test for the checkout page passes locally and fails one run in five on CI. Rewrite it so it waits on the right signals instead of timeouts, and list the two most likely causes of the flake.",
+  starter:
+    "import { test, expect } from '@playwright/test';\n\ntest('pays an invoice', async ({ page }) => {\n  await page.goto('/invoices/42');\n  await page.click('text=Pay now');\n  await page.waitForTimeout(3000);\n  expect(await page.textContent('.status')).toBe('Paid');\n});\n",
+  rubric: [
+    "Replaces fixed waits with assertions on state",
+    "Uses role or test-id locators",
+    "Names realistic flake causes",
+  ],
 });
 const nodeChallenge = await insertChallenge({
-  jobId: backendJob, title: "Idempotent payment capture", skill: "Node.js", type: "backend", difficulty: "hard", minutes: 45, language: "javascript", position: 0,
-  description: "Implement `capturePayment(db, { paymentId, idempotencyKey, amount })` so that retries with the same key return the original result, concurrent calls cannot double-capture, and partial failures leave no half-written rows. Assume Postgres and explain your locking choice.",
-  starter: "export async function capturePayment(db, input) {\n  // db.query(text, params) returns { rows }\n}\n",
-  rubric: ["Idempotency key stored with a unique constraint", "Transaction with row lock or advisory lock", "Clear failure semantics", "Readable code"],
+  jobId: backendJob,
+  title: "Idempotent payment capture",
+  skill: "Node.js",
+  type: "backend",
+  difficulty: "hard",
+  minutes: 45,
+  language: "javascript",
+  position: 0,
+  description:
+    "Implement `capturePayment(db, { paymentId, idempotencyKey, amount })` so that retries with the same key return the original result, concurrent calls cannot double-capture, and partial failures leave no half-written rows. Assume Postgres and explain your locking choice.",
+  starter:
+    "export async function capturePayment(db, input) {\n  // db.query(text, params) returns { rows }\n}\n",
+  rubric: [
+    "Idempotency key stored with a unique constraint",
+    "Transaction with row lock or advisory lock",
+    "Clear failure semantics",
+    "Readable code",
+  ],
 });
 await insertChallenge({
-  jobId: backendJob, title: "Settlement reconciliation query", skill: "Postgres", type: "backend", difficulty: "medium", minutes: 30, language: "sql", position: 1,
-  description: "Given `payments(id, amount, captured_at)` and `settlements(payment_id, amount, settled_at)`, write the query that lists payments captured more than 3 days ago with no settlement or a settlement that differs in amount, ordered by the gap.",
-  starter: "-- payments(id, amount, captured_at)\n-- settlements(payment_id, amount, settled_at)\n",
-  rubric: ["Correct outer join and null handling", "Amount mismatch included", "Sensible ordering and indexes mentioned"],
+  jobId: backendJob,
+  title: "Settlement reconciliation query",
+  skill: "Postgres",
+  type: "backend",
+  difficulty: "medium",
+  minutes: 30,
+  language: "sql",
+  position: 1,
+  description:
+    "Given `payments(id, amount, captured_at)` and `settlements(payment_id, amount, settled_at)`, write the query that lists payments captured more than 3 days ago with no settlement or a settlement that differs in amount, ordered by the gap.",
+  starter:
+    "-- payments(id, amount, captured_at)\n-- settlements(payment_id, amount, settled_at)\n",
+  rubric: [
+    "Correct outer join and null handling",
+    "Amount mismatch included",
+    "Sensible ordering and indexes mentioned",
+  ],
 });
 await insertChallenge({
-  jobId: dataJob, title: "Incremental daily revenue model", skill: "SQL", type: "data", difficulty: "medium", minutes: 35, language: "sql", position: 0,
-  description: "Write an incremental SQL model for `daily_revenue(day, currency, amount)` from an append-only `events` table so that re-running it for a day is safe and late-arriving events are picked up.",
+  jobId: dataJob,
+  title: "Incremental daily revenue model",
+  skill: "SQL",
+  type: "data",
+  difficulty: "medium",
+  minutes: 35,
+  language: "sql",
+  position: 0,
+  description:
+    "Write an incremental SQL model for `daily_revenue(day, currency, amount)` from an append-only `events` table so that re-running it for a day is safe and late-arriving events are picked up.",
   starter: "-- events(id, occurred_at, currency, amount_minor, kind)\n",
   rubric: ["Idempotent per day", "Handles late events", "Explains the watermark"],
 });
 await insertChallenge({
-  jobId: dataJob, title: "Airflow DAG review", skill: "Python", type: "data", difficulty: "easy", minutes: 20, language: "python", position: 1,
-  description: "Review the DAG below: point out what makes it unsafe to retry, and rewrite the two tasks so a failed run can be re-triggered without duplicating rows.",
+  jobId: dataJob,
+  title: "Airflow DAG review",
+  skill: "Python",
+  type: "data",
+  difficulty: "easy",
+  minutes: 20,
+  language: "python",
+  position: 1,
+  description:
+    "Review the DAG below: point out what makes it unsafe to retry, and rewrite the two tasks so a failed run can be re-triggered without duplicating rows.",
   starter: "from airflow import DAG\n\n# tasks: extract_csv -> load_postgres\n",
-  rubric: ["Spots the non-idempotent load", "Proposes a correct fix", "Keeps the DAG readable"],
+  rubric: [
+    "Spots the non-idempotent load",
+    "Proposes a correct fix",
+    "Keeps the DAG readable",
+  ],
 });
 
 // --- what the seeker has done -----------------------------------------------------
-const breakdown = (correctness, quality, edgeCases, readability, strengths, gaps) => ({ correctness, quality, edgeCases, readability, strengths, gaps });
-async function insertSubmission(challengeId, score, submittedDaysAgo, code, feedback, detail) {
+const breakdown = (correctness, quality, edgeCases, readability, strengths, gaps) => ({
+  correctness,
+  quality,
+  edgeCases,
+  readability,
+  strengths,
+  gaps,
+});
+async function insertSubmission(
+  challengeId,
+  score,
+  submittedDaysAgo,
+  code,
+  feedback,
+  detail,
+) {
   await sql`insert into submissions (challenge_id, user_id, status, code, run_output, score, feedback, breakdown, integrity, started_at, submitted_at)
     values (${challengeId}, ${seekerId}, ${"evaluated"}, ${code}, ${"ok"}, ${score}, ${feedback}, ${JSON.stringify(detail)}::jsonb, ${JSON.stringify({ pasteAttempts: 0, tabSwitches: 1, activeSeconds: 1240 })}::jsonb, ${daysAgo(submittedDaysAgo + 0.02)}, ${daysAgo(submittedDaysAgo)})`;
 }
-await insertSubmission(reactChallenge, 94, 5,
+await insertSubmission(
+  reactChallenge,
+  94,
+  5,
   "import { useMemo } from 'react';\n\nexport function useInvoiceTotals(items) {\n  return useMemo(() => {\n    const subtotal = items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);\n    const taxable = items.filter((i) => i.taxable).reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);\n    const gst = Math.round(taxable * 18) / 100;\n    return { subtotal: round(subtotal), gst, total: round(subtotal + gst) };\n  }, [items]);\n}\n\nconst round = (n) => Math.round(n * 100) / 100;\n",
   "Correct and memoised. Rounds once per figure and handles non-taxable lines. Tests described clearly.",
-  breakdown(38, 23, 19, 14, ["Memoised on items identity", "Rounding handled once"], ["Could guard against negative quantities"]));
-await insertSubmission(nodeChallenge, 68, 3,
+  breakdown(
+    38,
+    23,
+    19,
+    14,
+    ["Memoised on items identity", "Rounding handled once"],
+    ["Could guard against negative quantities"],
+  ),
+);
+await insertSubmission(
+  nodeChallenge,
+  68,
+  3,
   "export async function capturePayment(db, { paymentId, idempotencyKey, amount }) {\n  await db.query('BEGIN');\n  const seen = await db.query('select result from captures where key = $1', [idempotencyKey]);\n  if (seen.rows[0]) { await db.query('COMMIT'); return seen.rows[0].result; }\n  const result = { paymentId, amount, status: 'captured' };\n  await db.query('insert into captures(key, result) values ($1, $2)', [idempotencyKey, result]);\n  await db.query('COMMIT');\n  return result;\n}\n",
   "The happy path is right, but two concurrent calls with the same key can both pass the select before either inserts. A unique constraint on key plus handling the conflict, or a row lock on the payment, would close that gap. No rollback on failure.",
-  breakdown(24, 18, 12, 14, ["Clear structure", "Idempotency table is the right idea"], ["Race between select and insert", "No rollback on error", "Amount never validated"]));
+  breakdown(
+    24,
+    18,
+    12,
+    14,
+    ["Clear structure", "Idempotency table is the right idea"],
+    ["Race between select and insert", "No rollback on error", "Amount never validated"],
+  ),
+);
 await sql`insert into skill_scores (user_id, skill, score, challenge_id, verified_at) values (${seekerId}, ${"React"}, 94, ${reactChallenge}, ${daysAgo(5)})`;
 await sql`insert into skill_scores (user_id, skill, score, challenge_id, verified_at) values (${seekerId}, ${"Node.js"}, 68, ${nodeChallenge}, ${daysAgo(3)})`;
 
 // --- applications and their history ------------------------------------------------
-async function insertApplication(jobId, status, skillScore, appliedDaysAgo, events, note) {
+async function insertApplication(
+  jobId,
+  status,
+  skillScore,
+  appliedDaysAgo,
+  events,
+  note,
+) {
   const id = randomUUID();
   const firstResponse = events.length > 1 ? daysAgo(appliedDaysAgo - 0.4) : null;
   await sql`insert into applications (id, job_id, user_id, status, skill_score, note, applied_at, stage_changed_at, first_response_at)
@@ -215,16 +404,30 @@ async function insertApplication(jobId, status, skillScore, appliedDaysAgo, even
   }
   return id;
 }
-await insertApplication(frontendJob, "interview", 94, 5, [
-  ["applied", null],
-  ["reviewed", "Strong React score, reading the Playwright answer next."],
-  ["shortlisted", "Both challenges above the bar; portfolio shows shipped work."],
-  ["interview", "Pairing session with the frontend lead on Thursday."],
-], "I rebuilt a similar invoice editor at my last job and can talk through the trade-offs.");
-const backendApplication = await insertApplication(backendJob, "interview", 68, 2, [
-  ["applied", null],
-  ["interview", "Invited after the talent-pool match; skipping the queue."],
-], null);
+await insertApplication(
+  frontendJob,
+  "interview",
+  94,
+  5,
+  [
+    ["applied", null],
+    ["reviewed", "Strong React score, reading the Playwright answer next."],
+    ["shortlisted", "Both challenges above the bar; portfolio shows shipped work."],
+    ["interview", "Pairing session with the frontend lead on Thursday."],
+  ],
+  "I rebuilt a similar invoice editor at my last job and can talk through the trade-offs.",
+);
+const backendApplication = await insertApplication(
+  backendJob,
+  "interview",
+  68,
+  2,
+  [
+    ["applied", null],
+    ["interview", "Invited after the talent-pool match; skipping the queue."],
+  ],
+  null,
+);
 
 // --- invitations ---------------------------------------------------------------------
 await sql`insert into invites (job_id, user_id, company_id, message, salary_min, salary_max, match_score, status, application_id, responded_at, created_at)
@@ -240,7 +443,18 @@ await sql`insert into coach_messages (conversation_id, role, content, sources, t
   values (${conversationId}, ${"assistant"}, ${"Across the open senior frontend roles you are about 60% ready. React is verified at 94, TypeScript and CSS are claimed but not yet graded, and Playwright is the gap: the Senior Frontend Engineer role weights it heavily. Take the Playwright challenge next; a score above 70 would move you into the top band."},
     ${JSON.stringify([{ slug: "senior-frontend-engineer", title: "Senior Frontend Engineer", company: "Northwind Labs" }])}::jsonb, ${JSON.stringify(["compare_skills", "search_jobs"])}::jsonb, ${daysAgo(0.99)})`;
 
-const tables = ["users", "companies", "jobs", "challenges", "submissions", "skill_scores", "applications", "application_events", "invites", "coach_messages"];
+const tables = [
+  "users",
+  "companies",
+  "jobs",
+  "challenges",
+  "submissions",
+  "skill_scores",
+  "applications",
+  "application_events",
+  "invites",
+  "coach_messages",
+];
 for (const t of tables) {
   const [{ n }] = await sql.query(`select count(*)::int as n from ${t}`);
   console.log(`${t}: ${n}`);

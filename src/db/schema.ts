@@ -148,6 +148,10 @@ export const companies = pgTable(
     domain: text("domain"),
     size: companySizeEnum("size"),
     industry: text("industry"),
+    about: text("about"),
+    website: text("website"),
+    headquarters: text("headquarters"),
+    foundedYear: integer("founded_year"),
     verified: boolean("verified").default(false).notNull(),
     userId: uuid("user_id")
       .references(() => users.id, { onDelete: "cascade" })

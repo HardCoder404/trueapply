@@ -130,4 +130,14 @@ export const recruiterSettingsSchema = z.object({
   companyName: z.string().trim().min(2, "Company name is required").max(120),
   companySize: z.enum(companySizes, "Pick a company size"),
   industry: z.enum(industries, "Pick an industry"),
+  about: optionalText(600),
+  website: optionalLink(),
+  headquarters: optionalText(80),
+  foundedYear: z
+    .string()
+    .trim()
+    .refine((value) => !value || (/^\d{4}$/.test(value) && +value >= 1800), {
+      error: "A year like 2019",
+    })
+    .transform((value) => (value ? Number(value) : null)),
 });
