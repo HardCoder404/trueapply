@@ -100,33 +100,41 @@ async function DaysLeft({ deadline }: { deadline: Date }) {
   );
 }
 
-async function JobActions({ job }: { job: JobWithCompany }) {
+// The signed-in seeker's application to this role, if there is one.
+async function seekerApplication(jobId: string) {
   await connection();
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;
-  const application =
-    account?.role === "seeker" ? await getApplication(job.id, account.id) : null;
+  return account?.role === "seeker" ? getApplication(jobId, account.id) : null;
+}
+
+// Sits with the badges under the title, so it is the first thing a returning
+// applicant sees.
+async function AppliedBadge({ jobId }: { jobId: string }) {
+  const application = await seekerApplication(jobId);
+  if (!application) return null;
+  return (
+    <Badge variant="brand" className="h-7 gap-1.5 px-3 [&>svg]:size-3.5!">
+      <CircleCheck aria-hidden />
+      Applied {formatDate(application.appliedAt)}
+    </Badge>
+  );
+}
+
+async function JobActions({ job }: { job: JobWithCompany }) {
+  const application = await seekerApplication(job.id);
 
   if (application) {
     return (
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:pl-5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-            <CircleCheck className="size-5" aria-hidden />
-          </span>
-          <div>
-            <p className="font-semibold">
-              You applied on {formatDate(application.appliedAt)}
-            </p>
-            <p className="mt-0.5 text-sm text-foreground/70">
-              Stage: {stageLabels[application.status]}
-            </p>
-          </div>
-        </div>
-        <Button asChild variant="outline" className="h-11 px-6">
+      <>
+        <Button asChild size="lg" className="h-12 px-8">
           <Link href="/seeker/applications">Track your application</Link>
         </Button>
-      </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Stage: {stageLabels[application.status]}. The company&apos;s next move shows up
+          there.
+        </p>
+      </>
     );
   }
   return (
@@ -229,6 +237,9 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
         </h1>
 
         <div className="mt-4 flex flex-wrap gap-2">
+          <Suspense fallback={null}>
+            <AppliedBadge jobId={job.id} />
+          </Suspense>
           <RealityBadge score={job.realityScore} className="h-7 px-3" />
           <Badge variant="secondary" className="h-7 px-3">
             Full Time
