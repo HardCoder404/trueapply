@@ -44,11 +44,19 @@ export const briefInstructions = `"details" is the full task laid out the way a 
 
 export const briefJsonShape = `"details":{"context":"","task":"","requirements":["",""],"examples":[{"input":"","output":"","explanation":null}],"constraints":[""],"deliverable":""},"reference_solution":null`;
 
+// Lines that only a program has: an expected output made of these is the
+// rewritten code itself, not what the code returns.
+const definition =
+  /^\s*(def |class |import |from \S+ import |(export )?(async )?function |export |(const|let) \w+ = (async )?\(|with \S)/;
+
 // True when an example gives the answer away: for SQL, a query in the
-// sample data instead of only the tables and rows.
-function leaks(example: { input: string }, language: string | null) {
-  if (language !== "sql") return false;
-  return /\bselect\b/i.test(example.input.replace(/insert\s+into[\s\S]*?;/gi, ""));
+// sample data instead of only the tables and rows; for code, an expected
+// output that is a program rather than a result.
+function leaks(example: { input: string; output: string }, language: string | null) {
+  if (!language) return false;
+  if (language === "sql")
+    return /\bselect\b/i.test(example.input.replace(/insert\s+into[\s\S]*?;/gi, ""));
+  return example.output.split("\n").filter((line) => definition.test(line)).length >= 2;
 }
 
 export const leaksAnswer = (brief: ChallengeBrief, language: string | null) =>

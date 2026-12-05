@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/db", () => ({ getDb: () => ({}) }));
 
-const { briefText, challengeBriefSchema } = await import("@/features/challenges/brief");
+const { briefText, challengeBriefSchema, leaksAnswer } =
+  await import("@/features/challenges/brief");
 const { attemptDeadline, minutesLeft } = await import("@/features/challenges/expiry");
 
 const brief = {
@@ -52,5 +53,33 @@ describe("attempt clock", () => {
     vi.setSystemTime(new Date("2026-12-05T11:00:00Z"));
     expect(minutesLeft({ startedAt }, { timeLimitMinutes: 30 })).toBe(0);
     vi.useRealTimers();
+  });
+});
+
+describe("leaksAnswer", () => {
+  const withExample = (input: string, output: string) => ({
+    context: "c",
+    task: "t",
+    requirements: [],
+    examples: [{ input, output, explanation: null }],
+    constraints: [],
+    deliverable: "d",
+  });
+
+  it("flags a code example whose expected output is the rewritten program", () => {
+    const fixed = "from airflow import DAG\nimport csv\n\ndef load(**kwargs):\n    pass";
+    expect(leaksAnswer(withExample("the DAG above", fixed), "python")).toBe(true);
+  });
+
+  it("keeps a code example whose output is a result", () => {
+    const result = "{ status: 200, body: { id: 'txn_1' } }";
+    expect(leaksAnswer(withExample("capture('k1', 500)", result), "typescript")).toBe(
+      false,
+    );
+  });
+
+  it("flags a SQL example that carries a query", () => {
+    const input = "create table t (id int);\ninsert into t values (1);\nselect * from t;";
+    expect(leaksAnswer(withExample(input, "1"), "sql")).toBe(true);
   });
 });
