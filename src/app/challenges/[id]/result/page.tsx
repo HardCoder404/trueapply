@@ -42,7 +42,7 @@ async function ChallengeResult({
   const aiAllowed = challenge.mode === "ai_allowed";
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-[86rem] space-y-8 py-4 sm:py-6">
       <div>
         <Badge className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal">
           {challenge.job.company.name} · {challenge.job.title} · {challenge.skill}

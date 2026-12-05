@@ -83,7 +83,7 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
     // On a laptop the workspace fills the window below the header and the
     // page itself does not scroll: the brief scrolls on the left, the editor
     // and console fill the right.
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:h-[calc(100dvh-9rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-6rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <article className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] lg:flex lg:min-h-0 lg:flex-col">
         <header className="border-b border-border p-5 sm:p-6">
           <Link
@@ -173,7 +173,7 @@ function DefenseRound({
   const open = !pending && !waiting && !expired;
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-[86rem] space-y-8 py-4 sm:py-6">
       <div>
         <Badge
           asChild

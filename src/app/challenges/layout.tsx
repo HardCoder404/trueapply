@@ -9,6 +9,7 @@ export default function ChallengeLayout({ children }: { children: ReactNode }) {
       <Ambient />
       <AppHeader
         area="Challenge"
+        wide
         links={[
           { href: "/seeker/dashboard", label: "Overview" },
           { href: "/jobs", label: "Jobs" },
@@ -20,7 +21,9 @@ export default function ChallengeLayout({ children }: { children: ReactNode }) {
       />
       <main
         id="main"
-        className="relative z-10 mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-10"
+        // Full width: the challenge itself is a workspace that uses the whole
+        // window. Pages that read rather than work centre their own column.
+        className="relative z-10 flex w-full flex-1 flex-col px-4 py-4 sm:px-6"
       >
         {children}
       </main>

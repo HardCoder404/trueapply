@@ -7,7 +7,7 @@ import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/lang
 import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import CodeMirror from "@uiw/react-codemirror";
+import CodeMirror, { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { useMemo } from "react";
 
 type CodeEditorProps = {
@@ -20,6 +20,8 @@ type CodeEditorProps = {
   // Cmd/Ctrl+Enter. Pass stable callbacks: a new one rebuilds the editor.
   onRun?: () => void;
   onCursor?: (position: { line: number; column: number }) => void;
+  // For changes made from outside the editor, such as Reset.
+  editorRef?: React.Ref<ReactCodeMirrorRef>;
 };
 
 // A dark editor in the colours people know from their own IDE.
@@ -102,6 +104,7 @@ export function CodeEditor({
   readOnly = false,
   onRun,
   onCursor,
+  editorRef,
 }: CodeEditorProps) {
   const extensions = useMemo(() => {
     const blockPaste = EditorView.domEventHandlers({
@@ -146,6 +149,7 @@ export function CodeEditor({
 
   return (
     <CodeMirror
+      ref={editorRef}
       value={value}
       onChange={onChange}
       extensions={extensions}

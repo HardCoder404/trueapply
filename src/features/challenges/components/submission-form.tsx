@@ -9,7 +9,9 @@ import {
   Play,
   RotateCcw,
   TerminalSquare,
+  Undo2,
 } from "lucide-react";
+import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import dynamic from "next/dynamic";
 import {
   useActionState,
@@ -80,6 +82,16 @@ const statusLook: Record<RunResult["status"], { label: string; tone: string }> =
   timeout: { label: "Stopped", tone: "text-amber-300" },
 };
 
+// Replaces everything in the editor as an ordinary edit, so it lands even
+// mid-typing and Cmd/Ctrl+Z takes it back.
+function replaceAll(editor: ReactCodeMirrorRef | null, text: string) {
+  const view = editor?.view;
+  if (!view) return false;
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+  view.focus();
+  return true;
+}
+
 const bar = "flex items-center gap-2 border-white/10 px-3 text-white/60";
 
 export function SubmissionForm({
@@ -102,7 +114,8 @@ export function SubmissionForm({
   const [consoleOpen, setConsoleOpen] = useState(true);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [savedAt, setSavedAt] = useState<Date | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
+  // The code from before a reset, kept for a few seconds so it can be undone.
+  const [undo, setUndo] = useState<string | null>(null);
   const [pasteNotice, setPasteNotice] = useState(false);
   const integrity = useRef({
     pasteAttempts: 0,
@@ -113,6 +126,7 @@ export function SubmissionForm({
   });
   const latest = useRef({ code: initialCode, sent: null as string | null });
   const formRef = useRef<HTMLFormElement>(null);
+  const editor = useRef<ReactCodeMirrorRef>(null);
   const [timeUp, setTimeUp] = useState(false);
   const canRun = runnable(language);
   const isCode = language !== null;
@@ -159,12 +173,11 @@ export function SubmissionForm({
     if (timeUp) formRef.current?.requestSubmit();
   }, [timeUp]);
 
-  // A first click on Reset arms it; it disarms itself after a few seconds.
   useEffect(() => {
-    if (!confirmReset) return;
-    const id = setTimeout(() => setConfirmReset(false), 4000);
+    if (undo === null) return;
+    const id = setTimeout(() => setUndo(null), 8000);
     return () => clearTimeout(id);
-  }, [confirmReset]);
+  }, [undo]);
 
   const onPasteBlocked = useCallback(() => {
     integrity.current.pasteAttempts += 1;
@@ -181,10 +194,22 @@ export function SubmissionForm({
     setAnswer(value);
   }
 
+  // Through the editor itself, so the change is never held back while the
+  // editor is still settling a keystroke.
+  function setCode(text: string) {
+    if (!replaceAll(editor.current, text)) changeAnswer(text);
+  }
+
   function reset() {
-    if (!confirmReset) return setConfirmReset(true);
-    setConfirmReset(false);
-    changeAnswer(starterCode);
+    if (answer === starterCode) return;
+    setUndo(answer);
+    setCode(starterCode);
+  }
+
+  function undoReset() {
+    if (undo === null) return;
+    setCode(undo);
+    setUndo(null);
   }
 
   function submitWithSignals(formData: FormData) {
@@ -254,39 +279,28 @@ export function SubmissionForm({
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            {isCode && (
-              <button
-                type="button"
-                onClick={reset}
-                disabled={locked}
-                className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] transition-colors hover:bg-white/10 disabled:opacity-40",
-                  confirmReset ? "bg-rose-500/15 text-rose-300" : "text-white/70",
-                )}
-              >
-                <RotateCcw className="size-3.5" aria-hidden />
-                {confirmReset ? "Click again to reset" : "Reset"}
-              </button>
-            )}
-            {canRun && (
-              <button
-                type="button"
-                onClick={run}
-                disabled={running || locked || !answer.trim()}
-                title="Run (⌘/Ctrl + Enter)"
-                className="flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-white/15 disabled:opacity-50"
-              >
-                {running ? (
-                  <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-                ) : (
-                  <Play
-                    className="size-3.5 fill-emerald-400 text-emerald-400"
-                    aria-hidden
-                  />
-                )}
-                Run
-              </button>
-            )}
+            {isCode &&
+              (undo !== null ? (
+                <button
+                  type="button"
+                  onClick={undoReset}
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-[13px] text-white transition-colors hover:bg-white/15"
+                >
+                  <Undo2 className="size-3.5" aria-hidden />
+                  Undo reset
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={reset}
+                  disabled={locked || answer === starterCode}
+                  title="Put the starter code back"
+                  className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:hover:bg-transparent"
+                >
+                  <RotateCcw className="size-3.5" aria-hidden />
+                  Reset
+                </button>
+              ))}
             <Button
               type="submit"
               disabled={locked}
@@ -322,6 +336,7 @@ export function SubmissionForm({
               readOnly={locked}
               onRun={run}
               onCursor={setCursor}
+              editorRef={editor}
             />
           ) : (
             <textarea
@@ -345,7 +360,7 @@ export function SubmissionForm({
               consoleOpen && "h-52 lg:h-[34%] lg:min-h-40",
             )}
           >
-            <div className={cn(bar, "h-9 shrink-0 justify-between text-xs")}>
+            <div className={cn(bar, "h-10 shrink-0 justify-between pr-2 text-xs")}>
               <span className="flex items-center gap-2">
                 <TerminalSquare className="size-3.5" aria-hidden />
                 <span className="font-semibold text-white/80">Console</span>
@@ -370,6 +385,20 @@ export function SubmissionForm({
                     Clear
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={run}
+                  disabled={running || locked || !answer.trim()}
+                  title="Run (⌘/Ctrl + Enter)"
+                  className="ml-1 flex h-7 items-center gap-1.5 rounded-md bg-emerald-500/15 px-3 text-[12.5px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 disabled:opacity-50"
+                >
+                  {running ? (
+                    <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+                  ) : (
+                    <Play className="size-3 fill-current" aria-hidden />
+                  )}
+                  Run
+                </button>
                 <button
                   type="button"
                   onClick={() => setConsoleOpen((open) => !open)}
