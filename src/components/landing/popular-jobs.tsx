@@ -18,9 +18,11 @@ const quickFilters = [
 export function PopularJobs({
   jobs,
   responses,
+  applied,
 }: {
   jobs: JobWithCompany[];
   responses: Record<string, ResponseStats>;
+  applied: Set<string>;
 }) {
   if (!jobs.length) return null;
 
@@ -57,6 +59,7 @@ export function PopularJobs({
               job={job}
               response={responses[job.companyId]}
               featured={index === 1}
+              applied={applied.has(job.id)}
               tone={index === 1 ? "ink" : "card"}
             />
           </li>

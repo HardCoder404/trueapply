@@ -13,6 +13,7 @@ import { Statement } from "@/components/landing/statement";
 import { Voices } from "@/components/landing/voices";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { appliedJobIds } from "@/features/applications/applied";
 import { getCachedLanding } from "@/features/jobs/cache";
 
 async function Categories() {
@@ -24,7 +25,8 @@ async function Featured() {
   // The cards show "closes in N days", so this boundary renders per request.
   await connection();
   const { featured, responses } = await getCachedLanding();
-  return <PopularJobs jobs={featured} responses={responses} />;
+  const applied = await appliedJobIds(featured.map((job) => job.id));
+  return <PopularJobs jobs={featured} responses={responses} applied={applied} />;
 }
 
 function CategoriesFallback() {

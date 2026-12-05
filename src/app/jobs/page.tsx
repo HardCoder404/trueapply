@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { appliedJobIds } from "@/features/applications/applied";
 import { JobCard } from "@/features/jobs/components/job-card";
 import { JobFiltersForm } from "@/features/jobs/components/job-filters";
 import { getCachedBoard } from "@/features/jobs/cache";
@@ -23,6 +24,7 @@ async function JobResults({ searchParams }: Pick<JobsPageProps, "searchParams">)
   const parsed = jobFiltersSchema.safeParse(await searchParams);
   const filters = parsed.success ? parsed.data : {};
   const { jobs, total, page, pages, responses } = await getCachedBoard(filters);
+  const applied = await appliedJobIds(jobs.map((job) => job.id));
 
   return (
     <>
@@ -36,7 +38,11 @@ async function JobResults({ searchParams }: Pick<JobsPageProps, "searchParams">)
         <ul className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {jobs.map((job) => (
             <li key={job.id} className="min-w-0">
-              <JobCard job={job} response={responses[job.companyId]} />
+              <JobCard
+                job={job}
+                response={responses[job.companyId]}
+                applied={applied.has(job.id)}
+              />
             </li>
           ))}
         </ul>

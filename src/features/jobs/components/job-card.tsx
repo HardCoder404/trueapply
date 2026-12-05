@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
+  CircleCheck,
   CalendarDays,
   Hourglass,
   MapPin,
@@ -26,10 +27,11 @@ function postedLabel(date: Date) {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-// The way into the application. Outlined at rest; on hover the brand
-// colour fills it, a sheen crosses it and an arrow slides in. The filled
-// version is for the featured card. Motion is left out for people who ask
-// their system for less of it.
+// The way into the role. It opens the role's page, where the summary and
+// the challenges are, never the application itself. Outlined at rest; on
+// hover the brand colour fills it, a sheen crosses it and an arrow slides
+// in. The filled version is for the featured card. Motion is left out for
+// people who ask their system for less of it.
 function ApplyButton({
   href,
   label,
@@ -69,6 +71,22 @@ function ApplyButton({
   );
 }
 
+// Shown instead of Apply once the seeker has applied. A plain status, not a
+// button: it sits above the card's link so a click on it goes nowhere.
+function AppliedStatus({ ink }: { ink: boolean }) {
+  return (
+    <p
+      className={cn(
+        "relative z-10 flex h-10 w-full cursor-default items-center justify-center gap-2 rounded-full text-sm font-semibold",
+        ink ? "bg-white/10 text-white/80" : "bg-secondary text-foreground/70",
+      )}
+    >
+      <CircleCheck className="size-4" aria-hidden />
+      Applied
+    </p>
+  );
+}
+
 function Fact({
   icon: Icon,
   text,
@@ -93,11 +111,13 @@ export function JobCard({
   job,
   response,
   featured = false,
+  applied = false,
   tone = "card",
 }: {
   job: JobWithCompany;
   response?: ResponseStats;
   featured?: boolean;
+  applied?: boolean;
   // "ink" is the dark card the landing page puts in the middle of the row.
   tone?: "card" | "ink";
 }) {
@@ -268,11 +288,15 @@ export function JobCard({
       </p>
 
       <div className="mt-auto pt-4">
-        <ApplyButton
-          href={`/jobs/${job.slug}/apply`}
-          label={`Apply to ${job.title} at ${job.company.name}`}
-          filled={featured || ink}
-        />
+        {applied ? (
+          <AppliedStatus ink={ink} />
+        ) : (
+          <ApplyButton
+            href={`/jobs/${job.slug}`}
+            label={`Apply to ${job.title} at ${job.company.name}`}
+            filled={featured || ink}
+          />
+        )}
       </div>
     </article>
   );
