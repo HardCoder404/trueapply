@@ -10,6 +10,9 @@ type CompleteJsonOptions<T> = {
   user: string;
   schema: ZodType<T>;
   maxTokens?: number;
+  // Long answers, such as a full set of challenges, need more than the
+  // default wait.
+  timeoutMs?: number;
 };
 
 export async function completeJson<T>({
@@ -17,12 +20,14 @@ export async function completeJson<T>({
   user,
   schema,
   maxTokens = 600,
+  timeoutMs = 20_000,
 }: CompleteJsonOptions<T>): Promise<T> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new GroqUnavailableError("GROQ_API_KEY is not set");
 
   const models = [process.env.GROQ_MODEL ?? "openai/gpt-oss-120b", fallbackModel];
 
+  let problem = "Groq models are busy";
   for (const model of models) {
     const response = await fetch(endpoint, {
       method: "POST",
@@ -37,7 +42,7 @@ export async function completeJson<T>({
           { role: "user", content: user },
         ],
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (response.status === 429 || response.status >= 500) continue;
@@ -47,13 +52,27 @@ export async function completeJson<T>({
       choices?: Array<{ message?: { content?: string } }>;
     };
     const content = payload.choices?.[0]?.message?.content;
-    if (!content) throw new GroqUnavailableError("Groq returned no content");
+    if (!content) {
+      problem = "Groq returned no content";
+      continue;
+    }
 
-    const parsed = schema.safeParse(JSON.parse(content));
-    if (!parsed.success)
-      throw new GroqUnavailableError("Groq returned an unexpected shape");
-    return parsed.data;
+    // A reply in the wrong shape is worth one more go on the other model
+    // before the caller is told the writer is unavailable.
+    let json: unknown;
+    try {
+      json = JSON.parse(content);
+    } catch {
+      problem = "Groq returned text that is not JSON";
+      continue;
+    }
+    const parsed = schema.safeParse(json);
+    if (parsed.success) return parsed.data;
+    const fields = parsed.error.issues
+      .slice(0, 3)
+      .map((issue) => `${issue.path.join(".") || "root"}: ${issue.message}`);
+    problem = `Groq returned an unexpected shape (${fields.join("; ")})`;
   }
 
-  throw new GroqUnavailableError("Groq models are busy");
+  throw new GroqUnavailableError(problem);
 }
