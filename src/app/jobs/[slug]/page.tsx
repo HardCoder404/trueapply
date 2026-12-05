@@ -1,4 +1,11 @@
-import { ArrowLeft, Banknote, CalendarClock, MapPin, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  CalendarClock,
+  CircleCheck,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +15,7 @@ import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 
 import { ResponseBadge } from "@/features/applications/components/response-badge";
-import { StageBadge } from "@/features/applications/components/stage-badge";
+import { stageLabels } from "@/features/applications/components/stage-badge";
 import { companyResponseStats, getApplication } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
@@ -102,8 +109,20 @@ async function JobActions({ job }: { job: JobWithCompany }) {
 
   if (application) {
     return (
-      <div className="flex min-h-11 flex-wrap items-center gap-3">
-        <StageBadge stage={application.status} />
+      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:pl-5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+            <CircleCheck className="size-5" aria-hidden />
+          </span>
+          <div>
+            <p className="font-semibold">
+              You applied on {formatDate(application.appliedAt)}
+            </p>
+            <p className="mt-0.5 text-sm text-foreground/70">
+              Stage: {stageLabels[application.status]}
+            </p>
+          </div>
+        </div>
         <Button asChild variant="outline" className="h-11 px-6">
           <Link href="/seeker/applications">Track your application</Link>
         </Button>
