@@ -1,4 +1,13 @@
-import { ArrowLeft, Clock } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ClipboardX,
+  Clock,
+  Code2,
+  Gauge,
+  Lock,
+  MessagesSquare,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -7,7 +16,6 @@ import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { Defense } from "@/db/schema";
 import { requireRole } from "@/features/auth/queries";
 import { finalizeDefense } from "@/features/challenges/actions";
@@ -15,6 +23,8 @@ import {
   defenseEndsAt,
   defenseExpired,
   defenseMinutesPerQuestion,
+  defenseQuestionCount,
+  verifiedScore,
 } from "@/features/challenges/authorship";
 import { ChallengeBriefView } from "@/features/challenges/components/challenge-brief";
 import { ChallengeTimer } from "@/features/challenges/components/challenge-timer";
@@ -23,7 +33,9 @@ import {
   attemptOverdue,
   closeAttempt,
 } from "@/features/challenges/expiry";
+import { CodeView } from "@/features/challenges/components/code-view";
 import { DefenseForm } from "@/features/challenges/components/defense-form";
+import { PendingButton } from "@/features/challenges/components/pending-button";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
 import { getChallenge, getSubmission, lastSnapshot } from "@/features/challenges/queries";
@@ -38,8 +50,6 @@ const difficultyTone: Record<string, string> = {
 
 type LoadedChallenge = NonNullable<Awaited<ReturnType<typeof getChallenge>>>;
 type LoadedSubmission = NonNullable<Awaited<ReturnType<typeof getSubmission>>>;
-
-const card = "rounded-3xl border border-border bg-card p-6 shadow-soft";
 
 export const metadata: Metadata = {
   title: "Challenge",
@@ -172,108 +182,306 @@ function DefenseRound({
   const expired = !waiting && defenseExpired(defense);
   const open = !pending && !waiting && !expired;
 
+  const steps = [
+    { label: "Challenge", state: "done" },
+    { label: "Explain your code", state: "now" },
+    { label: "Result", state: "next" },
+  ] as const;
+
   return (
-    <div className="mx-auto w-full max-w-[86rem] space-y-8 py-4 sm:py-6">
-      <div>
-        <Badge
-          asChild
-          className="h-auto min-h-7 px-3 py-1 font-semibold whitespace-normal"
-        >
-          <Link href={`/jobs/${challenge.job.slug}`}>
-            {challenge.job.company.name} · {challenge.job.title}
-          </Link>
-        </Badge>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-          Explain your code
-        </h1>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="h-7 px-3">
-            {challenge.title}
-          </Badge>
-          <Badge variant="secondary" className="h-7 px-3 tabular-nums">
-            Code score {submission.codeScore}
-          </Badge>
-          {open && (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-accent px-3 text-xs font-semibold text-accent-foreground">
-              <Clock className="size-3.5" />
-              Time left <ChallengeTimer endsAt={endsAt.toISOString()} />
+    // The same workspace as the challenge: the code on the left, the round
+    // on the right, and no page scroll on a laptop.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-6rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="flex min-h-0 flex-col gap-4">
+        <CodeView
+          code={submission.code ?? ""}
+          language={challenge.language}
+          aside={
+            <span className="shrink-0 rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-xs whitespace-nowrap text-white/70 tabular-nums">
+              Code score{" "}
+              <span className="font-semibold text-white">
+                {submission.codeScore ?? 0}
+              </span>
+              /100
             </span>
-          )}
-        </div>
-        <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-pretty">
-          {pending
-            ? "Your code is graded. Before that score counts, you answer a few questions about it in your own words, against the clock."
-            : `Your code is graded. Before that score counts, answer ${defense.questions.length} questions about it in your own words, within ${total} minutes.`}{" "}
-          Pasting is off and leaving the tab is recorded. Nobody expects polish, only
-          evidence that you know what your own code does.
-        </p>
+          }
+        />
+
+        <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] sm:p-6">
+          <h2 className="text-sm font-semibold">The task you answered</h2>
+          <div className="mt-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+            <ChallengeBriefView
+              brief={challenge.brief}
+              description={challenge.description}
+              rubric={challenge.rubric}
+            />
+          </div>
+        </section>
       </div>
 
-      {pending && (
-        <div className={card}>
-          <p className="text-lg font-bold tracking-tight">
-            {defense.deferred === "time_up"
-              ? "Time ran out, so your work was graded as it stood."
-              : "Your questions are not ready yet."}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {defense.deferred === "time_up"
-              ? "Take a breath first. Get your questions when you are ready to answer; their clock starts only once they appear."
-              : "The question writer was busy when your code was graded. Fetch them when you are ready. The clock starts only once they appear."}
-          </p>
-          <PrepareDefenseButton challengeId={challenge.id} />
-        </div>
-      )}
+      <section className="order-first flex min-h-0 flex-col rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] lg:order-none">
+        <header className="border-b border-border p-5 sm:p-6">
+          <Link
+            href={`/jobs/${challenge.job.slug}/challenges`}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden />
+            {challenge.job.company.name} · {challenge.job.title}
+          </Link>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                Explain your code
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">{challenge.title}</p>
+            </div>
+            {open && (
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-semibold text-accent-foreground">
+                <Clock className="size-4" aria-hidden />
+                <ChallengeTimer endsAt={endsAt.toISOString()} />
+                <span className="font-normal">left</span>
+              </span>
+            )}
+          </div>
+          <ol className="mt-5 flex items-center gap-2 text-xs font-medium">
+            {steps.map((step, index) => (
+              <li key={step.label} className="flex min-w-0 items-center gap-2">
+                {index > 0 && <span aria-hidden className="h-px w-4 bg-border sm:w-8" />}
+                <span
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-full text-[11px]",
+                    step.state === "done" && "bg-emerald-50 text-emerald-700",
+                    step.state === "now" && "bg-primary text-primary-foreground",
+                    step.state === "next" && "bg-secondary text-muted-foreground",
+                  )}
+                >
+                  {step.state === "done" ? (
+                    <Check className="size-3" aria-hidden />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "truncate",
+                    step.state === "now"
+                      ? "text-foreground"
+                      : "hidden text-muted-foreground sm:inline",
+                  )}
+                  aria-current={step.state === "now" ? "step" : undefined}
+                >
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </header>
 
-      {waiting && (
-        <div className={card}>
-          <p className="text-lg font-bold tracking-tight">Your answers are saved.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The checker was unavailable for a moment, so run it again to get your verified
-            score.
-          </p>
-          <form action={finalizeDefense} className="mt-5">
-            <input type="hidden" name="challengeId" value={challenge.id} />
-            <Button type="submit" className="h-11 px-5 text-sm">
-              Finish grading
-            </Button>
-          </form>
-        </div>
-      )}
+        <div className="space-y-6 p-5 sm:p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          {pending && (
+            <PendingRound
+              challengeId={challenge.id}
+              codeScore={submission.codeScore ?? 0}
+              timeUp={defense.deferred === "time_up"}
+            />
+          )}
 
-      {expired && (
-        <div className={card}>
-          <p className="text-lg font-bold tracking-tight">Time is up for this round.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Your code score stands, but without a defence the verified score is scaled
-            down.
-          </p>
-          <form action={finalizeDefense} className="mt-5">
-            <input type="hidden" name="challengeId" value={challenge.id} />
-            <Button type="submit" className="h-11 px-5 text-sm">
-              See your result
-            </Button>
-          </form>
-        </div>
-      )}
+          {waiting && (
+            <div className="rounded-xl bg-secondary/60 p-5">
+              <p className="text-base font-semibold">Your answers are saved.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The checker was unavailable for a moment, so run it again to get your
+                verified score.
+              </p>
+              <form action={finalizeDefense} className="mt-4">
+                <input type="hidden" name="challengeId" value={challenge.id} />
+                <PendingButton pendingText="Checking…">Finish grading</PendingButton>
+              </form>
+            </div>
+          )}
 
-      {open && (
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
-          <section className="order-last min-w-0 lg:order-none">
-            <Badge asChild className="h-7 px-3 font-semibold">
-              <h2>Your submission</h2>
-            </Badge>
-            <pre className="mt-3 max-h-[36rem] overflow-auto rounded-3xl border border-border bg-card p-5 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
-              {submission.code}
-            </pre>
-          </section>
-          <DefenseForm
-            challengeId={challenge.id}
-            questions={defense.questions.map((item) => item.question)}
-            endsAt={endsAt.toISOString()}
-          />
+          {expired && (
+            <div className="rounded-xl bg-secondary/60 p-5">
+              <p className="text-base font-semibold">Time is up for this round.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Your code score stands, but without an explanation the verified score is
+                scaled down.
+              </p>
+              <form action={finalizeDefense} className="mt-4">
+                <input type="hidden" name="challengeId" value={challenge.id} />
+                <PendingButton pendingText="Working it out…">
+                  See your result
+                </PendingButton>
+              </form>
+            </div>
+          )}
+
+          {open && (
+            <>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {defense.questions.length} questions, {total} minutes. Answer in your own
+                words; two or three sentences each is plenty. At 0:00 what you have typed
+                is sent.
+              </p>
+              <DefenseForm
+                challengeId={challenge.id}
+                questions={defense.questions.map((item) => item.question)}
+                endsAt={endsAt.toISOString()}
+              />
+            </>
+          )}
         </div>
-      )}
+      </section>
+    </div>
+  );
+}
+
+const roundRules = [
+  {
+    icon: MessagesSquare,
+    tint: "bg-sky-50 text-sky-700",
+    title: "About your own code",
+    body: "Why a line is there, what breaks without it, what happens on an input.",
+  },
+  {
+    icon: Clock,
+    tint: "bg-amber-50 text-amber-700",
+    title: `${defenseMinutesPerQuestion} minutes a question`,
+    body: "One clock for the round. At 0:00 whatever you typed is sent.",
+  },
+  {
+    icon: ClipboardX,
+    tint: "bg-rose-50 text-rose-700",
+    title: "Your words only",
+    body: "Pasting is off and leaving the tab is recorded.",
+  },
+  {
+    icon: Code2,
+    tint: "bg-emerald-50 text-emerald-700",
+    title: "Your code stays open",
+    body: "Read it as you answer. Plain, short answers are fine.",
+  },
+];
+
+// The round before its questions exist: what is coming, the rules, and
+// what the answers do to the score.
+function PendingRound({
+  challengeId,
+  codeScore,
+  timeUp,
+}: {
+  challengeId: string;
+  codeScore: number;
+  timeUp: boolean;
+}) {
+  const minutes = defenseQuestionCount * defenseMinutesPerQuestion;
+  const floor = verifiedScore(codeScore, 0);
+
+  return (
+    <div className="flex flex-col gap-5 lg:flex-1">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 p-5 ring-1 ring-violet-100 sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wide text-violet-700 uppercase">
+              {timeUp ? "Time ran out · graded as it stood" : "Graded · one step left"}
+            </p>
+            <p className="mt-2 text-lg font-semibold tracking-tight text-balance">
+              Show that you know what your code does.
+            </p>
+            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-foreground/70">
+              {timeUp
+                ? "Take a breath first. The clock below starts only when your questions appear."
+                : "The question writer was busy at grading time. The clock below starts only when your questions appear."}
+            </p>
+            <PrepareDefenseButton challengeId={challengeId} />
+          </div>
+          <div
+            className="relative grid size-28 shrink-0 place-items-center self-center rounded-full bg-white/70 shadow-[inset_0_0_0_6px_rgb(139_92_246/0.15)]"
+            aria-label={`${minutes} minute clock, not started`}
+          >
+            <span className="text-center">
+              <span className="block text-2xl font-semibold tabular-nums">
+                {minutes}:00
+              </span>
+              <span className="text-[11px] font-medium text-muted-foreground">
+                not started
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <section aria-label="Your questions">
+        <h2 className="text-sm font-semibold">Your {defenseQuestionCount} questions</h2>
+        <ol className="mt-3 grid grid-cols-3 gap-3">
+          {Array.from({ length: defenseQuestionCount }, (_, index) => (
+            <li
+              key={index}
+              className="rounded-xl border border-dashed border-border bg-secondary/40 p-3.5"
+            >
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span>Q{index + 1}</span>
+                <Lock className="size-3.5 text-muted-foreground" aria-hidden />
+              </div>
+              <div className="mt-3 space-y-1.5" aria-hidden>
+                <span className="block h-1.5 w-full rounded-full bg-border" />
+                <span className="block h-1.5 w-3/4 rounded-full bg-border" />
+              </div>
+              <p className="mt-3 text-[11px] text-muted-foreground">
+                ~{defenseMinutesPerQuestion} min
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-label="How this round works">
+        <h2 className="text-sm font-semibold">How this round works</h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {roundRules.map((rule) => (
+            <li
+              key={rule.title}
+              className="flex gap-3 rounded-xl border border-border p-3.5"
+            >
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-lg",
+                  rule.tint,
+                )}
+              >
+                <rule.icon className="size-4" aria-hidden />
+              </span>
+              <span className="text-sm leading-snug text-foreground/75">
+                <span className="block font-semibold text-foreground">{rule.title}</span>
+                {rule.body}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rounded-xl bg-secondary/60 p-4 lg:mt-auto">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Gauge className="size-4 text-muted-foreground" aria-hidden />
+          What it does to your score
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-3 text-center">
+          {[
+            { label: "Code score", value: codeScore },
+            { label: "Clear answers", value: codeScore },
+            { label: "No answers", value: floor },
+          ].map((item) => (
+            <div key={item.label} className="rounded-lg bg-card px-2 py-2.5">
+              <p className="text-xl font-semibold tabular-nums">{item.value}</p>
+              <p className="text-[11px] text-muted-foreground">{item.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          A clear explanation keeps your whole code score. A weak or missing one scales it
+          down, to as little as 30% of it.
+        </p>
+      </section>
     </div>
   );
 }
