@@ -28,7 +28,6 @@ import {
 import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { listJobChallenges } from "@/features/challenges/queries";
 import { getCachedJob } from "@/features/jobs/cache";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
@@ -163,24 +162,27 @@ async function JobActions({ job }: { job: JobWithCompany }) {
       </Button>
     );
   }
-  if (progress?.score != null) {
-    const graded = progress.challenges.length;
-    const left = (await listJobChallenges(job.id)).length - graded;
+  if (progress?.complete) {
     return (
       <>
         <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
           <Link href={`/jobs/${job.slug}/apply`}>Apply with your score</Link>
         </Button>
-        <p className="mt-2 text-xs text-muted-foreground lg:text-right">
-          Your score: {progress.score}/100.{" "}
-          {left > 0 && (
-            <Link
-              href={`/jobs/${job.slug}/challenges`}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {left} more challenge{left === 1 ? "" : "s"} to try
-            </Link>
-          )}
+        <p className="mt-2 text-xs text-muted-foreground">
+          All {progress.required} challenges done. Your score: {progress.score}/100.
+        </p>
+      </>
+    );
+  }
+  if (progress?.score != null) {
+    const done = progress.required - progress.remaining;
+    return (
+      <>
+        <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
+          <Link href={`/jobs/${job.slug}/challenges`}>Continue the challenges</Link>
+        </Button>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {done} of {progress.required} done. Finish them all to apply.
         </p>
       </>
     );
@@ -190,8 +192,8 @@ async function JobActions({ job }: { job: JobWithCompany }) {
       <Button asChild size="lg" className="h-11 w-full px-6 lg:w-auto">
         <Link href={`/jobs/${job.slug}/challenges`}>Take the challenges</Link>
       </Button>
-      <p className="mt-2 text-xs text-muted-foreground lg:text-right">
-        Graded on the spot. Apply with your score.
+      <p className="mt-2 text-xs text-muted-foreground">
+        Graded on the spot. Finish them all to apply.
       </p>
     </>
   );
@@ -201,7 +203,7 @@ function ActionsFallback() {
   return (
     <div aria-hidden className="motion-safe:animate-pulse">
       <div className="h-11 w-full rounded-full bg-muted lg:w-48" />
-      <div className="mt-2 ml-auto h-3 w-40 rounded-full bg-muted" />
+      <div className="mt-2 h-3 w-40 rounded-full bg-muted" />
     </div>
   );
 }
@@ -267,7 +269,7 @@ function VerifiedTick({ className }: { className?: string }) {
 const steps = [
   {
     title: "Take the challenges",
-    body: "Short, timed work samples on the skills above, graded the moment you submit.",
+    body: "Short, timed work samples on the skills above, graded the moment you submit. Do all of them.",
   },
   {
     title: "Apply with your score",
@@ -353,7 +355,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
             </div>
           </div>
 
-          <div className="shrink-0 lg:w-auto">
+          <div className="flex shrink-0 flex-col lg:items-end lg:text-right">
             <Suspense fallback={<ActionsFallback />}>
               <JobActions job={job} />
             </Suspense>

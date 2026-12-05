@@ -17,6 +17,7 @@ import {
 import { getDb } from "@/db";
 import { applications, challenges, jobs, submissions } from "@/db/schema";
 import { applicantColumns } from "@/features/auth/profile-completion";
+import { listJobChallenges } from "@/features/challenges/queries";
 import { recruiterResponseWindowDays } from "@/lib/constants";
 
 import type { ApplicantFilters } from "./schemas";
@@ -26,6 +27,7 @@ const windowMs = recruiterResponseWindowDays * 86_400_000;
 export const jobSkillScore = cache(async (jobId: string, userId: string) => {
   const rows = await getDb()
     .select({
+      challengeId: challenges.id,
       title: challenges.title,
       skill: challenges.skill,
       score: submissions.score,
@@ -50,7 +52,19 @@ export const jobSkillScore = cache(async (jobId: string, userId: string) => {
     ? Math.round(scored.reduce((sum, row) => sum + row.score, 0) / scored.length)
     : null;
 
-  return { score, challenges: scored };
+  // Applying takes every challenge the role sets now, so one easy pick
+  // cannot stand in for the whole score.
+  const done = new Set(scored.map((row) => row.challengeId));
+  const required = await listJobChallenges(jobId);
+  const remaining = required.filter((challenge) => !done.has(challenge.id)).length;
+
+  return {
+    score,
+    challenges: scored,
+    required: required.length,
+    remaining,
+    complete: required.length > 0 && remaining === 0,
+  };
 });
 
 export const getApplication = cache(async (jobId: string, userId: string) => {

@@ -10,7 +10,7 @@ import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StageBadge } from "@/features/applications/components/stage-badge";
-import { getApplication } from "@/features/applications/queries";
+import { getApplication, jobSkillScore } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { ChallengeCard } from "@/features/challenges/components/challenge-card";
 import { submissionsForJob } from "@/features/challenges/queries";
@@ -47,9 +47,10 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
     );
   }
 
-  const [{ challenges, byChallenge }, application] = await Promise.all([
+  const [{ challenges, byChallenge }, application, progress] = await Promise.all([
     submissionsForJob(job.id, account.id),
     getApplication(job.id, account.id),
+    jobSkillScore(job.id, account.id),
   ]);
   const scored = challenges.filter(
     (c) => byChallenge.get(c.id)?.status === "evaluated",
@@ -98,14 +99,20 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
           ) : (
             <>
               <p className="text-sm">
-                <span className="font-semibold">{scored} graded.</span>{" "}
+                <span className="font-semibold">
+                  {progress.required - progress.remaining} of {progress.required} graded.
+                </span>{" "}
                 <span className="text-muted-foreground">
-                  You can apply now, or do more to raise the score.
+                  {progress.complete
+                    ? "Every challenge is done, so you can apply."
+                    : "Finish the rest to apply."}
                 </span>
               </p>
-              <Button asChild className="ml-auto h-11 px-5 text-sm">
-                <Link href={`/jobs/${job.slug}/apply`}>Apply with your score</Link>
-              </Button>
+              {progress.complete && (
+                <Button asChild className="ml-auto h-11 px-5 text-sm">
+                  <Link href={`/jobs/${job.slug}/apply`}>Apply with your score</Link>
+                </Button>
+              )}
             </>
           )}
         </div>

@@ -42,10 +42,11 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
     );
   }
 
-  const [existing, { score, challenges }] = await Promise.all([
-    getApplication(job.id, account.id),
-    jobSkillScore(job.id, account.id),
-  ]);
+  const [existing, { score, challenges, required, remaining, complete }] =
+    await Promise.all([
+      getApplication(job.id, account.id),
+      jobSkillScore(job.id, account.id),
+    ]);
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -86,16 +87,27 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
             <Link href="/seeker/applications">Track this application</Link>
           </Button>
         </div>
-      ) : challenges.length === 0 ? (
+      ) : !complete ? (
         <div className={`gradient-ring ${card}`}>
-          <p className="text-lg font-bold tracking-tight">Complete a challenge first.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Applications here carry a verified score, so at least one graded challenge for
-            this role is required.
+          <p className="text-lg font-bold tracking-tight">
+            {required
+              ? `Finish all ${required} challenges first.`
+              : "This role has no challenges yet."}
           </p>
-          <Button asChild className="mt-6 h-11 px-5 text-sm">
-            <Link href={`/jobs/${job.slug}/challenges`}>See the challenges</Link>
-          </Button>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {required
+              ? `Applications here carry a verified score that covers every skill the role asks for. ${required - remaining} of ${required} done so far.`
+              : "Applications open once the company's challenges are ready. Check back soon."}
+          </p>
+          {required > 0 && (
+            <Button asChild className="mt-6 h-11 px-5 text-sm">
+              <Link href={`/jobs/${job.slug}/challenges`}>
+                {remaining === required
+                  ? "Start the challenges"
+                  : "Continue the challenges"}
+              </Link>
+            </Button>
+          )}
         </div>
       ) : (
         <>

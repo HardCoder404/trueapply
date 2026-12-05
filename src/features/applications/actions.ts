@@ -79,9 +79,13 @@ export async function applyToJob(
 
   if (await getApplication(job.id, seeker.id)) redirect("/seeker/applications");
 
-  const { score, challenges } = await jobSkillScore(job.id, seeker.id);
-  if (!challenges.length) {
-    return { message: "Complete at least one challenge for this role before applying." };
+  const { score, complete, remaining } = await jobSkillScore(job.id, seeker.id);
+  if (!complete) {
+    return {
+      message: remaining
+        ? `Finish the ${remaining} challenge${remaining === 1 ? "" : "s"} left for this role before applying.`
+        : "This role has no challenges yet, so it cannot take applications.",
+    };
   }
 
   const parsed = applySchema.safeParse({ note: text(formData, "note") });
