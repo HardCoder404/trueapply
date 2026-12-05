@@ -31,7 +31,11 @@ function AuthButtons() {
         </Button>
       </Show>
       <Show when="signed-in">
-        <Button asChild variant="ghost" className="h-11 px-4 text-sm md:h-10">
+        <Button
+          asChild
+          variant="ghost"
+          className="hidden h-11 px-4 text-sm min-[360px]:inline-flex md:h-10"
+        >
           <Link href="/dashboard">Dashboard</Link>
         </Button>
         <UserButton />
@@ -69,6 +73,15 @@ function MobileMenu() {
               className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-secondary sm:hidden"
             >
               Log In
+            </Link>
+          </Show>
+          {/* The header drops its Dashboard button on the narrowest phones. */}
+          <Show when="signed-in">
+            <Link
+              href="/dashboard"
+              className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-secondary min-[360px]:hidden"
+            >
+              Dashboard
             </Link>
           </Show>
         </Suspense>
