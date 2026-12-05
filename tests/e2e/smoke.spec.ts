@@ -44,7 +44,11 @@ test.describe("signed out", () => {
 
   test("job board, search and a role", async ({ page }) => {
     await expectPage(page, "/jobs", ["Scored For Realness", "Senior Frontend Engineer"]);
-    await expectPage(page, "/jobs?q=react&remote=1", ["1 open role"]);
+    // Counts change as roles are posted; the search must still find this one.
+    await expectPage(page, "/jobs?q=react&remote=1", [
+      "open role",
+      "Senior Frontend Engineer",
+    ]);
     await expectPage(page, `/jobs/${slug}`, ["Reality Score", "Take the challenges"]);
   });
 
