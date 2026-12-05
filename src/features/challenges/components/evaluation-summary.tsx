@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { EvaluationBreakdown } from "@/db/schema";
 
 const dimensions: Array<{ key: keyof EvaluationBreakdown; label: string; max: number }> =
@@ -14,6 +15,7 @@ export function EvaluationSummary({
   codeScore,
   authorship,
   aiAllowed = false,
+  endedEarly = false,
   feedback,
   breakdown,
 }: {
@@ -21,33 +23,55 @@ export function EvaluationSummary({
   codeScore?: number | null;
   authorship?: number | null;
   aiAllowed?: boolean;
+  endedEarly?: boolean;
   feedback: string;
   breakdown: EvaluationBreakdown;
 }) {
   // Submissions graded before the defence round existed only have one number.
   const verified = codeScore != null && authorship != null;
+  const weight = verified ? authorshipWeight(authorship) : 100;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-      <div className="ink-panel flex flex-col items-start justify-center rounded-3xl p-6 sm:p-7 lg:w-60">
-        <span className="inline-flex h-7 items-center rounded-full bg-white/10 px-3 text-xs font-semibold">
-          {verified ? "Verified score" : "Skill score"}
-        </span>
-        <span className="mt-4 text-6xl font-bold tracking-tight tabular-nums">
-          <span className="text-gradient">{score}</span>
-        </span>
-        <span className="mt-1 text-sm text-white/60">out of 100</span>
+    <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+      <div className="ink-panel flex flex-col rounded-3xl p-6 sm:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-white/80">
+            {verified ? "Verified score" : "Skill score"}
+          </span>
+          {endedEarly && (
+            <span className="inline-flex h-6 items-center rounded-full bg-red-500/20 px-2.5 text-xs font-semibold text-red-300">
+              Ended early
+            </span>
+          )}
+        </div>
+        <p className="mt-3 flex items-baseline gap-1.5">
+          <span className="text-gradient text-7xl font-bold tracking-tight tabular-nums">
+            {score}
+          </span>
+          <span className="text-lg text-white/50">/100</span>
+        </p>
+
         {verified && (
-          <dl className="mt-5 grid w-full grid-cols-2 gap-3 border-t border-white/10 pt-4">
-            <div>
-              <dt className="text-xs text-white/60">Code score</dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{codeScore}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-white/60">Authorship</dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{authorship}</dd>
-            </div>
-          </dl>
+          <>
+            <dl className="mt-6 mb-5 space-y-4 border-t border-white/10 pt-5">
+              <Meter label="Code score" value={codeScore} />
+              <Meter label="Authorship" value={authorship} />
+            </dl>
+            <p className="mt-auto rounded-2xl bg-white/[0.06] px-4 py-3 text-sm leading-relaxed text-white/70">
+              {endedEarly ? (
+                <>
+                  The test ended for leaving, so it ranks at{" "}
+                  <strong className="text-white">0</strong>.
+                </>
+              ) : (
+                <>
+                  Code score <strong className="text-white">{codeScore}</strong> counted
+                  at <strong className="text-white">{weight}%</strong> ={" "}
+                  <strong className="text-white">{score}</strong>
+                </>
+              )}
+            </p>
+          </>
         )}
       </div>
 
@@ -77,22 +101,69 @@ export function EvaluationSummary({
           })}
         </ul>
 
-        {verified && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {aiAllowed
-              ? "The rubric scores the review: the defects caught in the AI draft and how they were fixed. AI tools were allowed, so authorship comes from the explain-your-code round alone."
-              : "The rubric scores the code. Authorship is how sure the platform is that the candidate wrote and understands it, from how the attempt went and the explain-your-code round."}{" "}
-            The verified score is the code score scaled by that confidence, and it is the
-            number that ranks.
-          </p>
-        )}
-
         <p className="text-[15px] leading-relaxed">{feedback}</p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div
+          className={cn(
+            "grid gap-4",
+            breakdown.strengths.length > 0 &&
+              breakdown.gaps.length > 0 &&
+              "sm:grid-cols-2",
+          )}
+        >
           <Notes title="What worked" tone="success" items={breakdown.strengths} />
           <Notes title="What to tighten" tone="warning" items={breakdown.gaps} />
         </div>
+      </div>
+
+      {verified && (
+        <dl className="grid gap-x-8 gap-y-3 rounded-2xl border border-border bg-card p-5 text-xs leading-relaxed text-muted-foreground sm:grid-cols-3 lg:col-span-2">
+          <div>
+            <dt className="font-semibold text-foreground">Code score</dt>
+            <dd>
+              {aiAllowed
+                ? "The rubric, applied to the review: defects caught in the AI draft and how they were fixed."
+                : "The rubric. Quality, edge cases and readability count only once some of the task works."}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-foreground">Authorship</dt>
+            <dd>
+              {aiAllowed
+                ? "AI tools were allowed, so it comes from the explain-your-code round alone."
+                : "40% how the attempt went (pastes, warnings, how the code grew), 60% the explain-your-code round."}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-foreground">Verified score</dt>
+            <dd>
+              The code score counts in full at authorship 85 or more and at 30% with none.
+              A test ended for leaving ranks at zero.
+            </dd>
+          </div>
+        </dl>
+      )}
+    </div>
+  );
+}
+
+// The share of the code score that counts, from verifiedScore in authorship.ts.
+function authorshipWeight(authorship: number) {
+  return Math.round((0.3 + 0.7 * Math.min(1, authorship / 85)) * 100);
+}
+
+function Meter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between text-sm">
+        <dt className="text-white/60">{label}</dt>
+        <dd className="font-semibold tabular-nums">
+          {value}
+          <span className="font-normal text-white/40">/100</span>
+        </dd>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+        <div className="h-full rounded-full bg-brand" style={{ width: `${value}%` }} />
       </div>
     </div>
   );

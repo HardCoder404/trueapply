@@ -186,6 +186,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                             codeScore={submission.codeScore}
                             authorship={submission.authorship}
                             aiAllowed={submission.challenge.mode === "ai_allowed"}
+                            endedEarly={submission.proctoring?.endedForLeaving ?? false}
                             feedback={submission.feedback ?? ""}
                             breakdown={submission.breakdown}
                           />

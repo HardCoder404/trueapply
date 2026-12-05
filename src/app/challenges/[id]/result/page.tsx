@@ -69,8 +69,8 @@ async function ChallengeResult({
           <p className="mt-4 flex max-w-2xl gap-2.5 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             Your test ended early because you left it {proctorStrikeLimit} times. Your
-            code was graded as it stood, and {challenge.job.company.name} can see why it
-            ended.
+            code was graded as it stood so you can see the feedback, but the attempt ranks
+            at zero, and {challenge.job.company.name} can see why it ended.
           </p>
         )}
       </div>
@@ -83,6 +83,7 @@ async function ChallengeResult({
           codeScore={submission.codeScore}
           authorship={submission.authorship}
           aiAllowed={aiAllowed}
+          endedEarly={submission.proctoring?.endedForLeaving ?? false}
           feedback={submission.feedback ?? ""}
           breakdown={submission.breakdown}
         />
