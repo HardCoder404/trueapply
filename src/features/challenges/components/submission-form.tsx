@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 import { recordSnapshot, submitChallenge, type SubmissionState } from "../actions";
 import { runCode, runnable, runTranscript, type RunResult } from "../runner";
 import { challengeLanguageLabels, type ChallengeLanguage } from "../schemas";
-import { ChallengeTimer } from "./challenge-timer";
+import { ChallengeTimer, TimerPill } from "./challenge-timer";
 
 const CodeEditor = dynamic(() => import("./code-editor").then((m) => m.CodeEditor), {
   ssr: false,
@@ -278,8 +278,12 @@ export function SubmissionForm({
       ref={formRef}
       onReset={keepTyped()}
       action={submitWithSignals}
-      className="flex min-h-0 flex-col lg:h-full"
+      className="relative flex min-h-0 flex-col lg:h-full"
     >
+      <TimerPill
+        endsAt={endsAt}
+        className="absolute bottom-[-0.375rem] left-0 z-10 hidden -translate-x-[calc(50%+0.5rem)] lg:flex"
+      />
       <input type="hidden" name="challengeId" value={challengeId} />
       <input type="hidden" name="runOutput" value={result ? runTranscript(result) : ""} />
       {timeUp && <input type="hidden" name="timeUp" value="1" />}
@@ -294,7 +298,7 @@ export function SubmissionForm({
               {fileName(language, starterCode)}
             </span>
             <span
-              className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-white"
+              className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-white lg:hidden"
               title="Time left. The clock keeps running if you leave the page; at 0:00 your code is submitted."
             >
               <Clock className="size-3.5 text-white/60" aria-hidden />
@@ -526,7 +530,7 @@ export function SubmissionForm({
         <div
           className={cn(
             bar,
-            "h-7 shrink-0 justify-between border-t bg-[#151821] text-[11.5px]",
+            "h-7 shrink-0 justify-between border-t bg-[#151821] text-[11.5px] lg:pl-24",
           )}
         >
           <span className="flex min-w-0 items-center gap-3">
