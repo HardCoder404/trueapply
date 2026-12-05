@@ -1,5 +1,7 @@
 import { completeJson } from "@/lib/ai/groq";
 import type { ChallengeMode } from "@/lib/constants";
+import type { ChallengeBrief } from "@/db/schema";
+import { briefText } from "./brief";
 
 import { defenseQuestionCount } from "./authorship";
 import { defenseGrading, defenseQuestions } from "./schemas";
@@ -32,6 +34,7 @@ Respond with JSON only:
 type ChallengeContext = {
   title: string;
   description: string;
+  brief?: ChallengeBrief | null;
   skill: string;
   language: string | null;
   mode?: ChallengeMode;
@@ -48,7 +51,7 @@ export async function generateDefenseQuestions({
     system: questionPrompt,
     user: [
       `Task: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
-      `Brief:\n${challenge.description.slice(0, 3000)}`,
+      `Brief:\n${briefText(challenge).slice(0, 4000)}`,
       `Submission:\n${code.slice(0, 12000)}`,
       ...(challenge.mode === "ai_allowed"
         ? [
@@ -77,7 +80,7 @@ export async function gradeDefense({
     system: gradingPrompt,
     user: [
       `Task: ${challenge.title} (skill: ${challenge.skill})`,
-      `Brief:\n${challenge.description.slice(0, 3000)}`,
+      `Brief:\n${briefText(challenge).slice(0, 4000)}`,
       `Submission:\n${code.slice(0, 12000)}`,
       ...questions.map(
         (question, index) =>

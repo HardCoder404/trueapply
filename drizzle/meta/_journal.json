@@ -141,6 +141,13 @@
       "when": 1796461952263,
       "tag": "0019_company_about",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796484034032,
+      "tag": "0020_challenge_brief",
+      "breakpoints": true
     }
   ]
 }

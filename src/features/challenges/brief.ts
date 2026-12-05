@@ -1,0 +1,73 @@
+import { z } from "zod";
+
+import type { ChallengeBrief } from "@/db/schema";
+
+// The shape the challenge writer returns for the full task. Coding tasks
+// carry at least one worked example; written ones may have none.
+// Writers sometimes send an example's data as JSON rather than as text.
+// Either way the candidate reads it as text, so lay it out as JSON.
+const sample = z.preprocess(
+  (value) => (typeof value === "string" ? value : JSON.stringify(value, null, 2)),
+  z.string().min(1).max(2000),
+);
+
+export const challengeBriefSchema = z.object({
+  context: z.string().min(40).max(1500),
+  task: z.string().min(40).max(1500),
+  requirements: z.array(z.string().min(5).max(400)).min(2).max(10),
+  examples: z
+    .array(
+      z.object({
+        input: sample,
+        output: sample,
+        explanation: z
+          .string()
+          .max(600)
+          .nullish()
+          .transform((value) => value || null),
+      }),
+    )
+    .max(4),
+  constraints: z.array(z.string().min(3).max(400)).max(8),
+  deliverable: z.string().min(10).max(500),
+}) satisfies z.ZodType<ChallengeBrief>;
+
+// What every writer prompt asks for under "details".
+export const briefInstructions = `"details" is the full task laid out the way a coding platform presents a problem, so a candidate can start without guessing:
+  - "context": the situation in 2 to 4 sentences: the product, who uses the code, and what is wrong or missing today.
+  - "task": exactly what to change or write, naming the functions, files or queries involved.
+  - "requirements": 3 to 6 precise, testable statements of the behaviour expected after the change, including edge cases. Describe what must be true of the result, never how to get there: no hints at the technique, the fix or the query shape.
+  - "examples": for coding tasks 2 or 3 worked examples with concrete "input" (a call, a request, rows, or a sequence of steps) and the exact "output" or result expected, plus a one-line "explanation" of why that output is right, or null. For written or design tasks, an empty array.
+  - "constraints": assumptions and limits (what may be changed, data sizes, what is out of scope, which libraries are available). Can be empty.
+  - "deliverable": one sentence on what to hand in.`;
+
+export const briefJsonShape = `"details":{"context":"","task":"","requirements":["",""],"examples":[{"input":"","output":"","explanation":null}],"constraints":[""],"deliverable":""}`;
+
+// The whole task as plain text, for the grader and the question writer.
+export function briefText(challenge: {
+  description: string;
+  brief?: ChallengeBrief | null;
+}) {
+  const brief = challenge.brief;
+  if (!brief) return challenge.description;
+  const lines = [
+    brief.context,
+    `Task: ${brief.task}`,
+    `Requirements:\n${brief.requirements.map((item) => `- ${item}`).join("\n")}`,
+  ];
+  if (brief.examples.length)
+    lines.push(
+      `Examples:\n${brief.examples
+        .map(
+          (example, index) =>
+            `${index + 1}. Input: ${example.input}\n   Output: ${example.output}${example.explanation ? `\n   Why: ${example.explanation}` : ""}`,
+        )
+        .join("\n")}`,
+    );
+  if (brief.constraints.length)
+    lines.push(
+      `Constraints:\n${brief.constraints.map((item) => `- ${item}`).join("\n")}`,
+    );
+  lines.push(`Hand in: ${brief.deliverable}`);
+  return lines.join("\n\n");
+}

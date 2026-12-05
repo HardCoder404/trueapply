@@ -218,6 +218,7 @@ export const challenges = pgTable(
     language: text("language"),
     starterCode: text("starter_code"),
     rubric: jsonb("rubric").$type<string[]>().default([]).notNull(),
+    brief: jsonb("brief").$type<ChallengeBrief>(),
     position: smallint("position").default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     custom: boolean("custom").default(false).notNull(),
@@ -270,6 +271,20 @@ export type Defense = {
   integrity: IntegritySignals | null;
   score: number | null;
   summary: string | null;
+  // Set when time ran out and the last autosave was graded without the
+  // candidate there: the questions wait until they come back for them.
+  deferred?: "time_up";
+};
+
+// The full task as a candidate reads it, the way a coding platform lays a
+// problem out. `description` keeps the one-paragraph summary for lists.
+export type ChallengeBrief = {
+  context: string;
+  task: string;
+  requirements: string[];
+  examples: { input: string; output: string; explanation: string | null }[];
+  constraints: string[];
+  deliverable: string;
 };
 
 export const submissions = pgTable(

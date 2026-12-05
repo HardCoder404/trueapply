@@ -1,6 +1,8 @@
 import type { EvaluationBreakdown } from "@/db/schema";
 import { completeJson } from "@/lib/ai/groq";
 import type { ChallengeMode } from "@/lib/constants";
+import type { ChallengeBrief } from "@/db/schema";
+import { briefText } from "./brief";
 
 import { evaluation } from "./schemas";
 
@@ -23,6 +25,7 @@ type SubmissionToGrade = {
   challenge: {
     title: string;
     description: string;
+    brief?: ChallengeBrief | null;
     skill: string;
     rubric: string[];
     language: string | null;
@@ -49,7 +52,7 @@ export async function evaluateSubmission({
     system: evaluatorPrompt,
     user: [
       `Challenge: ${challenge.title} (skill: ${challenge.skill}${challenge.language ? `, language: ${challenge.language}` : ""})`,
-      `Brief:\n${challenge.description}`,
+      `Brief:\n${briefText(challenge)}`,
       `Rubric:\n${challenge.rubric.map((item) => `- ${item}`).join("\n")}`,
       challenge.starterCode
         ? `Starter code the candidate was given:\n${challenge.starterCode}`
