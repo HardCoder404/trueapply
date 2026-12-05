@@ -136,6 +136,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
                   key={challenge.id}
                   index={index}
                   challenge={challenge}
+                  company={job.company.name}
                   submission={submission}
                   minutesLeft={
                     submission?.status === "started"

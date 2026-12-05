@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { startChallenge } from "../actions";
+import { runnable } from "../runner";
 import { challengeLanguageLabels, type ChallengeLanguage } from "../schemas";
 import type { Challenge, Submission } from "../types";
+import { StartDialog } from "./start-dialog";
 
 export const submissionStatusCopy = {
   started: "In progress",
@@ -78,8 +79,10 @@ export function ChallengeCard({
   submission,
   index,
   minutesLeft,
+  company,
 }: {
   challenge: Challenge;
+  company: string;
   submission?: Submission;
   index: number;
   // Minutes left on a started attempt, worked out on the server.
@@ -152,12 +155,21 @@ export function ChallengeCard({
             <a href={submissionHref(challenge.id, submission.status)}>{step.label}</a>
           </Button>
         ) : (
-          <form action={startChallenge}>
-            <input type="hidden" name="challengeId" value={challenge.id} />
-            <Button type="submit" className="h-10 w-full px-5 text-sm sm:w-auto">
-              {step.label}
-            </Button>
-          </form>
+          <StartDialog
+            challengeId={challenge.id}
+            title={challenge.title}
+            minutes={challenge.timeLimitMinutes}
+            language={
+              challenge.language
+                ? (challengeLanguageLabels[challenge.language as ChallengeLanguage] ??
+                  challenge.language)
+                : null
+            }
+            runnable={runnable(challenge.language)}
+            aiAllowed={challenge.mode === "ai_allowed"}
+            live={challenge.liveForUserId !== null}
+            company={company}
+          />
         )}
       </div>
     </article>

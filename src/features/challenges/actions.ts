@@ -151,6 +151,8 @@ export async function startChallenge(formData: FormData) {
     return;
 
   const existing = await getSubmission(challenge.id, account.id);
+  // A new attempt starts only once the rules were read and agreed to.
+  if (!existing && text(formData, "agreed") !== "1") return;
   if (!existing) {
     await getDb()
       .insert(submissions)

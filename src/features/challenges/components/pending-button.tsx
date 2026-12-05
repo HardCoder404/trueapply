@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button";
 export function PendingButton({
   children,
   pendingText,
+  disabled = false,
 }: {
   children: React.ReactNode;
   pendingText: string;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="h-11 px-5 text-sm">
+    <Button type="submit" disabled={pending || disabled} className="h-11 px-5 text-sm">
       {pending ? pendingText : children}
     </Button>
   );
