@@ -35,13 +35,35 @@ export const challengeBriefSchema = z.object({
 // What every writer prompt asks for under "details".
 export const briefInstructions = `"details" is the full task laid out the way a coding platform presents a problem, so a candidate can start without guessing:
   - "context": the situation in 2 to 4 sentences: the product, who uses the code, and what is wrong or missing today.
-  - "task": exactly what to change or write, naming the functions, files or queries involved.
+  - "task": exactly what to change or write, naming the functions, files, tables or output columns involved. Say what the result must contain, never the expression, join or code that produces it.
   - "requirements": 3 to 6 precise, testable statements of the behaviour expected after the change, including edge cases. Describe what must be true of the result, never how to get there: no hints at the technique, the fix or the query shape.
-  - "examples": for coding tasks 2 or 3 worked examples with concrete "input" (a call, a request, rows, or a sequence of steps) and the exact "output" or result expected, plus a one-line "explanation" of why that output is right, or null. For written or design tasks, an empty array.
+  - "examples": for coding tasks 2 or 3 worked examples with concrete "input" (a call, a request, rows, or a sequence of steps) and the exact "output" or result expected, plus a one-line "explanation" of why that output is right, or null. The input is only the data going in: for SQL, the CREATE TABLE and INSERT statements for the sample rows and nothing else; for code, the call or request. Never put the solution, or any part of it, in an example. If the result depends on the current time, start each SQL input with a line "-- Assume now() = 'YYYY-MM-DD HH:MM'". Lay table outputs out as plain aligned text. For written or design tasks, an empty array.
   - "constraints": assumptions and limits (what may be changed, data sizes, what is out of scope, which libraries are available). Can be empty.
-  - "deliverable": one sentence on what to hand in.`;
+  - "deliverable": one sentence on what to hand in.
+"reference_solution": for SQL tasks, the complete query that solves the task, written against the tables in the examples. The candidate never sees it; it is run on the example data to work out each expected output. It returns exactly the columns the task names, in that order. For other languages null.`;
 
-export const briefJsonShape = `"details":{"context":"","task":"","requirements":["",""],"examples":[{"input":"","output":"","explanation":null}],"constraints":[""],"deliverable":""}`;
+export const briefJsonShape = `"details":{"context":"","task":"","requirements":["",""],"examples":[{"input":"","output":"","explanation":null}],"constraints":[""],"deliverable":""},"reference_solution":null`;
+
+// True when an example gives the answer away: for SQL, a query in the
+// sample data instead of only the tables and rows.
+function leaks(example: { input: string }, language: string | null) {
+  if (language !== "sql") return false;
+  return /\bselect\b/i.test(example.input.replace(/insert\s+into[\s\S]*?;/gi, ""));
+}
+
+export const leaksAnswer = (brief: ChallengeBrief, language: string | null) =>
+  brief.examples.some((example) => leaks(example, language));
+
+// The brief with any example that gives the answer away left out.
+export function safeBrief(
+  brief: ChallengeBrief,
+  language: string | null,
+): ChallengeBrief {
+  return {
+    ...brief,
+    examples: brief.examples.filter((example) => !leaks(example, language)),
+  };
+}
 
 // The whole task as plain text, for the grader and the question writer.
 export function briefText(challenge: {

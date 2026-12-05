@@ -2,6 +2,7 @@ import { completeJson, GroqUnavailableError } from "@/lib/ai/groq";
 import { liveRoundMinutes } from "@/lib/constants";
 
 import { briefInstructions, briefJsonShape } from "./brief";
+import { settleBrief } from "./sql-examples";
 import { generatedAiReview, generatedChallenges, generatedLive } from "./schemas";
 
 const generatorPrompt = `You design short, role-specific work samples for a hiring platform. Not LeetCode puzzles: tasks that resemble the first week on the job.
@@ -92,7 +93,7 @@ export async function generateAiReviewChallenge(job: JobForGeneration) {
   return {
     title: task.title,
     description: task.brief,
-    brief: task.details,
+    brief: await settleBrief(task.details, task.language, task.reference_solution),
     skill: jobSkill(job, task.skill),
     type: task.type,
     difficulty: task.difficulty,
@@ -122,7 +123,7 @@ export async function generateLiveChallenge(job: JobForGeneration, seenTitles: s
   return {
     title: task.title,
     description: task.brief,
-    brief: task.details,
+    brief: await settleBrief(task.details, task.language, task.reference_solution),
     skill: jobSkill(job, task.skill),
     type: task.type,
     difficulty: task.difficulty,
@@ -142,17 +143,23 @@ export async function generateChallenges(job: JobForGeneration) {
     timeoutMs: 90_000,
   });
 
-  return result.challenges.map((challenge, position) => ({
-    title: challenge.title,
-    description: challenge.brief,
-    brief: challenge.details,
-    skill: jobSkill(job, challenge.skill),
-    type: challenge.type,
-    difficulty: challenge.difficulty,
-    timeLimitMinutes: challenge.time_limit_minutes,
-    language: challenge.language,
-    starterCode: challenge.starter_code,
-    rubric: challenge.rubric,
-    position,
-  }));
+  return Promise.all(
+    result.challenges.map(async (challenge, position) => ({
+      title: challenge.title,
+      description: challenge.brief,
+      brief: await settleBrief(
+        challenge.details,
+        challenge.language,
+        challenge.reference_solution,
+      ),
+      skill: jobSkill(job, challenge.skill),
+      type: challenge.type,
+      difficulty: challenge.difficulty,
+      timeLimitMinutes: challenge.time_limit_minutes,
+      language: challenge.language,
+      starterCode: challenge.starter_code,
+      rubric: challenge.rubric,
+      position,
+    })),
+  );
 }

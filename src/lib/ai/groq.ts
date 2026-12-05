@@ -46,6 +46,11 @@ export async function completeJson<T>({
     });
 
     if (response.status === 429 || response.status >= 500) continue;
+    // 400 is mostly the model failing its own JSON mode: try the other one.
+    if (response.status === 400) {
+      problem = "Groq responded 400";
+      continue;
+    }
     if (!response.ok) throw new GroqUnavailableError(`Groq responded ${response.status}`);
 
     const payload = (await response.json()) as {

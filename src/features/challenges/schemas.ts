@@ -26,6 +26,7 @@ export const generatedChallenges = z.object({
         language: z.enum(challengeLanguages).nullable(),
         brief: z.string().min(40).max(600),
         details: challengeBriefSchema,
+        reference_solution: z.string().max(6000).nullish(),
         starter_code: z.string().max(4000).nullable(),
         rubric: z.array(z.string().min(3).max(200)).min(2).max(6),
       }),
@@ -42,6 +43,7 @@ const generatedTask = {
   language: z.enum(challengeLanguages),
   brief: z.string().min(40).max(600),
   details: challengeBriefSchema,
+  reference_solution: z.string().max(6000).nullish(),
   starter_code: z.string().min(40).max(5000),
   rubric: z.array(z.string().min(3).max(200)).min(2).max(6),
 };
