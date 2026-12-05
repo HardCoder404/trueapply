@@ -12,24 +12,37 @@ function clerkFrontendApi() {
 
 const clerkApi = clerkFrontendApi();
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${clerkApi} https://challenges.cloudflare.com https://*.protect.clerk.com`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://img.clerk.com",
-  "font-src 'self' data:",
-  `connect-src 'self' ${clerkApi} https://*.protect.clerk.com:* https://clerk-telemetry.com${isDev ? " ws: wss:" : ""}`,
-  "worker-src 'self' blob:",
-  `frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com`,
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+// The code runner on the challenge page compiles and evaluates candidate
+// code in a worker (JavaScript), and loads Python and Postgres as
+// WebAssembly; Python comes from the jsdelivr CDN. Only that page gets
+// those allowances.
+const runnerCdn = "https://cdn.jsdelivr.net";
+
+function contentSecurityPolicy({ runner = false } = {}) {
+  const evals = runner
+    ? ` 'unsafe-eval' 'wasm-unsafe-eval' ${runnerCdn}`
+    : isDev
+      ? " 'unsafe-eval'"
+      : "";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${evals} ${clerkApi} https://challenges.cloudflare.com https://*.protect.clerk.com`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://img.clerk.com",
+    "font-src 'self' data:",
+    `connect-src 'self' ${clerkApi} https://*.protect.clerk.com:* https://clerk-telemetry.com${runner ? ` ${runnerCdn}` : ""}${isDev ? " ws: wss:" : ""}`,
+    "worker-src 'self' blob:",
+    `frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com`,
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy() },
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
@@ -65,7 +78,7 @@ const htmlLimitedBots =
 
 const nextConfig: NextConfig = {
   htmlLimitedBots,
-  serverExternalPackages: ["@huggingface/transformers", "undici"],
+  serverExternalPackages: ["@huggingface/transformers", "undici", "@electric-sql/pglite"],
   // onnxruntime-node picks its native binary at runtime, which file tracing
   // cannot see; ship the Linux x64 one plus the warmed model files to Vercel.
   outputFileTracingIncludes: {
@@ -91,6 +104,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       ...privateRoutes.map((source) => ({ source, headers: privateRouteHeaders })),
+      // Later rules win for the same header, so this replaces the policy on
+      // the challenge page only.
+      {
+        source: "/challenges/:id",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy({ runner: true }),
+          },
+        ],
+      },
     ];
   },
 };

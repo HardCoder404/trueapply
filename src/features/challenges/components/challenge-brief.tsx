@@ -44,7 +44,7 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 const code =
-  "mt-1 overflow-x-auto rounded-lg bg-card px-3 py-2 font-mono text-[13px] leading-relaxed whitespace-pre-wrap ring-1 ring-border";
+  "mt-1 overflow-x-auto rounded-lg bg-card px-3 py-2 font-mono text-[12.5px] leading-relaxed whitespace-pre ring-1 ring-border";
 
 // The task laid out like a problem on a coding platform: the situation, the
 // change asked for, what must hold afterwards, worked examples, the limits

@@ -27,6 +27,7 @@ import { DefenseForm } from "@/features/challenges/components/defense-form";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
 import { getChallenge, getSubmission, lastSnapshot } from "@/features/challenges/queries";
+import { sqlSetup } from "@/features/challenges/runner/sql-setup";
 import { cn } from "@/lib/utils";
 
 const difficultyTone: Record<string, string> = {
@@ -79,8 +80,11 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
   const aiAllowed = challenge.mode === "ai_allowed";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
-      <article className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col">
+    // On a laptop the workspace fills the window below the header and the
+    // page itself does not scroll: the brief scrolls on the left, the editor
+    // and console fill the right.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:h-[calc(100dvh-9rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <article className="rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)] lg:flex lg:min-h-0 lg:flex-col">
         <header className="border-b border-border p-5 sm:p-6">
           <Link
             href={`/jobs/${challenge.job.slug}/challenges`}
@@ -139,10 +143,12 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
       <SubmissionForm
         challengeId={challenge.id}
         language={challenge.language}
+        starterCode={challenge.starterCode ?? ""}
         initialCode={draft?.code ?? challenge.starterCode ?? ""}
         restored={draft !== null && draft.code !== (challenge.starterCode ?? "")}
         allowPaste={aiAllowed}
         endsAt={new Date(endsAt).toISOString()}
+        sqlSetup={challenge.language === "sql" ? sqlSetup(challenge) : null}
       />
     </div>
   );

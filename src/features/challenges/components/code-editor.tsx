@@ -2,8 +2,10 @@
 
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { EditorView } from "@codemirror/view";
+import { PostgreSQL, sql } from "@codemirror/lang-sql";
+import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
+import { Prec } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import CodeMirror from "@uiw/react-codemirror";
 import { useMemo } from "react";
@@ -14,61 +16,82 @@ type CodeEditorProps = {
   onChange: (value: string) => void;
   onPasteBlocked: () => void;
   allowPaste?: boolean;
+  readOnly?: boolean;
+  // Cmd/Ctrl+Enter. Pass stable callbacks: a new one rebuilds the editor.
+  onRun?: () => void;
+  onCursor?: (position: { line: number; column: number }) => void;
 };
 
+// A dark editor in the colours people know from their own IDE.
 const theme = EditorView.theme(
   {
     "&": {
-      backgroundColor: "transparent",
-      fontSize: "13px",
-      minHeight: "max(26rem, calc(100dvh - 19rem))",
+      height: "100%",
+      backgroundColor: "#0f1117",
+      color: "#d4d7de",
+      fontSize: "13.5px",
     },
     ".cm-scroller": {
       fontFamily: "var(--font-mono)",
-      lineHeight: "1.6",
-      padding: "0.75rem 0",
+      lineHeight: "1.65",
+      padding: "0.5rem 0",
     },
-    ".cm-content": { caretColor: "var(--foreground)" },
+    ".cm-content": { caretColor: "#e6e6e6" },
     ".cm-gutters": {
-      backgroundColor: "transparent",
-      color: "color-mix(in oklch, var(--foreground) 35%, transparent)",
+      backgroundColor: "#0f1117",
+      color: "#4b5263",
       border: "none",
       paddingLeft: "0.5rem",
     },
-    ".cm-activeLine, .cm-activeLineGutter": {
-      backgroundColor: "color-mix(in oklch, var(--foreground) 5%, transparent)",
-    },
-    ".cm-cursor": { borderLeftColor: "var(--foreground)" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-      backgroundColor:
-        "color-mix(in oklch, var(--foreground) 18%, transparent) !important",
+    ".cm-lineNumbers .cm-gutterElement": { minWidth: "2.25rem", paddingRight: "1rem" },
+    ".cm-activeLine": { backgroundColor: "rgb(255 255 255 / 0.04)" },
+    ".cm-activeLineGutter": { backgroundColor: "transparent", color: "#c8ccd4" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#e6e6e6", borderLeftWidth: "2px" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+      backgroundColor: "#264f78 !important",
     },
     ".cm-matchingBracket": {
-      outline: "1px solid color-mix(in oklch, var(--foreground) 50%, transparent)",
+      backgroundColor: "rgb(255 255 255 / 0.1)",
+      outline: "1px solid rgb(255 255 255 / 0.25)",
     },
+    ".cm-selectionMatch": { backgroundColor: "rgb(255 255 255 / 0.08)" },
     "&.cm-focused": { outline: "none" },
   },
   { dark: true },
 );
 
-const dim = (amount: string) =>
-  `color-mix(in oklch, var(--foreground) ${amount}, transparent)`;
-
-const monochrome = syntaxHighlighting(
+const colours = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], fontWeight: "600" },
     {
-      tag: [tags.definition(tags.variableName), tags.function(tags.variableName)],
-      fontWeight: "600",
+      tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword, tags.modifier],
+      color: "#c678dd",
     },
-    { tag: [tags.typeName, tags.className], fontStyle: "italic" },
-    { tag: [tags.string, tags.special(tags.string)], color: dim("70%") },
-    { tag: [tags.number, tags.bool, tags.null], color: dim("80%") },
-    { tag: tags.comment, color: dim("45%"), fontStyle: "italic" },
-    { tag: [tags.punctuation, tags.operator, tags.bracket], color: dim("60%") },
-    { tag: tags.propertyName, color: dim("85%") },
+    {
+      tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+      color: "#61afef",
+    },
+    { tag: [tags.definition(tags.variableName)], color: "#e5c07b" },
+    { tag: [tags.typeName, tags.className, tags.namespace], color: "#e5c07b" },
+    { tag: [tags.string, tags.special(tags.string), tags.regexp], color: "#98c379" },
+    { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "#d19a66" },
+    {
+      tag: [tags.comment, tags.lineComment, tags.blockComment],
+      color: "#6a7282",
+      fontStyle: "italic",
+    },
+    { tag: [tags.propertyName, tags.attributeName], color: "#e06c75" },
+    { tag: [tags.operator, tags.derefOperator], color: "#56b6c2" },
+    { tag: [tags.tagName], color: "#e06c75" },
+    { tag: [tags.punctuation, tags.bracket], color: "#abb2bf" },
+    { tag: [tags.self, tags.standard(tags.variableName)], color: "#e06c75" },
   ]),
 );
+
+function languageSupport(language: string) {
+  if (language === "python") return python();
+  if (language === "sql") return sql({ dialect: PostgreSQL, upperCaseKeywords: false });
+  return javascript({ jsx: true, typescript: language === "typescript" });
+}
 
 export function CodeEditor({
   value,
@@ -76,12 +99,11 @@ export function CodeEditor({
   onChange,
   onPasteBlocked,
   allowPaste = false,
+  readOnly = false,
+  onRun,
+  onCursor,
 }: CodeEditorProps) {
   const extensions = useMemo(() => {
-    const lang =
-      language === "python"
-        ? python()
-        : javascript({ jsx: true, typescript: language === "typescript" });
     const blockPaste = EditorView.domEventHandlers({
       paste: (event) => {
         event.preventDefault();
@@ -94,14 +116,33 @@ export function CodeEditor({
         return true;
       },
     });
+    const runKey = Prec.highest(
+      keymap.of([
+        {
+          key: "Mod-Enter",
+          run: () => {
+            onRun?.();
+            return true;
+          },
+        },
+      ]),
+    );
+    const cursor = EditorView.updateListener.of((update) => {
+      if (!update.selectionSet && !update.docChanged) return;
+      const head = update.state.selection.main.head;
+      const line = update.state.doc.lineAt(head);
+      onCursor?.({ line: line.number, column: head - line.from + 1 });
+    });
     return [
-      lang,
+      languageSupport(language),
+      indentUnit.of(language === "python" ? "    " : "  "),
       theme,
-      monochrome,
+      colours,
+      runKey,
+      cursor,
       ...(allowPaste ? [] : [blockPaste]),
-      EditorView.lineWrapping,
     ];
-  }, [language, onPasteBlocked, allowPaste]);
+  }, [language, onPasteBlocked, allowPaste, onRun, onCursor]);
 
   return (
     <CodeMirror
@@ -109,11 +150,17 @@ export function CodeEditor({
       onChange={onChange}
       extensions={extensions}
       theme="none"
+      height="100%"
+      editable={!readOnly}
+      readOnly={readOnly}
+      className="h-full"
       basicSetup={{
         foldGutter: false,
         highlightActiveLine: true,
+        highlightActiveLineGutter: true,
         autocompletion: false,
         defaultKeymap: true,
+        tabSize: language === "python" ? 4 : 2,
       }}
       aria-label="Your solution"
     />
