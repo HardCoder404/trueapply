@@ -35,6 +35,7 @@ import {
 } from "@/features/challenges/expiry";
 import { CodeView } from "@/features/challenges/components/code-view";
 import { DefenseForm } from "@/features/challenges/components/defense-form";
+import { NoCopy } from "@/features/challenges/components/no-copy";
 import { PendingButton } from "@/features/challenges/components/pending-button";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
@@ -142,11 +143,13 @@ async function TakeChallenge({ params }: Pick<TakeChallengePageProps, "params">)
               words.
             </p>
           )}
-          <ChallengeBriefView
-            brief={challenge.brief}
-            description={challenge.description}
-            rubric={challenge.rubric}
-          />
+          <NoCopy enabled={!aiAllowed}>
+            <ChallengeBriefView
+              brief={challenge.brief}
+              description={challenge.description}
+              rubric={challenge.rubric}
+            />
+          </NoCopy>
         </div>
       </article>
 
@@ -191,7 +194,7 @@ function DefenseRound({
   return (
     // The same workspace as the challenge: the code on the left, the round
     // on the right, and no page scroll on a laptop.
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-6rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+    <NoCopy className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-6rem-1px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="flex min-h-0 flex-col gap-4">
         <CodeView
           code={submission.code ?? ""}
@@ -332,7 +335,7 @@ function DefenseRound({
           )}
         </div>
       </section>
-    </div>
+    </NoCopy>
   );
 }
 
