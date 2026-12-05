@@ -28,11 +28,12 @@ function postedLabel(date: Date) {
 }
 
 // The way into the role. It opens the role's page, where the summary and
-// the challenges are, never the application itself. Outlined at rest; on
+// the challenges are. It says "View role", not "Apply", because applying
+// starts with the challenges on that page. Outlined at rest; on
 // hover the brand colour fills it, a sheen crosses it and an arrow slides
 // in. The filled version is for the featured card. Motion is left out for
 // people who ask their system for less of it.
-function ApplyButton({
+function ViewButton({
   href,
   label,
   filled,
@@ -62,7 +63,7 @@ function ApplyButton({
         aria-hidden
         className="absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/apply:opacity-100 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/apply:translate-x-[350%]"
       />
-      <span className="relative">Apply Now</span>
+      <span className="relative">View role</span>
       <ArrowRight
         aria-hidden
         className="relative -ml-6 size-4 opacity-0 transition-[margin,opacity] duration-300 group-hover/apply:ml-0 group-hover/apply:opacity-100 group-focus-visible/apply:ml-0 group-focus-visible/apply:opacity-100"
@@ -291,9 +292,9 @@ export function JobCard({
         {applied ? (
           <AppliedStatus ink={ink} />
         ) : (
-          <ApplyButton
+          <ViewButton
             href={`/jobs/${job.slug}`}
-            label={`Apply to ${job.title} at ${job.company.name}`}
+            label={`View ${job.title} at ${job.company.name}`}
             filled={featured || ink}
           />
         )}
