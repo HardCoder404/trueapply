@@ -9,11 +9,9 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { jobs } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
-import { createChallengesForJob } from "@/features/challenges/actions";
-import { listJobChallenges } from "@/features/challenges/queries";
+import { ensureChallenges } from "@/features/challenges/ensure";
 import { indexJobById, removeJobIndex } from "@/features/coach/index-jobs";
 import { revalidateJobCache } from "./cache";
-import { GroqUnavailableError } from "@/lib/ai/groq";
 import { lakhsToInr, slugify } from "@/lib/format";
 
 import { companyHistory, countRecentJobs, getCompanyJob } from "./queries";
@@ -37,21 +35,6 @@ async function recruiterCompany() {
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
-}
-
-async function ensureChallenges(job: {
-  id: string;
-  title: string;
-  description: string;
-  skills: string[];
-}) {
-  if ((await listJobChallenges(job.id)).length) return;
-  try {
-    await createChallengesForJob(job);
-  } catch (error) {
-    if (!(error instanceof GroqUnavailableError || error instanceof SyntaxError))
-      throw error;
-  }
 }
 
 async function syncIndex(jobId: string, open: boolean) {
@@ -128,12 +111,11 @@ export async function saveJob(
     ...draft,
     slug: existing?.slug ?? `${slugify(data.title)}-${id.slice(0, 6)}`,
     companyId: company.id,
-    status: publish ? ("open" as const) : (existing?.status ?? ("draft" as const)),
+    // Opened below, once the role has its challenges.
+    status: existing?.status ?? ("draft" as const),
     realityScore: scored?.score ?? existing?.realityScore ?? null,
     realityBreakdown: scored?.breakdown ?? existing?.realityBreakdown ?? null,
-    publishedAt: publish
-      ? (existing?.publishedAt ?? new Date())
-      : (existing?.publishedAt ?? null),
+    publishedAt: existing?.publishedAt ?? null,
   };
 
   if (existing) {
@@ -142,17 +124,34 @@ export async function saveJob(
     await db.insert(jobs).values({ id, ...values });
   }
 
-  if (publish) await ensureChallenges({ id, ...draft });
-  await syncIndex(id, values.status === "open");
+  let open = values.status === "open";
+  let notice = "";
+  if (publish) {
+    if (await ensureChallenges({ id, ...draft })) {
+      open = true;
+      await db
+        .update(jobs)
+        .set({ status: "open", publishedAt: values.publishedAt ?? new Date() })
+        .where(eq(jobs.id, id));
+    } else if (!open) {
+      notice = "?notice=publish-failed";
+    }
+  }
+  await syncIndex(id, open);
 
   revalidateJobPaths(values.slug);
-  redirect(`/recruiter/jobs/${id}`);
+  redirect(`/recruiter/jobs/${id}${notice}`);
 }
 
 export async function publishJob(formData: FormData) {
   const company = await recruiterCompany();
   const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
   if (!company || !job || job.status === "archived") return;
+
+  // No challenges, no way to apply: the role stays as it is until the
+  // writer can produce them.
+  if (!(await ensureChallenges(job)))
+    redirect(`/recruiter/jobs/${job.id}?notice=publish-failed`);
 
   const scored = await scoreJob(job, await companyHistory(company.id, company.verified));
   await getDb()
@@ -165,7 +164,6 @@ export async function publishJob(formData: FormData) {
     })
     .where(eq(jobs.id, job.id));
 
-  await ensureChallenges(job);
   await syncIndex(job.id, true);
 
   revalidateJobPaths(job.slug);

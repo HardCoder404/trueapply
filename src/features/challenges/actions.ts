@@ -13,6 +13,7 @@ import { getCompanyJob } from "@/features/jobs/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 
 import { generateDefenseQuestions } from "./defense";
+import { writerUnavailable } from "./ensure";
 import { evaluateSubmission } from "./evaluator";
 import { generateAiReviewChallenge, generateChallenges } from "./generator";
 import {
@@ -60,19 +61,6 @@ async function seekerAccount() {
   return account?.role === "seeker" ? account : null;
 }
 
-export async function createChallengesForJob(job: {
-  id: string;
-  title: string;
-  description: string;
-  skills: string[];
-}) {
-  const generated = await generateChallenges(job);
-  await getDb()
-    .insert(challenges)
-    .values(generated.map((challenge) => ({ ...challenge, jobId: job.id })));
-  return generated.length;
-}
-
 // What regenerating replaces: the generated set. Briefs the company wrote and
 // live rounds already sent to a candidate stay.
 function generatedForJob(jobId: string) {
@@ -90,13 +78,29 @@ export async function regenerateChallenges(formData: FormData) {
   const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
   if (!job || job.status === "archived") return;
 
-  const db = getDb();
-  if ((await countJobSubmissions(job.id)) > 0) {
-    await db.update(challenges).set({ active: false }).where(generatedForJob(job.id));
-  } else {
-    await db.delete(challenges).where(generatedForJob(job.id));
+  // Write the new set first: if the writer is down, the old set stays and
+  // the role keeps something to apply with.
+  let generated: Awaited<ReturnType<typeof generateChallenges>>;
+  try {
+    generated = await generateChallenges(job);
+  } catch (error) {
+    if (!writerUnavailable(error)) throw error;
+    redirect(`/recruiter/jobs/${job.id}?notice=regenerate-failed`);
   }
-  await createChallengesForJob(job);
+  if (!generated.length) redirect(`/recruiter/jobs/${job.id}?notice=regenerate-failed`);
+
+  const db = getDb();
+  const insert = db
+    .insert(challenges)
+    .values(generated.map((challenge) => ({ ...challenge, jobId: job.id })));
+  if ((await countJobSubmissions(job.id)) > 0) {
+    await db.batch([
+      db.update(challenges).set({ active: false }).where(generatedForJob(job.id)),
+      insert,
+    ]);
+  } else {
+    await db.batch([db.delete(challenges).where(generatedForJob(job.id)), insert]);
+  }
 
   revalidatePath(`/recruiter/jobs/${job.id}`);
   revalidatePath(`/jobs/${job.slug}/challenges`);

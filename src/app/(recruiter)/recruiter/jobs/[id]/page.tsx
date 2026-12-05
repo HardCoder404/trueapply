@@ -45,13 +45,25 @@ export const metadata: Metadata = {
 
 type ManageJobPageProps = PageProps<"/recruiter/jobs/[id]">;
 
-async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
+// Set by the publish and regenerate actions when the challenge writer is down.
+const notices: Record<string, string> = {
+  "publish-failed":
+    "Not published yet. The challenge writer is busy, and a role needs its challenges before anyone can apply. Your changes are saved, so publish again in a minute.",
+  "regenerate-failed":
+    "The challenge writer is busy, so the current challenges stay as they are. Try again in a minute.",
+};
+
+async function ManageJob({
+  params,
+  searchParams,
+}: Pick<ManageJobPageProps, "params" | "searchParams">) {
   await connection();
   const account = await requireRole("recruiter");
   const job = account.company
     ? await getCompanyJob((await params).id, account.company.id)
     : null;
   if (!job) notFound();
+  const notice = notices[String((await searchParams).notice ?? "")];
 
   const [challenges, [{ total: submissionCount }], [{ total: applicantCount }]] =
     await getDb().batch([
@@ -63,6 +75,15 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
   return (
     <div className="space-y-8">
       <BackLink href="/recruiter/jobs">All roles</BackLink>
+
+      {notice && (
+        <p
+          role="status"
+          className="max-w-3xl rounded-2xl bg-warning px-4 py-3 text-sm text-warning-foreground"
+        >
+          {notice}
+        </p>
+      )}
 
       <div className="max-w-3xl">
         <div className="flex flex-wrap items-center gap-2">
@@ -298,10 +319,10 @@ async function ManageJob({ params }: Pick<ManageJobPageProps, "params">) {
   );
 }
 
-export default function ManageJobPage({ params }: ManageJobPageProps) {
+export default function ManageJobPage({ params, searchParams }: ManageJobPageProps) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
-      <ManageJob params={params} />
+      <ManageJob params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
