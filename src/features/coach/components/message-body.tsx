@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const linkPattern =
-  /\[([^\]]+)\]\((\/[^\s)]+|https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
+  /\[([^\]]+)\]\((\/[^\s)]+|https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])/g;
 
 const linkClass = "font-medium text-primary underline underline-offset-4";
 
@@ -13,7 +13,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
   for (const match of text.matchAll(linkPattern)) {
     const start = match.index ?? 0;
     if (start > last) nodes.push(text.slice(last, start));
-    const [, label, href, bold, code] = match;
+    const [, label, href, bold, code, italic] = match;
     const key = `${keyPrefix}-${index++}`;
     if (label && href) {
       nodes.push(
@@ -29,6 +29,8 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
       );
     } else if (bold) {
       nodes.push(<strong key={key}>{bold}</strong>);
+    } else if (italic) {
+      nodes.push(<em key={key}>{italic}</em>);
     } else if (code) {
       nodes.push(
         <code

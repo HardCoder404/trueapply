@@ -62,10 +62,19 @@ export async function POST(request: Request) {
   const userId = account.id;
   const finalConversationId = conversationId;
 
+  let stopped = false;
   const stream = new ReadableStream({
     async start(controller) {
-      const emit = (event: CoachEvent | { t: "done"; conversationId: string }) =>
-        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      // The reader may press Stop. The run still finishes and is saved, so the
+      // answer is there when the conversation is opened again.
+      const emit = (event: CoachEvent | { t: "done"; conversationId: string }) => {
+        if (stopped) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        } catch {
+          stopped = true;
+        }
+      };
       try {
         const result = await runCoach(userId, history, emit);
         const content =
@@ -89,8 +98,11 @@ export async function POST(request: Request) {
         console.error("Coach run failed", error);
         emit({ t: "error", v: "The coach hit a problem. Try again in a moment." });
       } finally {
-        controller.close();
+        if (!stopped) controller.close();
       }
+    },
+    cancel() {
+      stopped = true;
     },
   });
 

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { and, asc, count, desc, eq, gte } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { coachConversations, coachMessages } from "@/db/schema";
+import { coachConversations, coachMessages, jobs } from "@/db/schema";
 
 export const dailyMessageLimit = 40;
 
@@ -39,5 +39,14 @@ export async function countMessagesToday(userId: string) {
         gte(coachMessages.createdAt, since),
       ),
     );
+  return total;
+}
+
+// What the coach has to work with, shown beside the chat.
+export async function countOpenRoles() {
+  const [{ total }] = await getDb()
+    .select({ total: count() })
+    .from(jobs)
+    .where(eq(jobs.status, "open"));
   return total;
 }
