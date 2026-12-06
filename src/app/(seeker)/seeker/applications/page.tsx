@@ -122,12 +122,13 @@ async function Applications({
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
         <div
           aria-hidden
-          className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,1.4fr)_5rem_8rem_1rem] gap-6 border-b border-border bg-muted/40 px-6 py-3 text-xs font-semibold text-muted-foreground lg:grid"
+          className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_4.5rem_7.5rem_7.5rem_1rem] gap-6 border-b border-border bg-muted/40 px-6 py-3 text-xs font-semibold text-muted-foreground lg:grid"
         >
           <span>Role</span>
           <span>Stage</span>
           <span>Score</span>
           <span>Last update</span>
+          <span>Job post</span>
           <span />
         </div>
 
@@ -165,7 +166,7 @@ function ApplicationRow({ application }: { application: Row }) {
   return (
     <li>
       <details className="group">
-        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1.4fr)_5rem_8rem_1rem] lg:gap-6 [&::-webkit-details-marker]:hidden">
+        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_4.5rem_7.5rem_7.5rem_1rem] lg:gap-6 [&::-webkit-details-marker]:hidden">
           <div className="flex min-w-0 items-center gap-3.5">
             <CompanyMark name={job.company.name} />
             <div className="min-w-0">
@@ -205,51 +206,57 @@ function ApplicationRow({ application }: { application: Row }) {
               </span>
             )}
           </p>
+
+          <Button
+            asChild
+            variant="outline"
+            className="col-span-2 h-9 px-4 text-sm lg:col-span-1"
+          >
+            <Link href={`/jobs/${job.slug}`}>View role</Link>
+          </Button>
         </summary>
 
-        <div className="grid gap-6 border-t border-border bg-muted/30 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">
+        <div className="space-y-5 border-t border-border bg-muted/30 px-5 py-5 sm:px-6">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-xs text-muted-foreground">Applied</dt>
+              <dd className="font-medium">{formatDate(application.appliedAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Salary</dt>
+              <dd className="font-medium">
+                {formatSalaryRange(job.salaryMin, job.salaryMax)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Location</dt>
+              <dd className="font-medium">{job.remote ? "Remote" : job.location}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Job post</dt>
+              <dd className="font-medium">
+                {job.status === "open" ? "Still open" : "Closed"}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="border-t border-border pt-5">
             <p className="mb-3 text-xs font-semibold text-muted-foreground">History</p>
             <Timeline events={application.events} />
-          </div>
-          <div className="space-y-4">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              <div>
-                <dt className="text-xs text-muted-foreground">Applied</dt>
-                <dd className="font-medium">{formatDate(application.appliedAt)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Salary</dt>
-                <dd className="font-medium">
-                  {formatSalaryRange(job.salaryMin, job.salaryMax)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Location</dt>
-                <dd className="font-medium">{job.remote ? "Remote" : job.location}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Role</dt>
-                <dd className="font-medium">
-                  {job.status === "open" ? "Still open" : "Closed"}
-                </dd>
-              </div>
-            </dl>
-            {slow && (
-              <p className="text-xs leading-relaxed text-warning-foreground">
+            {slow ? (
+              <p className="mt-4 text-xs leading-relaxed text-warning-foreground">
                 No update for {waiting} days, past the {recruiterResponseWindowDays}-day
                 window. {job.company.name} is marked as a slow responder.
               </p>
+            ) : (
+              !lastReason &&
+              open && (
+                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                  When {job.company.name} moves your application, the stage and their
+                  reason show up here.
+                </p>
+              )
             )}
-            {!lastReason && open && (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                When {job.company.name} moves your application, the stage and their reason
-                show up here.
-              </p>
-            )}
-            <Button asChild variant="outline" className="h-10 w-full text-sm">
-              <Link href={`/jobs/${job.slug}`}>View the role</Link>
-            </Button>
           </div>
         </div>
       </details>
