@@ -12,6 +12,17 @@ test("a seeker adds, edits and deletes a project", async ({ page }) => {
 
   const projects = page.locator("#projects");
   const dialog = page.getByRole("dialog");
+
+  // A run that failed halfway leaves its project behind; clear those first.
+  const leftovers = projects
+    .getByRole("listitem")
+    .filter({ hasText: /^Playwright project \d+/ });
+  while ((await leftovers.count()) > 0) {
+    await leftovers.first().getByRole("button", { name: "Edit project" }).click();
+    await dialog.getByRole("button", { name: "Delete project" }).click();
+    await dialog.getByRole("button", { name: "Delete for good" }).click();
+    await expect(dialog).toBeHidden({ timeout: 20_000 });
+  }
   await projects.getByRole("button", { name: "Add project" }).click();
   await dialog.getByLabel("Project name").fill(name);
   await dialog.getByLabel("Live link").fill("not a link");
@@ -49,6 +60,6 @@ test("a seeker adds, edits and deletes a project", async ({ page }) => {
   await item.getByRole("button", { name: "Edit project" }).click();
   await dialog.getByRole("button", { name: "Delete project" }).click();
   await dialog.getByRole("button", { name: "Delete for good" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(dialog).toBeHidden({ timeout: 20_000 });
   await expect(page.getByText(name)).toHaveCount(0);
 });

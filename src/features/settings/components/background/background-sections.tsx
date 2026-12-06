@@ -36,7 +36,10 @@ import { OrgLogo } from "./org-logo";
 const note =
   "Added by the person and not checked by TrueApply, unlike skill scores, which come from graded challenges.";
 
-export function SelfReported() {
+// The note opens below the tag, to the left or, for a tag at the right edge
+// of its row, to the right. Hidden, it takes no room at all, so it never
+// widens the page.
+export function SelfReported({ align = "start" }: { align?: "start" | "end" }) {
   return (
     <span className="group/tag relative inline-flex">
       <span
@@ -49,7 +52,10 @@ export function SelfReported() {
       </span>
       <span
         aria-hidden
-        className="pointer-events-none invisible absolute top-full left-0 z-20 mt-2 w-60 rounded-xl bg-ink px-3 py-2 text-xs leading-relaxed font-medium text-white opacity-0 shadow-soft transition-opacity group-focus-within/tag:visible group-focus-within/tag:opacity-100 group-hover/tag:visible group-hover/tag:opacity-100"
+        className={cn(
+          "pointer-events-none absolute top-full z-20 mt-2 hidden w-60 rounded-xl bg-ink px-3 py-2 text-xs leading-relaxed font-medium text-white shadow-soft group-focus-within/tag:block group-hover/tag:block",
+          align === "end" ? "right-0" : "left-0",
+        )}
       >
         {note}
       </span>
