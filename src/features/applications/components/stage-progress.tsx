@@ -74,7 +74,7 @@ export function StageProgress({
                 "relative z-10 grid size-5 place-items-center rounded-full text-[10px] font-bold",
                 done && !stopped && "bg-success-foreground text-white",
                 done && stopped && "bg-muted-foreground/50 text-white",
-                current && "bg-card ring-2 ring-primary",
+                current && "bg-card ring-2 ring-success-foreground",
                 halted && "bg-destructive text-white",
                 !done && !current && !halted && "border-2 border-border bg-card",
               )}
@@ -84,7 +84,7 @@ export function StageProgress({
               ) : halted ? (
                 <X className="size-3" strokeWidth={3} />
               ) : current ? (
-                <span className="size-2 animate-pulse rounded-full bg-primary" />
+                <span className="size-2 animate-pulse rounded-full bg-success-foreground" />
               ) : null}
             </span>
             <span
