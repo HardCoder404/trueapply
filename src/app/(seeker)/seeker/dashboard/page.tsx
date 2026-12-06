@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
 
-import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { SeekerOverview } from "@/features/analytics/components/seeker-overview";
@@ -14,6 +13,7 @@ import { requireRole } from "@/features/auth/queries";
 import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { countPendingInvites } from "@/features/talent/queries";
+import { SeekerOverviewSkeleton } from "@/features/analytics/components/seeker-overview-skeleton";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -65,7 +65,7 @@ async function SeekerDashboard() {
 
 export default function SeekerDashboardPage() {
   return (
-    <Suspense fallback={<OverviewSkeleton />}>
+    <Suspense fallback={<SeekerOverviewSkeleton />}>
       <SeekerDashboard />
     </Suspense>
   );

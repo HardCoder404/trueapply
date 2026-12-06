@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { NumberInput } from "@/components/forms/number-input";
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { ApplicantsSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { VerifiedTick } from "@/components/layout/verified-tick";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
@@ -305,7 +305,7 @@ async function Applicants({ params, searchParams }: ApplicantsPageProps) {
 
 export default function ApplicantsPage(props: ApplicantsPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<ApplicantsSkeleton />}>
       <Applicants {...props} />
     </Suspense>
   );

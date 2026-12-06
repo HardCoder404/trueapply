@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { CandidateSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/features/auth/queries";
 import { AiTag } from "@/features/challenges/components/ai-tag";
@@ -204,7 +204,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
 
 export default function CandidatePage(props: CandidatePageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<CandidateSkeleton />}>
       <Candidate {...props} />
     </Suspense>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { CompanyJobsSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
@@ -131,7 +131,7 @@ export default function RecruiterJobsPage() {
         }
       />
 
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<CompanyJobsSkeleton />}>
         <CompanyJobs />
       </Suspense>
     </div>

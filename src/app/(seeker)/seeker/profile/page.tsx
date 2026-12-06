@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
 import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { SeekerProfileView } from "@/features/settings/components/seeker-profile-view";
 import { coverUrl } from "@/features/settings/cover";
+import { SeekerProfileSkeleton } from "@/features/settings/components/seeker-profile-skeleton";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -53,7 +53,7 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
 
 export default function SeekerProfilePage({ searchParams }: ProfilePageProps) {
   return (
-    <Suspense fallback={<OverviewSkeleton />}>
+    <Suspense fallback={<SeekerProfileSkeleton />}>
       <Profile searchParams={searchParams} />
     </Suspense>
   );

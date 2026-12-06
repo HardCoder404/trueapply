@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { TalentSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { CandidateCard } from "@/features/talent/components/candidate-card";
@@ -90,7 +90,7 @@ export default function TalentPage({ searchParams }: TalentPageProps) {
         }
         description="Everyone here passed a graded challenge. You see scores, level and what they want next. Their name appears only when they accept your invitation."
       />
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<TalentSkeleton />}>
         <Talent searchParams={searchParams} />
       </Suspense>
     </div>

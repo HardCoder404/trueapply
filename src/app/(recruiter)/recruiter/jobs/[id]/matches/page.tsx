@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { MatchesSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
@@ -190,7 +190,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
 
 export default function MatchesPage({ params }: MatchesPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<MatchesSkeleton />}>
       <Matches params={params} />
     </Suspense>
   );

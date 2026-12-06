@@ -6,10 +6,10 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ApplyForm } from "@/features/applications/components/apply-form";
+import { ApplySkeleton } from "@/features/applications/components/apply-skeleton";
 import { StageBadge } from "@/features/applications/components/stage-badge";
 import { getApplication, jobSkillScore } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
@@ -157,7 +157,7 @@ async function Apply({ params }: Pick<ApplyPageProps, "params">) {
 
 export default function ApplyPage({ params }: ApplyPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<ApplySkeleton />}>
       <Apply params={params} />
     </Suspense>
   );

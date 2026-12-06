@@ -6,7 +6,7 @@ import { Suspense } from "react";
 
 import { BarList } from "@/components/charts/bar-list";
 import { Stat } from "@/components/charts/stat";
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { AnalyticsSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Button } from "@/components/ui/button";
 import { recruiterAnalytics } from "@/features/analytics/queries";
 import { stageLabels } from "@/features/applications/components/stage-badge";
@@ -187,7 +187,7 @@ export default function AnalyticsPage() {
         }
         description="Measured from what happened to real applicants, not from what anyone reported."
       />
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<AnalyticsSkeleton />}>
         <Analytics />
       </Suspense>
     </div>

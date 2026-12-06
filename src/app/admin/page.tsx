@@ -6,11 +6,13 @@ import { Suspense } from "react";
 import { Eyebrow, PageHeader, SectionHeader } from "@/components/layout/page-header";
 import { BarList } from "@/components/charts/bar-list";
 import { Stat } from "@/components/charts/stat";
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { BarListSkeleton, StatCardSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Badge } from "@/components/ui/badge";
+import { Bone, Line, Loading } from "@/components/ui/skeleton";
 import { isAdmin, platformStats } from "@/features/analytics/queries";
 import { requireAccount } from "@/features/auth/queries";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -184,6 +186,59 @@ async function Admin() {
   );
 }
 
+const panel = "rounded-3xl border border-border bg-card shadow-soft";
+
+// Totals, the two Reality Score panels, then health and cron runs.
+function AdminSkeleton() {
+  return (
+    <Loading className="space-y-10">
+      <div>
+        <Bone className="h-7 w-16" />
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((stat) => (
+            <StatCardSkeleton key={stat} />
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {["w-44", "w-56"].map((width) => (
+          <div key={width} className={cn(panel, "p-5 sm:p-6")}>
+            <Bone className={cn("h-7", width)} />
+            <div className="mt-5">
+              <BarListSkeleton rows={1} />
+            </div>
+            <Line size="xs" box="mt-4" className="w-full" />
+            <Line size="xs" className="w-2/3" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {[6, 3].map((rows, list) => (
+          <div key={list} className={cn(panel, "overflow-hidden")}>
+            <div className="border-b border-border p-5 sm:p-6">
+              <Bone className="h-7 w-28" />
+            </div>
+            <ul className="divide-y divide-border">
+              {Array.from({ length: rows }, (_, row) => (
+                <li
+                  key={row}
+                  className="flex items-center justify-between gap-4 p-4 sm:px-6"
+                >
+                  <div>
+                    <Line className="w-32" />
+                    <Line size="xs" className="w-44" />
+                  </div>
+                  <Bone className="h-7 w-11" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Loading>
+  );
+}
+
 export default function AdminPage() {
   return (
     <div className="space-y-8">
@@ -196,7 +251,7 @@ export default function AdminPage() {
         }
         description="Live totals, whether the Reality Score predicts recruiter behaviour, and the health of every dependency."
       />
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<AdminSkeleton />}>
         <Admin />
       </Suspense>
     </div>

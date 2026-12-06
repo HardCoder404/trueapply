@@ -3,13 +3,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SeekerInsights } from "@/features/analytics/components/seeker-insights";
 import { skillInsights } from "@/features/analytics/insights";
 import { seekerInsights } from "@/features/analytics/queries";
 import { requireRole } from "@/features/auth/queries";
+import { SeekerInsightsSkeleton } from "@/features/analytics/components/seeker-insights-skeleton";
 
 export const metadata: Metadata = {
   title: "Insights",
@@ -55,7 +55,7 @@ export default function InsightsPage() {
           proven yet, and how far your applications get.
         </p>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<SeekerInsightsSkeleton />}>
         <Insights />
       </Suspense>
     </div>

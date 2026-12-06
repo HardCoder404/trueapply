@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { BackLink } from "@/components/layout/page-header";
 import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerSettingsView } from "@/features/settings/components/seeker-settings-view";
+import { SeekerSettingsSkeleton } from "@/features/settings/components/seeker-settings-skeleton";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -45,7 +45,7 @@ export default function SeekerSettingsPage() {
           says is edited on your profile.
         </p>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<SeekerSettingsSkeleton />}>
         <Settings />
       </Suspense>
     </div>

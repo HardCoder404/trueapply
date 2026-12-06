@@ -30,6 +30,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCachedJob } from "@/features/jobs/cache";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
+import {
+  ActionsSkeleton,
+  JobSkeleton,
+} from "@/features/jobs/components/job-page-skeleton";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { verdictFor, verdictLabels } from "@/features/jobs/reality-score";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
@@ -199,30 +203,8 @@ async function JobActions({ job }: { job: JobWithCompany }) {
   );
 }
 
-function ActionsFallback() {
-  return (
-    <div aria-hidden className="motion-safe:animate-pulse">
-      <div className="h-11 w-full rounded-full bg-muted lg:w-48" />
-      <div className="mt-2 h-3 w-40 rounded-full bg-muted" />
-    </div>
-  );
-}
-
 const panel =
   "rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.12)]";
-
-function JobSkeleton() {
-  return (
-    <div aria-hidden className="space-y-6 motion-safe:animate-pulse">
-      <div className="h-4 w-64 rounded bg-muted" />
-      <div className={cn(panel, "h-72")} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className={cn(panel, "h-96")} />
-        <div className={cn(panel, "h-96")} />
-      </div>
-    </div>
-  );
-}
 
 export default function JobPage({ params }: JobPageProps) {
   return (
@@ -356,7 +338,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
           </div>
 
           <div className="flex shrink-0 flex-col lg:items-end lg:text-right">
-            <Suspense fallback={<ActionsFallback />}>
+            <Suspense fallback={<ActionsSkeleton />}>
               <JobActions job={job} />
             </Suspense>
           </div>

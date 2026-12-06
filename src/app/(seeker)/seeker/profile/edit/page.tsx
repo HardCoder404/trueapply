@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { BackLink } from "@/components/layout/page-header";
 import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerProfileForm } from "@/features/settings/components/seeker-profile-form";
 import { dialCodes } from "@/features/settings/dial-codes";
 import { savedKey } from "@/lib/saved-key";
+import { SeekerProfileFormSkeleton } from "@/features/settings/components/seeker-profile-form-skeleton";
 
 export const metadata: Metadata = {
   title: "Edit profile",
@@ -44,7 +44,7 @@ export default function EditProfilePage() {
           which the blue tick needs. Saving takes you back to your profile.
         </p>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<SeekerProfileFormSkeleton />}>
         <EditProfile />
       </Suspense>
     </div>

@@ -5,8 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
+import { ChallengeResultSkeleton } from "@/features/challenges/components/challenge-result-skeleton";
 import { LeaveFullscreen } from "@/features/challenges/proctor/leave-fullscreen";
 import { proctorStrikeLimit } from "@/features/challenges/proctoring";
 import { Button } from "@/components/ui/button";
@@ -168,7 +168,7 @@ async function ChallengeResult({
 
 export default function ResultPage({ params, searchParams }: ResultPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<ChallengeResultSkeleton />}>
       <ChallengeResult params={params} searchParams={searchParams} />
     </Suspense>
   );

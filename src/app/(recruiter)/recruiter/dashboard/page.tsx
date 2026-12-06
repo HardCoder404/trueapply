@@ -11,7 +11,7 @@ import { SegmentedBar } from "@/components/charts/segmented-bar";
 import { StatBand } from "@/components/charts/stat-band";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { CompletionRing } from "@/components/layout/completion-ring";
-import { OverviewSkeleton } from "@/components/layout/dashboard-skeleton";
+import { RecruiterOverviewSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { VerifiedTick } from "@/components/layout/verified-tick";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -475,7 +475,7 @@ async function RecruiterDashboard() {
 
 export default function RecruiterDashboardPage() {
   return (
-    <Suspense fallback={<OverviewSkeleton />}>
+    <Suspense fallback={<RecruiterOverviewSkeleton />}>
       <RecruiterDashboard />
     </Suspense>
   );

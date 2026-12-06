@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { NewBriefSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { requireRole } from "@/features/auth/queries";
 import { getCompanyJob } from "@/features/jobs/queries";
 import { BriefForm } from "@/features/talent/components/brief-form";
@@ -47,7 +47,7 @@ async function NewBrief({ params }: Pick<NewBriefPageProps, "params">) {
 export default function NewBriefPage({ params }: NewBriefPageProps) {
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<NewBriefSkeleton />}>
         <NewBrief params={params} />
       </Suspense>
     </div>

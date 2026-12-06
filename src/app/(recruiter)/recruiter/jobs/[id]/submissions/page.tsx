@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { SubmissionsSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { VerifiedTick } from "@/components/layout/verified-tick";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
@@ -303,7 +303,7 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
 
 export default function SubmissionsPage({ params }: SubmissionsPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<SubmissionsSkeleton />}>
       <Submissions params={params} />
     </Suspense>
   );

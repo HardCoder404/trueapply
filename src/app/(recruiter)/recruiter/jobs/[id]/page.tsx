@@ -13,7 +13,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { ManageJobSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db";
@@ -321,7 +321,7 @@ async function ManageJob({
 
 export default function ManageJobPage({ params, searchParams }: ManageJobPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<ManageJobSkeleton />}>
       <ManageJob params={params} searchParams={searchParams} />
     </Suspense>
   );

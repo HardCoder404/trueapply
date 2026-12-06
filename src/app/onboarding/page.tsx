@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { WaveArt } from "@/components/decor/wave-art";
 import { Wordmark } from "@/components/layout/wordmark";
 import { OnboardingForm } from "@/features/auth/components/onboarding-form";
+import { OnboardingSkeleton } from "@/features/auth/components/onboarding-skeleton";
 import { dashboardPath, getCurrentUser } from "@/features/auth/queries";
 import { userRoles, type UserRole } from "@/lib/constants";
 
@@ -42,18 +43,6 @@ async function OnboardingFormForUser() {
   );
 }
 
-function FormSkeleton() {
-  return (
-    <div aria-hidden className="space-y-3 motion-safe:animate-pulse">
-      <div className="h-4 w-40 rounded bg-muted" />
-      <div className="grid grid-cols-2 gap-2">
-        <div className="h-14 rounded-2xl bg-muted" />
-        <div className="h-14 rounded-2xl bg-muted" />
-      </div>
-    </div>
-  );
-}
-
 export default function OnboardingPage() {
   return (
     <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
@@ -79,7 +68,7 @@ export default function OnboardingPage() {
         </p>
 
         <div className="mt-10 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-          <Suspense fallback={<FormSkeleton />}>
+          <Suspense fallback={<OnboardingSkeleton />}>
             <OnboardingFormForUser />
           </Suspense>
         </div>

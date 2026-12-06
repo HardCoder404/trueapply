@@ -3,12 +3,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { InviteCard } from "@/features/talent/components/invite-card";
 import { listSeekerInvites } from "@/features/talent/queries";
+import { InvitesSkeleton } from "@/features/talent/components/invites-skeleton";
 
 export const metadata: Metadata = {
   title: "Interview invitations",
@@ -61,7 +61,7 @@ export default function SeekerInvitesPage() {
           straight to the interview stage.
         </p>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<InvitesSkeleton />}>
         <Invites />
       </Suspense>
     </div>

@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { accountPhoto } from "@/features/auth/photo";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { getCachedPortfolio } from "@/features/challenges/cache";
+import { PortfolioSkeleton } from "@/features/portfolio/components/portfolio-skeleton";
 import { PortfolioBento } from "@/features/portfolio/components/portfolio-view";
 import { currentJob, totalExperienceMonths } from "@/features/settings/background";
 import { coverUrl } from "@/features/settings/cover";
@@ -81,7 +81,7 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
 
 export default function PortfolioPage({ params }: PortfolioPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<PortfolioSkeleton />}>
       <Portfolio params={params} />
     </Suspense>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { RecruiterSettingsSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { requireRole } from "@/features/auth/queries";
 import { RecruiterSettingsForm } from "@/features/settings/components/recruiter-settings-form";
 
@@ -33,7 +33,7 @@ export default function RecruiterSettingsPage() {
         description="Shown on every role you post. Email and password live in your account menu."
       />
       <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-8">
-        <Suspense fallback={<DashboardSkeleton />}>
+        <Suspense fallback={<RecruiterSettingsSkeleton />}>
           <Settings />
         </Suspense>
       </div>

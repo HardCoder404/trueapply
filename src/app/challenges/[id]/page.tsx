@@ -14,7 +14,6 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import type { Defense } from "@/db/schema";
 import { requireRole } from "@/features/auth/queries";
@@ -41,6 +40,7 @@ import { proctored } from "@/features/challenges/proctoring";
 import { PendingButton } from "@/features/challenges/components/pending-button";
 import { PrepareDefenseButton } from "@/features/challenges/components/prepare-defense-button";
 import { SubmissionForm } from "@/features/challenges/components/submission-form";
+import { TakeChallengeSkeleton } from "@/features/challenges/components/take-challenge-skeleton";
 import { getChallenge, getSubmission, lastSnapshot } from "@/features/challenges/queries";
 import { sqlSetup } from "@/features/challenges/runner/sql-setup";
 import { cn } from "@/lib/utils";
@@ -505,7 +505,7 @@ function PendingRound({
 
 export default function TakeChallengePage({ params }: TakeChallengePageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<TakeChallengeSkeleton />}>
       <TakeChallenge params={params} />
     </Suspense>
   );

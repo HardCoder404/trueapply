@@ -51,8 +51,8 @@ function band(score: number) {
   return { label: "Early", color: "var(--chart-step-1)" };
 }
 
-const tile = "relative overflow-hidden rounded-3xl p-6";
-const cardTile = cn(tile, "border border-border bg-card shadow-soft");
+export const tile = "relative overflow-hidden rounded-3xl p-6";
+export const cardTile = cn(tile, "border border-border bg-card shadow-soft");
 const softGradient = "bg-[linear-gradient(135deg,#dbe4ff,#e9dbff_55%,#ffd9ee)]";
 
 function Label({ icon: Icon, children }: { icon?: typeof Target; children: ReactNode }) {

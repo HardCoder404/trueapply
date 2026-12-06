@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { VerifiedTick } from "@/components/layout/verified-tick";
+import { CvSkeleton } from "@/features/portfolio/components/cv-skeleton";
 import type { SeekerProfile } from "@/features/auth/types";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { Button } from "@/components/ui/button";
@@ -298,7 +298,7 @@ async function CvBackground({
 
 export default function CvPage({ params }: CvPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<CvSkeleton />}>
       <Cv params={params} />
     </Suspense>
   );

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LiveRefresh } from "@/features/applications/components/live-refresh";
@@ -20,6 +19,7 @@ import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { recruiterResponseWindowDays, type ApplicationStage } from "@/lib/constants";
 import { daysSince, formatDate, formatSalaryRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ApplicationsSkeleton } from "@/features/applications/components/applications-skeleton";
 
 export const metadata: Metadata = {
   title: "Your applications",
@@ -288,7 +288,7 @@ export default function ApplicationsPage({
           Updates land here live, with the reason the company gave. No black holes.
         </p>
       </div>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<ApplicationsSkeleton />}>
         <Applications searchParams={searchParams} />
       </Suspense>
     </div>

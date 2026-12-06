@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { appliedJobIds } from "@/features/applications/applied";
+import { JobBoardSkeleton } from "@/features/jobs/components/job-board-skeleton";
 import { JobCard } from "@/features/jobs/components/job-card";
 import { JobFiltersForm } from "@/features/jobs/components/job-filters";
 import { getCachedBoard } from "@/features/jobs/cache";
@@ -111,20 +112,6 @@ function PageLink({
   );
 }
 
-function ResultsSkeleton() {
-  return (
-    <div aria-hidden className="motion-safe:animate-pulse">
-      <div className="mx-auto h-16 max-w-4xl rounded-full bg-muted" />
-      <div className="mt-12 h-3 w-24 rounded-full bg-muted" />
-      <div className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-96 rounded-3xl border border-border bg-card" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function JobsPage({ searchParams }: JobsPageProps) {
   return (
     <>
@@ -138,7 +125,7 @@ export default function JobsPage({ searchParams }: JobsPageProps) {
         </p>
       </div>
 
-      <Suspense fallback={<ResultsSkeleton />}>
+      <Suspense fallback={<JobBoardSkeleton />}>
         <JobResults searchParams={searchParams} />
       </Suspense>
     </>

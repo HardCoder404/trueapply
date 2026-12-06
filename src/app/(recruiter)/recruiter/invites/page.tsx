@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
+import { RecruiterInvitesSkeleton } from "@/app/(recruiter)/recruiter/skeletons";
 import { VerifiedTick } from "@/components/layout/verified-tick";
 import { isVerifiedPerson } from "@/features/auth/verified";
 import { Badge } from "@/components/ui/badge";
@@ -168,7 +168,7 @@ export default function RecruiterInvitesPage() {
           </Button>
         }
       />
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<RecruiterInvitesSkeleton />}>
         <Invites />
       </Suspense>
     </div>

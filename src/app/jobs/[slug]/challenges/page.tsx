@@ -14,12 +14,12 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Button } from "@/components/ui/button";
 import { StageBadge } from "@/features/applications/components/stage-badge";
 import { getApplication, jobSkillScore } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { ChallengeCard } from "@/features/challenges/components/challenge-card";
+import { JobChallengesSkeleton } from "@/features/challenges/components/job-challenges-skeleton";
 import { minutesLeft } from "@/features/challenges/expiry";
 import { submissionsForJob } from "@/features/challenges/queries";
 import { getOpenJobBySlug } from "@/features/jobs/queries";
@@ -226,7 +226,7 @@ async function JobChallenges({ params }: Pick<ChallengesPageProps, "params">) {
 
 export default function ChallengesPage({ params }: ChallengesPageProps) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
+    <Suspense fallback={<JobChallengesSkeleton />}>
       <JobChallenges params={params} />
     </Suspense>
   );
