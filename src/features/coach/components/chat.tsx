@@ -418,20 +418,16 @@ export function Chat({
   );
 }
 
-// Robot from Microsoft's Fluent Emoji set (MIT, licence in public/coach).
+// The picture has a white background, so the circle is white too and the
+// robot fills it edge to edge.
 function CoachAvatar({ size = 32 }: { size?: number }) {
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full bg-accent ring-1 ring-border"
+      className="shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-border"
       style={{ width: size, height: size }}
     >
-      <Image
-        src="/coach/robot.png"
-        alt=""
-        width={Math.round(size * 0.72)}
-        height={Math.round(size * 0.72)}
-      />
+      <Image src="/coach/bot.png" alt="" width={size} height={size} />
     </span>
   );
 }
