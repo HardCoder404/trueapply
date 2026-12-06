@@ -39,6 +39,8 @@ export function StageProgress({
 }) {
   const { reached, stopped } = stageReach(stage, events);
   const label = stopped ? "Not selected" : stageLabels[stage];
+  // Green is kept for the one outcome worth celebrating.
+  const won = stage === "offered";
 
   return (
     <ol
@@ -62,7 +64,9 @@ export function StageProgress({
                 "before:absolute before:top-[9px] before:right-1/2 before:h-0.5 before:w-full",
               index > 0 &&
                 (lit && !stopped
-                  ? "before:bg-success-foreground"
+                  ? won
+                    ? "before:bg-success-foreground"
+                    : "before:bg-brand"
                   : lit
                     ? "before:bg-muted-foreground/40"
                     : "before:bg-border"),
@@ -72,9 +76,11 @@ export function StageProgress({
               aria-hidden
               className={cn(
                 "relative z-10 grid size-5 place-items-center rounded-full text-[10px] font-bold",
-                done && !stopped && "bg-success-foreground text-white",
+                done &&
+                  !stopped &&
+                  (won ? "bg-success-foreground text-white" : "bg-brand text-white"),
                 done && stopped && "bg-muted-foreground/50 text-white",
-                current && "bg-card ring-2 ring-success-foreground",
+                current && "bg-card ring-2 ring-primary",
                 halted && "bg-destructive text-white",
                 !done && !current && !halted && "border-2 border-border bg-card",
               )}
@@ -84,7 +90,7 @@ export function StageProgress({
               ) : halted ? (
                 <X className="size-3" strokeWidth={3} />
               ) : current ? (
-                <span className="size-2 animate-pulse rounded-full bg-success-foreground" />
+                <span className="size-2 animate-pulse rounded-full bg-primary" />
               ) : null}
             </span>
             <span
