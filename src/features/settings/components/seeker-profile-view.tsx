@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Check,
   FileText,
+  GraduationCap,
   Hourglass,
   Laptop,
   Lock,
@@ -33,15 +34,29 @@ import type { SeekerProfile } from "@/features/auth/types";
 import type { VerificationGap } from "@/features/auth/verified";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import type { SkillScore } from "@/features/challenges/types";
+import { CompanyMark } from "@/features/jobs/components/company-mark";
 import { experienceLevelLabels, noticeSummary, workModeLabels } from "@/lib/constants";
 import { formatLakhs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import {
+  currentJob,
+  formatSpan,
+  newestFirst,
+  totalExperienceMonths,
+} from "../background";
 import { profileLinks } from "../links";
-import { gapHref, sectionFor } from "../profile-sections";
+import { gapHref, partHref } from "../profile-sections";
+import {
+  BackgroundStarters,
+  EducationSection,
+  ExperienceSection,
+  ProjectsSection,
+} from "./background/background-sections";
 import { CoverPicker } from "./cover-picker";
 
 export type SeekerProfileViewProps = {
+  userId: string;
   name: string;
   handle: string | null;
   // The person's own photo. Null falls back to their initial.
@@ -219,6 +234,7 @@ function host(url: string) {
 // on the right. Every part links to the place on the edit form where it is
 // changed.
 export function SeekerProfileView({
+  userId,
   name,
   handle,
   photo,
@@ -235,8 +251,15 @@ export function SeekerProfileView({
   const completion = seekerCompletion(profile);
   const discoverable = profile?.discoverable ?? true;
   const hasSkills = scores.length > 0 || (profile?.skills.length ?? 0) > 0;
+  const experience = profile?.experience ?? [];
+  const education = profile?.education ?? [];
+  const projects = profile?.projects ?? [];
+  const job = currentJob(experience);
+  const school = newestFirst(education)[0] ?? null;
+  const worked = totalExperienceMonths(experience);
   const facts = [
-    { icon: Building2, text: profile?.currentPosition },
+    // The current job below says this already, with the company.
+    { icon: Building2, text: job ? null : profile?.currentPosition },
     {
       icon: BriefcaseBusiness,
       text: profile?.experienceLevel && experienceLevelLabels[profile.experienceLevel],
@@ -249,6 +272,7 @@ export function SeekerProfileView({
     { label: "Verified skills", value: scores.length },
     { label: "Best score", value: scores.at(0)?.score ?? "—" },
     { label: "Challenges graded", value: graded },
+    { label: "Work experience", value: worked ? formatSpan(worked) : "—" },
   ];
   const actions = (
     <>
@@ -350,6 +374,39 @@ export function SeekerProfileView({
                   Add a headline
                 </Link>
               )}
+              {(job || school) && (
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                  {job && (
+                    <li className="flex min-w-0 items-center gap-2.5">
+                      <CompanyMark
+                        name={job.company}
+                        shape="tile"
+                        className="size-8 rounded-lg text-sm"
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{job.title}</span>
+                        <span className="block text-muted-foreground">{job.company}</span>
+                      </span>
+                    </li>
+                  )}
+                  {school && (
+                    <li className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        aria-hidden
+                        className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground"
+                      >
+                        <GraduationCap className="size-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{school.school}</span>
+                        <span className="block text-muted-foreground">
+                          {[school.degree, school.field].filter(Boolean).join(", ")}
+                        </span>
+                      </span>
+                    </li>
+                  )}
+                </ul>
+              )}
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 {facts.map(({ icon: Icon, text }) => (
                   <li key={text} className="inline-flex items-center gap-1.5">
@@ -368,6 +425,14 @@ export function SeekerProfileView({
                     </a>
                   </li>
                 ))}
+                {links.length > 0 && !profile?.githubUrl && (
+                  <li>
+                    <Link href={`${edit}#links`} className={link}>
+                      <Plus className="size-3.5" aria-hidden />
+                      Add GitHub
+                    </Link>
+                  </li>
+                )}
                 {links.length === 0 && (
                   <li>
                     <Link href={`${edit}#links`} className={link}>
@@ -406,13 +471,15 @@ export function SeekerProfileView({
                 </Button>
               </div>
 
-              <dl className="mt-6 grid grid-cols-3 border-t border-border pt-5">
+              <dl className="mt-6 grid grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4">
                 {numbers.map((number, index) => (
                   <div
                     key={number.label}
                     className={cn(
                       "flex min-w-0 flex-col-reverse justify-end px-3 sm:px-6",
                       index === 0 ? "pl-0 sm:pl-0" : "border-l border-border",
+                      // Two to a row on phones: the third starts a new row.
+                      index === 2 && "max-sm:border-l-0 max-sm:pl-0",
                     )}
                   >
                     <dt className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
@@ -501,7 +568,7 @@ export function SeekerProfileView({
                 {completion.missing.map((part) => (
                   <li key={part}>
                     <Link
-                      href={`${edit}#${sectionFor(part)}`}
+                      href={partHref(part)}
                       className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-semibold transition-colors hover:border-ring/60 hover:bg-accent hover:text-accent-foreground"
                     >
                       <Plus className="size-3.5" aria-hidden />
@@ -599,6 +666,19 @@ export function SeekerProfileView({
         </aside>
       </div>
 
+      {experience.length > 0 && <ExperienceSection entries={experience} editable />}
+      {education.length > 0 && <EducationSection entries={education} editable />}
+      {projects.length > 0 && (
+        <ProjectsSection entries={projects} userId={userId} editable />
+      )}
+      <BackgroundStarters
+        kinds={[
+          !experience.length && ("experience" as const),
+          !education.length && ("education" as const),
+          !projects.length && ("projects" as const),
+        ].filter((kind) => kind !== false)}
+      />
+
       <Section id="resume-heading" title="Resume" locked>
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           <li>
@@ -684,7 +764,8 @@ export function SeekerProfileView({
           </Sight>
           <Sight title="Portfolio page" status="Public">
             Anyone with the link sees your name, headline, current position, location,
-            experience, availability, skills, bio and links.
+            experience, availability, skills, bio, links, and your roles, education and
+            projects.
           </Sight>
           <Sight title="Contact, resume and CTC" status="Limited">
             Only companies you applied to or whose challenge you took. Your email only if

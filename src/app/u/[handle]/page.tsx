@@ -17,6 +17,7 @@ import {
   workModeLabels,
 } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { PublicBackground } from "@/features/settings/components/background/background-sections";
 import { profileLinks } from "@/features/settings/links";
 
 type PortfolioPageProps = PageProps<"/u/[handle]">;
@@ -177,6 +178,21 @@ async function Portfolio({ params }: Pick<PortfolioPageProps, "params">) {
           Printable CV
         </Link>
       </aside>
+
+      {/* The person's own account of their background, tagged as such, across
+          the full width so neither column trails off into empty space. */}
+      {profile && (
+        <div className="lg:col-span-2">
+          <Suspense fallback={null}>
+            <PublicBackground
+              userId={portfolio.id}
+              experience={profile.experience}
+              education={profile.education}
+              projects={profile.projects}
+            />
+          </Suspense>
+        </div>
+      )}
     </article>
   );
 }

@@ -49,16 +49,26 @@ export const profileSections: readonly ProfileSection[] = [
   { id: "contact", title: "Contact", icon: Phone, parts: ["Phone number"] },
 ];
 
+// Parts of the completion check filled in on the profile page itself, where
+// each entry is added on its own, rather than on the edit form.
+export const profilePageParts: Record<string, string> = {
+  Education: "/seeker/profile#education",
+};
+
 // Where on the edit form a part of the completion check is filled in.
 export function sectionFor(part: string) {
   return profileSections.find((section) => section.parts.includes(part))?.id ?? "basics";
 }
 
+// Where a missing part is filled in, wherever that is.
+export function partHref(part: string) {
+  return profilePageParts[part] ?? `/seeker/profile/edit#${sectionFor(part)}`;
+}
+
 // Where the warning beside an unverified name sends its owner: the first
 // empty part of the form, a role to take a challenge for, or the account.
 export function gapHref(gap: VerificationGap, missing: readonly string[]) {
-  if (gap.kind === "profile")
-    return `/seeker/profile/edit#${sectionFor(missing[0] ?? "Professional headline")}`;
+  if (gap.kind === "profile") return partHref(missing[0] ?? "Professional headline");
   if (gap.kind === "skill") return "/jobs";
   return "/seeker/settings";
 }

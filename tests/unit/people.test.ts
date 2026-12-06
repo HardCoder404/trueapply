@@ -22,6 +22,18 @@ const complete: CompletionProfile = {
   workMode: "hybrid",
   preferredRoles: ["Frontend Engineer"],
   phone: "+91 90000 00000",
+  education: [
+    {
+      id: "e1",
+      school: "Galgotias University",
+      degree: "BTech",
+      field: "CSE",
+      start: null,
+      end: null,
+      grade: null,
+      description: null,
+    },
+  ],
 };
 
 describe("isVerifiedPerson", () => {
@@ -38,7 +50,7 @@ describe("isVerifiedPerson", () => {
       verificationGaps(false, 0, { ...complete, bio: null }).map((gap) => gap.kind),
     ).toEqual(["profile", "skill", "email"]);
     expect(verificationGaps(true, 1, { ...complete, bio: null })[0].label).toBe(
-      "finish your profile (90% done)",
+      "finish your profile (91% done)",
     );
     expect(verificationGaps(true, 1, { ...complete })).toEqual([]);
   });
@@ -58,6 +70,7 @@ describe("profile completion", () => {
         "Notice period",
         "Work preference",
         "Bio",
+        "Education",
         "Phone number",
       ],
     });
@@ -66,7 +79,7 @@ describe("profile completion", () => {
 
   it("counts an empty list as missing", () => {
     const completion = seekerCompletion({ ...complete, preferredRoles: [] });
-    expect(completion).toEqual({ percent: 90, missing: ["Preferred roles"] });
+    expect(completion).toEqual({ percent: 91, missing: ["Preferred roles"] });
     expect(seekerCompletion({ ...complete }).percent).toBe(100);
   });
 });

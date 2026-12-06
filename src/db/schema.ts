@@ -6,6 +6,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -29,6 +30,55 @@ import {
 
 // A page a person adds to their profile beyond the fixed links.
 export type ProfileLink = { label: string; url: string };
+
+// The background a seeker writes about themselves, LinkedIn style. None of it
+// is checked by the platform, so every page shows it as self-reported. Months
+// are "2024-06"; an end of null means it is still going.
+export const employmentTypes = [
+  "full_time",
+  "part_time",
+  "internship",
+  "contract",
+  "freelance",
+] as const;
+export const workplaceTypes = ["on_site", "hybrid", "remote"] as const;
+
+export type ExperienceEntry = {
+  id: string;
+  title: string;
+  company: string;
+  type: (typeof employmentTypes)[number];
+  location: string | null;
+  workplace: (typeof workplaceTypes)[number] | null;
+  start: string;
+  end: string | null;
+  description: string | null;
+  skills: string[];
+};
+
+export type EducationEntry = {
+  id: string;
+  school: string;
+  degree: string;
+  field: string | null;
+  start: string | null;
+  end: string | null;
+  grade: string | null;
+  description: string | null;
+};
+
+export type ProjectEntry = {
+  id: string;
+  name: string;
+  start: string | null;
+  end: string | null;
+  description: string | null;
+  url: string | null;
+  repoUrl: string | null;
+  skills: string[];
+  // When its screenshot was uploaded, for the image's address. Null: none.
+  shotAt: number | null;
+};
 
 export const userRoleEnum = pgEnum("user_role", userRoles);
 export const companySizeEnum = pgEnum("company_size", companySizes);
@@ -124,6 +174,9 @@ export const seekerProfiles = pgTable(
     // Cost to company a year, in rupees: what they earn now and want next.
     currentCtc: integer("current_ctc"),
     expectedCtc: integer("expected_ctc"),
+    experience: jsonb("experience").$type<ExperienceEntry[]>().default([]).notNull(),
+    education: jsonb("education").$type<EducationEntry[]>().default([]).notNull(),
+    projects: jsonb("projects").$type<ProjectEntry[]>().default([]).notNull(),
     ...timestamps,
   },
   (table) => [uniqueIndex("seeker_profiles_user_id_idx").on(table.userId)],
@@ -139,6 +192,22 @@ export const profileCovers = pgTable("profile_covers", {
   data: text("data").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+// A project's screenshot, kept like the cover: resized in the browser, stored
+// as base64, served from its own address.
+export const projectShots = pgTable(
+  "project_shots",
+  {
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    projectId: uuid("project_id").notNull(),
+    mime: text("mime").notNull(),
+    data: text("data").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.projectId] })],
+);
 
 export const companies = pgTable(
   "companies",
@@ -351,7 +420,9 @@ export const proctorFrames = pgTable(
     motion: smallint("motion").notNull(),
     image: text("image").notNull(),
   },
-  (table) => [index("proctor_frames_submission_idx").on(table.submissionId, table.takenAt)],
+  (table) => [
+    index("proctor_frames_submission_idx").on(table.submissionId, table.takenAt),
+  ],
 );
 
 // The editor's contents every half minute during an attempt, so a recruiter

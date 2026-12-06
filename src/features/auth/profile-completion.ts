@@ -18,6 +18,7 @@ export const completionColumns = {
   workMode: true,
   preferredRoles: true,
   phone: true,
+  education: true,
 } as const;
 
 export type CompletionProfile = Pick<SeekerProfile, keyof typeof completionColumns>;
@@ -43,6 +44,8 @@ function summarise(checks: Array<[label: string, done: boolean]>): Completion {
 
 // Links, the resume and expected pay are left out on purpose: not everyone
 // has a site or a hosted resume, and pay is theirs to keep to themselves.
+// Education counts; work experience and projects do not, so a fresher with
+// neither can still reach 100%.
 export function seekerCompletion(profile: CompletionProfile | null): Completion {
   return summarise([
     ["Professional headline", Boolean(profile?.headline)],
@@ -54,6 +57,7 @@ export function seekerCompletion(profile: CompletionProfile | null): Completion 
     ["Notice period", Boolean(profile?.noticePeriod)],
     ["Work preference", Boolean(profile?.workMode)],
     ["Bio", Boolean(profile?.bio)],
+    ["Education", (profile?.education.length ?? 0) > 0],
     ["Phone number", Boolean(profile?.phone)],
   ]);
 }

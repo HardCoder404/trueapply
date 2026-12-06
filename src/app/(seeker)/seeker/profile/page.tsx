@@ -32,6 +32,7 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
 
   return (
     <SeekerProfileView
+      userId={account.id}
       name={account.name}
       handle={account.handle}
       // Clerk hands out a generated avatar when nobody uploaded one; the

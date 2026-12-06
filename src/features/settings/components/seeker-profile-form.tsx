@@ -1,7 +1,7 @@
 "use client";
 
 import { useClerk } from "@clerk/nextjs";
-import { ArrowUpRight, Check, Lock } from "lucide-react";
+import { ArrowUpRight, Check, GraduationCap, Lock } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -20,6 +20,7 @@ import {
   seekerCompletion,
   type CompletionProfile,
 } from "@/features/auth/profile-completion";
+import type { EducationEntry } from "@/db/schema";
 import type { SeekerProfile, User } from "@/features/auth/types";
 import {
   experienceLevelLabels,
@@ -37,7 +38,7 @@ import { keepTyped } from "@/lib/keep-typed";
 import { saveSeekerProfile, type SettingsState } from "../actions";
 import type { DialCode } from "../dial-codes";
 import { profileLinks } from "../links";
-import { profileSections } from "../profile-sections";
+import { profilePageParts, profileSections } from "../profile-sections";
 import { ExtraLinks } from "./extra-links";
 
 const two = "mt-6 grid gap-5 sm:grid-cols-2";
@@ -61,7 +62,7 @@ function savedDraft(profile: SeekerProfile | null): Draft {
   };
 }
 
-function formDraft(values: FormData): Draft {
+function formDraft(values: FormData, education: EducationEntry[]): Draft {
   const text = (key: string) => {
     const value = values.get(key);
     return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -81,6 +82,8 @@ function formDraft(values: FormData): Draft {
       experienceLevel: text("experienceLevel") as CompletionProfile["experienceLevel"],
       noticePeriod: text("noticePeriod") as CompletionProfile["noticePeriod"],
       workMode: text("workMode") as CompletionProfile["workMode"],
+      // Added on the profile page, not here, so the saved list stands.
+      education,
     }),
     filled: {
       links:
@@ -248,6 +251,7 @@ export function SeekerProfileForm({
   // The sidebar follows the form as it is filled in, not the saved profile.
   const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => savedDraft(profile));
+  const education = profile?.education;
   useEffect(() => {
     const element = form.current;
     if (!element) return;
@@ -257,7 +261,9 @@ export function SeekerProfileForm({
     let frame = 0;
     const read = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setDraft(formDraft(new FormData(element))));
+      frame = requestAnimationFrame(() =>
+        setDraft(formDraft(new FormData(element), education ?? [])),
+      );
     };
     // Typing and choosing fire input and change; tags and added links are
     // hidden fields that React adds, removes or rewrites, so watch those too.
@@ -276,7 +282,7 @@ export function SeekerProfileForm({
       element.removeEventListener("input", read);
       element.removeEventListener("change", read);
     };
-  }, []);
+  }, [education]);
   const { completion } = draft;
   const [bioLength, setBioLength] = useState(profile?.bio?.length ?? 0);
 
@@ -344,6 +350,29 @@ export function SeekerProfileForm({
                 </li>
               );
             })}
+            {/* Filled in on the profile page, one entry at a time. */}
+            <li>
+              <Link
+                href={profilePageParts.Education}
+                className="flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium transition-colors hover:bg-secondary"
+              >
+                <GraduationCap
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1 truncate">Education</span>
+                {completion.missing.includes("Education") ? (
+                  <span className="shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground">
+                    On profile
+                  </span>
+                ) : (
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-success-foreground text-white">
+                    <Check className="size-3" strokeWidth={3} aria-hidden />
+                    <span className="sr-only">, done</span>
+                  </span>
+                )}
+              </Link>
+            </li>
           </ul>
         </nav>
 
