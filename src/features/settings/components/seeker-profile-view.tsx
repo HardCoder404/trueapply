@@ -279,30 +279,6 @@ export function SeekerProfileView({
       value: worked ? formatSpan(worked).replace(/ (?=yrs?|mos?)/g, "\u00a0") : "—",
     },
   ];
-  const actions = (
-    <>
-      <Button asChild className="h-10 px-4 text-sm">
-        <Link href={edit}>
-          <Pencil aria-hidden />
-          Edit profile
-        </Link>
-      </Button>
-      {handle && (
-        <Button asChild variant="outline" className="h-10 px-4 text-sm">
-          <Link href={`/u/${handle}`}>
-            Public portfolio
-            <ArrowUpRight aria-hidden />
-          </Link>
-        </Button>
-      )}
-      <Button asChild variant="outline" size="icon" className="size-10" title="Settings">
-        <Link href="/seeker/settings" aria-label="Settings">
-          <Settings aria-hidden />
-        </Link>
-      </Button>
-    </>
-  );
-
   return (
     <div className="space-y-5">
       {saved && (
@@ -356,6 +332,32 @@ export function SeekerProfileView({
                     name.trim().charAt(0).toUpperCase()
                   )}
                 </span>
+                {/* Plain icons in the corner, the way LinkedIn marks its own
+                    edit pencil, so the card isn't crowded with buttons. */}
+                <div className="-mr-2 flex items-center gap-1 self-start pt-3">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="size-10 text-muted-foreground hover:text-foreground"
+                    title="Edit profile"
+                  >
+                    <Link href={edit} aria-label="Edit profile">
+                      <Pencil className="size-5" aria-hidden />
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="size-10 text-muted-foreground hover:text-foreground"
+                    title="Settings"
+                  >
+                    <Link href="/seeker/settings" aria-label="Settings">
+                      <Settings className="size-5" aria-hidden />
+                    </Link>
+                  </Button>
+                </div>
               </div>
 
               {/* Who they are on the left; where they work and studied stacked on
@@ -472,39 +474,18 @@ export function SeekerProfileView({
                 </div>
               </div>
 
-              {/* Under what the profile says, as LinkedIn puts its buttons,
-                  rather than crowding the corner beside the photo. */}
-              <div className="mt-5 hidden flex-wrap items-center gap-2.5 sm:flex">
-                {actions}
-              </div>
-
-              {/* On a phone the same actions as two even rows under the name. */}
-              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
-                <Button asChild className="col-span-2 h-11 text-sm">
-                  <Link href={edit}>
-                    <Pencil aria-hidden />
-                    Edit profile
-                  </Link>
-                </Button>
-                {handle && (
-                  <Button asChild variant="outline" className="h-11 text-sm">
-                    <Link href={`/u/${handle}`}>
-                      Portfolio
-                      <ArrowUpRight aria-hidden />
-                    </Link>
-                  </Button>
-                )}
+              {handle && (
                 <Button
                   asChild
                   variant="outline"
-                  className={cn("h-11 text-sm", !handle && "col-span-2")}
+                  className="mt-5 h-11 w-full text-sm sm:h-10 sm:w-auto sm:px-4"
                 >
-                  <Link href="/seeker/settings">
-                    <Settings aria-hidden />
-                    Settings
+                  <Link href={`/u/${handle}`}>
+                    Public portfolio
+                    <ArrowUpRight aria-hidden />
                   </Link>
                 </Button>
-              </div>
+              )}
 
               <dl className="mt-6 grid grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4">
                 {numbers.map((number, index) => (
