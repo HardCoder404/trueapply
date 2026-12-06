@@ -18,13 +18,13 @@ export const metadata: Metadata = {
 async function EditProfile() {
   await connection();
   const account = await requireRole("seeker");
-  const [signIn, codes] = await Promise.all([accountEmail(account), dialCodes()]);
+  const signIn = await accountEmail(account);
   return (
     <SeekerProfileForm
       key={savedKey(account.name, account.seekerProfile)}
       user={account}
       signIn={signIn}
-      dialCodes={codes}
+      dialCodes={dialCodes()}
       profile={account.seekerProfile}
     />
   );
