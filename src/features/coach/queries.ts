@@ -2,7 +2,7 @@ import { cache } from "react";
 import { and, asc, count, desc, eq, gte } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { coachConversations, coachMessages, jobs } from "@/db/schema";
+import { applications, coachConversations, coachMessages, jobs } from "@/db/schema";
 
 export const dailyMessageLimit = 40;
 
@@ -49,4 +49,22 @@ export async function countOpenRoles() {
     .from(jobs)
     .where(eq(jobs.status, "open"));
   return total;
+}
+
+// The seeker's applications, newest first, for questions about their own search.
+export async function listApplicationsForCoach(userId: string) {
+  const rows = await getDb().query.applications.findMany({
+    where: eq(applications.userId, userId),
+    columns: { status: true },
+    with: {
+      job: { columns: { title: true }, with: { company: { columns: { name: true } } } },
+    },
+    orderBy: [desc(applications.updatedAt)],
+    limit: 20,
+  });
+  return rows.map((row) => ({
+    title: row.job.title,
+    company: row.job.company.name,
+    stage: row.status,
+  }));
 }

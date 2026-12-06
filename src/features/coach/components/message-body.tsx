@@ -47,14 +47,31 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
   return nodes;
 }
 
+const listLine = /^\s*([-*•]|\d+[.)])\s+/;
+
+// Models often start a list on the line right after its heading. Give a list
+// its own block wherever it starts or ends, so it renders as a list.
+function separateLists(text: string) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  return lines
+    .map((line, index) => {
+      const previous = lines[index - 1];
+      const switched =
+        index > 0 &&
+        previous.trim() !== "" &&
+        listLine.test(line) !== listLine.test(previous);
+      return switched ? `\n${line}` : line;
+    })
+    .join("\n");
+}
+
 export function MessageBody({ text }: { text: string }) {
-  const blocks = text
-    .replace(/\r/g, "")
+  const blocks = separateLists(text)
     .split(/\n{2,}/)
     .filter((b) => b.trim().length);
 
   return (
-    <div className="space-y-3 text-[15px] leading-relaxed">
+    <div className="min-w-0 space-y-3 text-[15px] leading-relaxed [overflow-wrap:anywhere]">
       {blocks.map((block, blockIndex) => {
         const lines = block.split("\n");
         if (lines.length >= 2 && lines.every((line) => line.trim().startsWith("|"))) {
@@ -72,7 +89,7 @@ export function MessageBody({ text }: { text: string }) {
           return (
             <div
               key={blockIndex}
-              className="overflow-x-auto rounded-2xl border border-border"
+              className="overflow-hidden rounded-2xl border border-border"
             >
               <table className="w-full text-sm">
                 <thead className="bg-secondary/60">
@@ -102,7 +119,7 @@ export function MessageBody({ text }: { text: string }) {
             </div>
           );
         }
-        const isList = lines.every((line) => /^\s*([-*•]|\d+[.)])\s+/.test(line));
+        const isList = lines.every((line) => listLine.test(line));
         if (isList) {
           const ordered = /^\s*\d+[.)]/.test(lines[0]);
           const Tag = ordered ? "ol" : "ul";
@@ -113,10 +130,7 @@ export function MessageBody({ text }: { text: string }) {
             >
               {lines.map((line, lineIndex) => (
                 <li key={lineIndex}>
-                  {inline(
-                    line.replace(/^\s*([-*•]|\d+[.)])\s+/, ""),
-                    `${blockIndex}-${lineIndex}`,
-                  )}
+                  {inline(line.replace(listLine, ""), `${blockIndex}-${lineIndex}`)}
                 </li>
               ))}
             </Tag>

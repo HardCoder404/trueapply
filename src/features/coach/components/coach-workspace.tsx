@@ -8,13 +8,15 @@ import {
   countOpenRoles,
   dailyMessageLimit,
   getConversation,
+  listApplicationsForCoach,
   listConversations,
 } from "../queries";
+import { personalQuestions } from "../personal-questions";
 import { Chat } from "./chat";
 import { CoachShell } from "./coach-shell";
 
 // Loads everything the coach page shows: the chat itself, the list of past
-// conversations, and what the coach reads (verified skills, open roles).
+// conversations, and questions built from the seeker's scores and applications.
 export async function CoachWorkspace({
   conversationId,
   draft = "",
@@ -23,13 +25,15 @@ export async function CoachWorkspace({
   draft?: string;
 }) {
   const account = await requireRole("seeker");
-  const [conversation, conversations, used, skills, openRoles] = await Promise.all([
-    conversationId ? getConversation(conversationId, account.id) : null,
-    listConversations(account.id),
-    countMessagesToday(account.id),
-    listUserSkillScores(account.id),
-    countOpenRoles(),
-  ]);
+  const [conversation, conversations, used, skills, openRoles, applications] =
+    await Promise.all([
+      conversationId ? getConversation(conversationId, account.id) : null,
+      listConversations(account.id),
+      countMessagesToday(account.id),
+      listUserSkillScores(account.id),
+      countOpenRoles(),
+      listApplicationsForCoach(account.id),
+    ]);
   if (conversationId && !conversation) notFound();
 
   return (
@@ -40,8 +44,10 @@ export async function CoachWorkspace({
         updatedAt: c.updatedAt,
       }))}
       activeId={conversation?.id ?? null}
-      skills={skills.map((s) => ({ skill: s.skill, score: s.score }))}
-      openRoles={openRoles}
+      questions={personalQuestions({
+        skills: skills.map((s) => ({ skill: s.skill, score: s.score })),
+        applications,
+      })}
     >
       <Chat
         key={conversation?.id ?? "new"}
@@ -49,6 +55,7 @@ export async function CoachWorkspace({
         title={conversation?.title ?? null}
         firstName={account.name.split(" ")[0] || null}
         skills={skills.slice(0, 3).map((s) => s.skill)}
+        openRoles={openRoles}
         initialMessages={(conversation?.messages ?? []).map((m) => ({
           id: m.id,
           role: m.role,

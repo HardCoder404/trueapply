@@ -9,6 +9,12 @@ type CoachStore = {
   activeId: string | null;
   addConversation: (conversation: ConversationSummary) => void;
   touchConversation: (id: string) => void;
+  // A question sent from outside the chat, such as the side panel.
+  asked: { text: string; at: number } | null;
+  ask: (text: string) => void;
+  clearAsked: () => void;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
 };
 
 const CoachContext = createContext<CoachStore | null>(null);
@@ -24,10 +30,17 @@ export function CoachProvider({
 }) {
   const [conversations, setConversations] = useState(initialConversations);
   const [activeId, setActiveId] = useState(initialActiveId);
+  const [asked, setAsked] = useState<CoachStore["asked"]>(null);
+  const [busy, setBusy] = useState(false);
 
   const store: CoachStore = {
     conversations,
     activeId,
+    asked,
+    ask: (text) => setAsked({ text, at: Date.now() }),
+    clearAsked: () => setAsked(null),
+    busy,
+    setBusy,
     addConversation(conversation) {
       setConversations((list) => [
         conversation,

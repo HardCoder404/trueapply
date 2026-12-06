@@ -17,4 +17,14 @@ describe("MessageBody inline marks", () => {
     expect(html("- one\n- two")).toContain("<li>one</li>");
     expect(html("2 * 3 * 4 is 24")).not.toContain("<em>");
   });
+
+  it("renders a list that starts right under its heading", () => {
+    const out = html("**Next step**\n- Update your profile\n- Apply");
+    expect(out).toContain("<strong>Next step</strong>");
+    expect(out).toContain("<li>Update your profile</li>");
+  });
+
+  it("keeps a table with dashes in its cells whole", () => {
+    expect(html("| a | b |\n|---|---|\n| - | 2 |")).toContain("<table");
+  });
 });

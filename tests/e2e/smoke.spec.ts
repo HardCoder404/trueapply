@@ -116,10 +116,15 @@ test.describe("seeker", () => {
   });
 
   test("coach opens with a question typed and not sent", async () => {
-    await expectPage(page, "/seeker/coach", ["Advice with"]);
-    await expectPage(page, "/seeker/coach?q=Which+roles+fit+me", ["Advice with"], {
-      values: [["form textarea", "Which roles fit me"]],
-    });
+    await expectPage(page, "/seeker/coach", ["Career advice from your"]);
+    await expectPage(
+      page,
+      "/seeker/coach?q=Which+roles+fit+me",
+      ["Career advice from your"],
+      {
+        values: [["form textarea", "Which roles fit me"]],
+      },
+    );
   });
 
   test("profile is read-only, its form holds the same, settings has the switches", async () => {

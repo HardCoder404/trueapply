@@ -9,10 +9,9 @@ import {
   Gauge,
   IndianRupee,
   Loader2,
-  Plus,
-  Sparkles,
   Square,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -79,6 +78,7 @@ type ChatProps = {
   firstName: string | null;
   // Top verified skills, named in the welcome so it is clearly about them.
   skills: string[];
+  openRoles: number;
   initialMessages: ChatMessage[];
   remaining: number;
   limit: number;
@@ -99,12 +99,14 @@ export function Chat({
   title: initialTitle,
   firstName,
   skills,
+  openRoles,
   initialMessages,
   remaining,
   limit,
   initialDraft = "",
 }: ChatProps) {
-  const { addConversation, touchConversation } = useCoachStore();
+  const { addConversation, touchConversation, asked, clearAsked, setBusy } =
+    useCoachStore();
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [title, setTitle] = useState(initialTitle);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
@@ -124,6 +126,16 @@ export function Chat({
     // An empty chat starts at its welcome; a conversation starts at its end.
     if (box && (messages.length || pending)) box.scrollTo({ top: box.scrollHeight });
   }, [messages, pending, streaming?.content, streaming?.steps.length]);
+
+  // The side panel's questions land here and go out like a typed one.
+  useEffect(() => {
+    if (!asked) return;
+    clearAsked();
+    void send(asked.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- send reads fresh state each render
+  }, [asked]);
+
+  useEffect(() => setBusy(pending || left <= 0), [pending, left, setBusy]);
 
   // Leaving the page mid-answer drops the stream; the answer is still saved.
   useEffect(() => () => abort.current?.abort(), []);
@@ -286,22 +298,18 @@ export function Chat({
             </p>
           </div>
         </div>
-        {!empty && (
-          <Button asChild variant="outline" className="h-9 shrink-0 px-3 text-sm">
-            <Link href="/seeker/coach" aria-label="New chat">
-              <Plus data-icon="inline-start" />
-              <span className="hidden sm:inline">New chat</span>
-            </Link>
-          </Button>
-        )}
       </header>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        ref={scroller}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+      >
         <div className="mx-auto max-w-3xl space-y-8 px-4 py-6 sm:px-6">
           {empty && (
             <Welcome
               firstName={firstName}
               skills={skills}
+              openRoles={openRoles}
               disabled={left <= 0}
               onPick={(question) => void send(question)}
             />
@@ -410,16 +418,20 @@ export function Chat({
   );
 }
 
-function CoachAvatar({ className }: { className?: string }) {
+// Robot from Microsoft's Fluent Emoji set (MIT, licence in public/coach).
+function CoachAvatar({ size = 32 }: { size?: number }) {
   return (
     <span
       aria-hidden
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white",
-        className,
-      )}
+      className="grid shrink-0 place-items-center rounded-full bg-accent ring-1 ring-border"
+      style={{ width: size, height: size }}
     >
-      <Sparkles className="size-4" />
+      <Image
+        src="/coach/robot.png"
+        alt=""
+        width={Math.round(size * 0.72)}
+        height={Math.round(size * 0.72)}
+      />
     </span>
   );
 }
@@ -435,17 +447,19 @@ function Kbd({ children }: { children: React.ReactNode }) {
 function Welcome({
   firstName,
   skills,
+  openRoles,
   disabled,
   onPick,
 }: {
   firstName: string | null;
   skills: string[];
+  openRoles: number;
   disabled: boolean;
   onPick: (question: string) => void;
 }) {
   return (
     <div className="flex flex-col items-center pt-4 text-center sm:pt-10">
-      <CoachAvatar className="size-12 [&_svg]:size-6" />
+      <CoachAvatar size={64} />
       <h2 className="mt-4 text-2xl font-bold tracking-tight">
         {firstName
           ? `Hi ${firstName}, what are we working on?`
@@ -453,10 +467,10 @@ function Welcome({
       </h2>
       <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
         {skills.length
-          ? `I know your verified ${skills.join(", ")} scores and every open role here. Ask me anything about roles, pay or what to learn.`
-          : "I read every open role here and your verified scores once you have some. Ask about roles, pay or what to learn."}
+          ? `I know your verified ${skills.join(", ")} scores and all ${openRoles} open roles here. Ask me anything about roles, pay or what to learn.`
+          : `I read all ${openRoles} open roles here, and your verified scores once you have some. Ask about roles, pay or what to learn.`}
       </p>
-      <ul className="mt-8 grid w-full gap-3 text-left sm:grid-cols-2">
+      <ul className="mt-8 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2">
         {starters.map(({ icon: Icon, title, question }) => (
           <li key={question}>
             <button
@@ -577,7 +591,7 @@ function Cited({ sources }: { sources: CoachSource[] }) {
       <p className="mb-2 text-xs font-semibold text-muted-foreground">
         Roles this answer used
       </p>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {sources.map((source) => (
           <li key={source.slug}>
             <Link
