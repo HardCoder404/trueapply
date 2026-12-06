@@ -774,9 +774,9 @@ export function SeekerProfileView({
               : "You are hidden, so no company can find you or invite you."}
           </Sight>
           <Sight title="Portfolio page" status="Public">
-            Anyone with the link sees your name, headline, current position, location,
-            experience, availability, skills, bio, links, and your roles, education and
-            projects.
+            Anyone with the link sees your photo, cover, name, headline, current position,
+            location, experience, availability, skills, bio, links, and your roles,
+            education and projects.
           </Sight>
           <Sight title="Contact, resume and CTC" status="Limited">
             Only companies you applied to or whose challenge you took. Your email only if

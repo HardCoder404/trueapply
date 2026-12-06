@@ -39,7 +39,11 @@ test("a seeker adds, edits and deletes a project", async ({ page }) => {
   await page.goto(handle!);
   await expect(page.locator("#projects")).toContainText(name);
   await expect(page.locator("#projects")).toContainText("Self-reported");
-  await expect(page.locator("#projects").getByRole("button")).toHaveCount(0);
+  // Read-only there: no way to add, edit or delete. ("+3 skills" is a
+  // button too, so only the editing ones are counted.)
+  await expect(
+    page.locator("#projects").getByRole("button", { name: /^(Add|Edit) project/ }),
+  ).toHaveCount(0);
 
   await page.goto("/seeker/profile");
   await item.getByRole("button", { name: "Edit project" }).click();
