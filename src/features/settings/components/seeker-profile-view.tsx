@@ -310,8 +310,12 @@ export function SeekerProfileView({
         </p>
       )}
 
-      {/* Both columns stretch to the taller one and their last cards take up
-          the slack, so they always end on the same line. */}
+      {/* The profile itself in a main column of a readable width, and its
+          status, details and contact in a rail beside it. Neither column
+          stretches a card to meet the other: a long work history should
+          not leave a card on the right blank inside. When the main column is
+          the longer one, the rail rides down with the scroll and settles at
+          its foot, so no screenful shows a bare strip beside it. */}
       <div className="grid gap-5 *:min-w-0 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-5">
           {/* A cover with the avatar over its edge. The name sits under the
@@ -506,6 +510,19 @@ export function SeekerProfileView({
             )}
           </Section>
 
+          {experience.length > 0 && <ExperienceSection entries={experience} editable />}
+          {education.length > 0 && <EducationSection entries={education} editable />}
+          {projects.length > 0 && (
+            <ProjectsSection entries={projects} userId={userId} editable />
+          )}
+          <BackgroundStarters
+            kinds={[
+              !experience.length && ("experience" as const),
+              !education.length && ("education" as const),
+              !projects.length && ("projects" as const),
+            ].filter((kind) => kind !== false)}
+          />
+
           <Section id="skills-heading" title="Skills">
             {hasSkills ? (
               <>
@@ -523,7 +540,7 @@ export function SeekerProfileView({
             )}
           </Section>
 
-          <Section id="roles-heading" title="Roles you want next" className="flex-1">
+          <Section id="roles-heading" title="Roles you want next">
             {profile?.preferredRoles.length ? (
               <ul className="flex flex-wrap gap-2">
                 {profile.preferredRoles.map((role) => (
@@ -542,7 +559,7 @@ export function SeekerProfileView({
           </Section>
         </div>
 
-        <aside className="flex flex-col gap-5">
+        <aside className="flex flex-col gap-5 lg:sticky lg:bottom-5 lg:self-end">
           <Section id="strength-heading" title="Profile strength">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <p className="text-muted-foreground">
@@ -639,7 +656,7 @@ export function SeekerProfileView({
             </ul>
           </Section>
 
-          <Section id="contact-heading" title="Contact" locked className="flex-1">
+          <Section id="contact-heading" title="Contact" locked>
             <p className="text-sm text-pretty text-muted-foreground">
               What a company you applied to, or whose challenge you took, can use to reach
               you.
@@ -663,85 +680,72 @@ export function SeekerProfileView({
               </Detail>
             </ul>
           </Section>
+
+          <Section id="resume-heading" title="Resume" locked>
+            <ul className="grid gap-3">
+              <li>
+                {profile?.resumeUrl ? (
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={tile}
+                  >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                      <FileText className="size-4" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">Your resume</span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {host(profile.resumeUrl)}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                  </a>
+                ) : (
+                  <Link href={`${edit}#resume`} className={`${tile} border-dashed`}>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                      <Plus className="size-4" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">Link your resume</span>
+                      <span className="block text-sm text-pretty text-muted-foreground">
+                        A Drive, Dropbox or site link
+                      </span>
+                    </span>
+                  </Link>
+                )}
+              </li>
+              {handle && (
+                <li>
+                  <Link href={`/u/${handle}/cv`} className={tile}>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                      <Printer className="size-4" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">Printable CV</span>
+                      <span className="block text-sm text-pretty text-muted-foreground">
+                        Built from this profile
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                  </Link>
+                </li>
+              )}
+              <li className="px-1 text-sm leading-relaxed text-pretty text-muted-foreground">
+                Companies see your resume only after you apply to their role or take their
+                challenge. The CV is public, like your portfolio.
+              </li>
+            </ul>
+          </Section>
         </aside>
       </div>
-
-      {experience.length > 0 && <ExperienceSection entries={experience} editable />}
-      {education.length > 0 && <EducationSection entries={education} editable />}
-      {projects.length > 0 && (
-        <ProjectsSection entries={projects} userId={userId} editable />
-      )}
-      <BackgroundStarters
-        kinds={[
-          !experience.length && ("experience" as const),
-          !education.length && ("education" as const),
-          !projects.length && ("projects" as const),
-        ].filter((kind) => kind !== false)}
-      />
-
-      <Section id="resume-heading" title="Resume" locked>
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <li>
-            {profile?.resumeUrl ? (
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={tile}
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                  <FileText className="size-4" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">Your resume</span>
-                  <span className="block truncate text-sm text-muted-foreground">
-                    {host(profile.resumeUrl)}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-              </a>
-            ) : (
-              <Link href={`${edit}#resume`} className={`${tile} border-dashed`}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                  <Plus className="size-4" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">Link your resume</span>
-                  <span className="block text-sm text-pretty text-muted-foreground">
-                    A Drive, Dropbox or site link
-                  </span>
-                </span>
-              </Link>
-            )}
-          </li>
-          {handle && (
-            <li>
-              <Link href={`/u/${handle}/cv`} className={tile}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                  <Printer className="size-4" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">Printable CV</span>
-                  <span className="block text-sm text-pretty text-muted-foreground">
-                    Built from this profile
-                  </span>
-                </span>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-              </Link>
-            </li>
-          )}
-          <li className="flex items-center text-sm leading-relaxed text-pretty text-muted-foreground md:col-span-2 xl:col-span-1 xl:pl-2">
-            Companies see your resume only after you apply to their role or take their
-            challenge. The CV is public, like your portfolio.
-          </li>
-        </ul>
-      </Section>
 
       <Section
         id="visibility-heading"

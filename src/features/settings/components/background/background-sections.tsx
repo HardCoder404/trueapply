@@ -309,8 +309,8 @@ export function BackgroundStarters({
     <div
       className={cn(
         "grid gap-5",
-        kinds.length === 2 && "md:grid-cols-2",
-        kinds.length === 3 && "md:grid-cols-3",
+        kinds.length === 2 && "sm:grid-cols-2",
+        kinds.length === 3 && "sm:grid-cols-3",
       )}
     >
       {kinds.map((kind) => {
