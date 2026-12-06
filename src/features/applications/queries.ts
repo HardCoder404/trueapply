@@ -117,7 +117,16 @@ export async function listSeekerApplications(userId: string) {
     where: eq(applications.userId, userId),
     with: {
       job: {
-        columns: { id: true, title: true, slug: true, status: true },
+        columns: {
+          id: true,
+          title: true,
+          slug: true,
+          status: true,
+          location: true,
+          remote: true,
+          salaryMin: true,
+          salaryMax: true,
+        },
         with: { company: { columns: { name: true } } },
       },
       liveChallenge: { columns: { id: true, title: true, timeLimitMinutes: true } },
