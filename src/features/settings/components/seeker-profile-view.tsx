@@ -377,7 +377,7 @@ export function SeekerProfileView({
                     )}
                   </h1>
                   {profile?.headline ? (
-                    <p className="mt-1.5 text-lg text-pretty text-muted-foreground">
+                    <p className="mt-1 text-lg text-pretty text-muted-foreground">
                       {profile.headline}
                     </p>
                   ) : (
@@ -431,7 +431,7 @@ export function SeekerProfileView({
                   </ul>
                 )}
                 <div className="min-w-0 xl:col-start-1">
-                  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground xl:col-start-1">
+                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground xl:col-start-1">
                     {facts.map(({ icon: Icon, text }) => (
                       <li key={text} className="inline-flex items-center gap-1.5">
                         <Icon className="size-4 shrink-0" aria-hidden />
@@ -439,9 +439,17 @@ export function SeekerProfileView({
                       </li>
                     ))}
                   </ul>
-                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                  <ul className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                    {handle && (
+                      <li className="flex">
+                        <Link href={`/u/${handle}`} className={link}>
+                          Public portfolio
+                          <ArrowUpRight className="size-3.5" aria-hidden />
+                        </Link>
+                      </li>
+                    )}
                     {links.map((item) => (
-                      <li key={item.label}>
+                      <li key={item.label} className="flex">
                         <a
                           href={item.href}
                           target="_blank"
@@ -455,7 +463,7 @@ export function SeekerProfileView({
                       </li>
                     ))}
                     {links.length > 0 && !profile?.githubUrl && (
-                      <li>
+                      <li className="flex">
                         <Link href={`${edit}#links`} className={link}>
                           <Plus className="size-3.5" aria-hidden />
                           Add GitHub
@@ -463,7 +471,7 @@ export function SeekerProfileView({
                       </li>
                     )}
                     {links.length === 0 && (
-                      <li>
+                      <li className="flex">
                         <Link href={`${edit}#links`} className={link}>
                           <Plus className="size-3.5" aria-hidden />
                           Add your GitHub, LinkedIn, X or website
@@ -474,20 +482,7 @@ export function SeekerProfileView({
                 </div>
               </div>
 
-              {handle && (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="mt-5 h-11 w-full text-sm sm:h-10 sm:w-auto sm:px-4"
-                >
-                  <Link href={`/u/${handle}`}>
-                    Public portfolio
-                    <ArrowUpRight aria-hidden />
-                  </Link>
-                </Button>
-              )}
-
-              <dl className="mt-6 grid grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4">
+              <dl className="mt-5 grid grid-cols-2 gap-y-5 border-t border-border pt-5 sm:grid-cols-4">
                 {numbers.map((number, index) => (
                   <div
                     key={number.label}
