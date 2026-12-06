@@ -41,7 +41,7 @@ const note =
 // widens the page.
 export function SelfReported({ align = "start" }: { align?: "start" | "end" }) {
   return (
-    <span className="group/tag relative inline-flex">
+    <span className="group/tag relative inline-flex shrink-0 whitespace-nowrap">
       <span
         tabIndex={0}
         className="inline-flex h-6 cursor-help items-center gap-1 rounded-full bg-warning px-2.5 text-xs font-semibold text-warning-foreground ring-1 ring-warning-foreground/20 outline-none focus-visible:ring-2 focus-visible:ring-ring"
