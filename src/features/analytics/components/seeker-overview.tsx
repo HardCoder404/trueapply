@@ -39,6 +39,8 @@ import {
   submissionHref,
   submissionStatusCopy,
 } from "@/features/challenges/components/challenge-card";
+import { proctorStrikeLimit } from "@/features/challenges/proctoring";
+import { cn } from "@/lib/utils";
 import type { listUserAttempts } from "@/features/challenges/queries";
 import { CoachPrompt } from "@/features/coach/components/coach-prompt";
 import { gapHref } from "@/features/settings/profile-sections";
@@ -70,9 +72,10 @@ export type SeekerOverviewProps = {
 
 const more =
   "tap-target text-sm font-medium text-primary underline-offset-4 hover:underline";
-// One attempt per row: name and score on a phone, the full breakdown from lg up.
+// One attempt per row: name and score up to small laptops, the full
+// breakdown from xl up.
 const attemptGrid =
-  "grid-cols-[minmax(0,1fr)_auto] gap-x-6 lg:grid-cols-[minmax(0,2.2fr)_5rem_4rem_6rem_minmax(10rem,1.3fr)]";
+  "grid-cols-[minmax(0,1fr)_auto] gap-x-5 xl:grid-cols-[minmax(0,2fr)_4rem_5.5rem_8.5rem_4rem_3.5rem_5.5rem_minmax(8rem,1fr)]";
 // A secondary action on the dark header.
 const onInk =
   "inline-flex h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold transition-colors hover:bg-white/10";
@@ -582,22 +585,26 @@ export function SeekerOverview({
         }
       >
         {attempts.length ? (
-          <div>
+          // Seven rows, then the list scrolls under its own header.
+          <div className="max-h-[33rem] overflow-y-auto overscroll-contain">
             <div
               aria-hidden
-              className={`${attemptGrid} hidden rounded-xl bg-secondary/70 px-3 py-2.5 text-xs font-semibold text-muted-foreground lg:grid`}
+              className={`${attemptGrid} sticky top-0 z-10 hidden rounded-xl bg-secondary px-3 py-2.5 text-xs font-semibold text-muted-foreground xl:grid`}
             >
               <span>Challenge</span>
-              <span>Date</span>
-              <span className="text-right">Code</span>
-              <span className="text-right">Authorship</span>
-              <span>Verified score</span>
+              <span className="text-center">Date</span>
+              <span className="text-center">Time used</span>
+              <span className="text-center">Integrity</span>
+              <span className="text-center">Explain</span>
+              <span className="text-center">Code</span>
+              <span className="text-center">Authorship</span>
+              <span className="text-center">Verified score</span>
             </div>
             <ul className="divide-y divide-border">
-              {attempts.slice(0, 6).map((attempt) => (
+              {attempts.map((attempt) => (
                 <li
                   key={attempt.id}
-                  className={`${attemptGrid} grid items-center py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/50 lg:px-3 lg:first:pt-3.5 lg:last:pb-3.5`}
+                  className={`${attemptGrid} grid items-center py-3.5 transition-colors first:pt-0 last:pb-0 hover:bg-muted/50 xl:px-3 xl:first:pt-3.5 xl:last:pb-3.5`}
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold tracking-tight">
@@ -612,22 +619,33 @@ export function SeekerOverview({
                       {attempt.jobTitle} · {attempt.skill}
                       {attempt.live && " · live round"}
                     </p>
+                    <IntegrityBadge attempt={attempt} className="mt-1.5 xl:hidden" />
                   </div>
-                  <span className="hidden text-sm text-muted-foreground tabular-nums lg:block">
+                  <span className="hidden text-center text-sm text-muted-foreground tabular-nums xl:block">
                     {formatDay(attempt.submittedAt ?? attempt.startedAt)}
                   </span>
+                  <span className="hidden text-center text-sm tabular-nums xl:block">
+                    {timeUsed(attempt)}
+                  </span>
+                  <IntegrityBadge
+                    attempt={attempt}
+                    className="hidden justify-self-center xl:inline-flex"
+                  />
                   {attempt.status === "evaluated" ? (
                     <>
-                      <span className="hidden text-right text-sm tabular-nums lg:block">
+                      <span className="hidden text-center text-sm tabular-nums xl:block">
+                        {attempt.explain ?? "—"}
+                      </span>
+                      <span className="hidden text-center text-sm tabular-nums xl:block">
                         {attempt.codeScore ?? attempt.score}
                       </span>
-                      <span className="hidden text-right text-sm tabular-nums lg:block">
+                      <span className="hidden text-center text-sm tabular-nums xl:block">
                         {attempt.authorship ?? "—"}
                       </span>
-                      <div className="flex items-center justify-end gap-3">
+                      <div className="flex items-center justify-end gap-3 xl:justify-center">
                         <span
                           aria-hidden
-                          className="hidden h-2 flex-1 overflow-hidden rounded-full bg-chart-1/15 lg:block"
+                          className="hidden h-2 flex-1 overflow-hidden rounded-full bg-chart-1/15 xl:block"
                         >
                           <span
                             className="block h-full rounded-full bg-chart-1 motion-safe:animate-grow"
@@ -644,7 +662,7 @@ export function SeekerOverview({
                       </div>
                     </>
                   ) : (
-                    <div className="flex justify-end lg:col-span-3 lg:justify-start">
+                    <div className="flex justify-end xl:col-span-4 xl:justify-center">
                       <Badge
                         variant={attempt.status === "failed" ? "outline" : "warning"}
                       >
@@ -670,5 +688,53 @@ export function SeekerOverview({
         )}
       </ChartPanel>
     </div>
+  );
+}
+
+// Minutes from Start to Submit against the limit, rounded up: "18 / 30 min".
+function timeUsed(attempt: Attempt) {
+  if (!attempt.submittedAt) return "—";
+  const minutes = Math.ceil(
+    (attempt.submittedAt.getTime() - attempt.startedAt.getTime()) / 60_000,
+  );
+  return `${Math.min(minutes, attempt.timeLimitMinutes)} / ${attempt.timeLimitMinutes} min`;
+}
+
+// How the attempt went: AI allowed, ended for leaving, warnings or pastes, or clean.
+function IntegrityBadge({
+  attempt,
+  className,
+}: {
+  attempt: Attempt;
+  className?: string;
+}) {
+  const pastes =
+    attempt.pastes > 0
+      ? ` · ${attempt.pastes} paste${attempt.pastes === 1 ? "" : "s"}`
+      : "";
+  if (attempt.mode === "ai_allowed")
+    return (
+      <Badge variant="secondary" className={cn("w-fit", className)}>
+        AI allowed
+      </Badge>
+    );
+  if (attempt.endedEarly)
+    return (
+      <Badge variant="destructive" className={cn("w-fit", className)}>
+        Ended early{pastes}
+      </Badge>
+    );
+  if (attempt.warnings > 0 || attempt.pastes > 0)
+    return (
+      <Badge variant="warning" className={cn("w-fit", className)}>
+        {attempt.warnings > 0
+          ? `${attempt.warnings} of ${proctorStrikeLimit} warnings${pastes}`
+          : pastes.slice(3)}
+      </Badge>
+    );
+  return (
+    <Badge variant="success" className={cn("w-fit", className)}>
+      Clean
+    </Badge>
   );
 }
