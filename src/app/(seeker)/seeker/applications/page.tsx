@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ChevronDown } from "lucide-react";
 import { Suspense } from "react";
 
 import { DashboardSkeleton } from "@/components/layout/dashboard-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LiveRefresh } from "@/features/applications/components/live-refresh";
+import { stageLabels } from "@/features/applications/components/stage-badge";
 import { StageProgress } from "@/features/applications/components/stage-progress";
-import { Timeline } from "@/features/applications/components/timeline";
 import {
   listSeekerApplications,
   seekerApplicationsVersion,
@@ -42,12 +41,6 @@ function inView(view: View, stage: ApplicationStage) {
   if (view === "offers") return stage === "offered";
   if (view === "closed") return stage === "rejected";
   return true;
-}
-
-function updatedLabel(days: number) {
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return `${days} days ago`;
 }
 
 type Row = Awaited<ReturnType<typeof listSeekerApplications>>[number];
@@ -122,14 +115,14 @@ async function Applications({
       <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
         <div
           aria-hidden
-          className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_4.5rem_7.5rem_7.5rem_1rem] gap-6 border-b border-border bg-muted/40 px-6 py-3 text-xs font-semibold text-muted-foreground lg:grid"
+          className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_7rem_4.5rem_7rem_7rem] gap-6 border-b border-border bg-muted/40 px-6 py-3 text-xs font-semibold text-muted-foreground lg:grid"
         >
           <span>Role</span>
-          <span>Stage</span>
-          <span>Score</span>
-          <span>Last update</span>
-          <span>Job post</span>
-          <span />
+          <span className="text-center">Stage</span>
+          <span className="text-center">Salary</span>
+          <span className="text-center">Score</span>
+          <span className="text-center">Applied on</span>
+          <span className="text-center">Job post</span>
         </div>
 
         {shown.length ? (
@@ -159,112 +152,86 @@ function ApplicationRow({ application }: { application: Row }) {
   const open = application.status !== "rejected" && application.status !== "offered";
   const slow = open && waiting >= recruiterResponseWindowDays;
   const { job } = application;
-  const lastReason = [...application.events]
-    .reverse()
-    .find((event) => event.reason)?.reason;
+  // The company's latest word on this application, if they gave one.
+  const latest = [...application.events].reverse().find((event) => event.reason);
 
   return (
     <li>
-      <details className="group">
-        <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:px-6 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_4.5rem_7.5rem_7.5rem_1rem] lg:gap-6 [&::-webkit-details-marker]:hidden">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <CompanyMark name={job.company.name} />
-            <div className="min-w-0">
-              <p className="line-clamp-2 font-semibold lg:truncate">{job.title}</p>
-              <p className="text-sm text-muted-foreground lg:truncate">
-                {job.company.name} · {job.remote ? "Remote" : job.location}
-              </p>
-            </div>
-          </div>
-
-          <ChevronDown
-            aria-hidden
-            className="size-4 justify-self-end text-muted-foreground transition-transform group-open:rotate-180 lg:order-last"
-          />
-
-          <StageProgress
-            stage={application.status}
-            events={application.events}
-            className="col-span-2 lg:col-span-1"
-          />
-
-          <p className="text-sm lg:text-base">
-            <span className="text-muted-foreground lg:hidden">Score </span>
-            <span className="font-semibold tabular-nums">
-              {application.skillScore ?? "—"}
-            </span>
-            <span className="text-xs text-muted-foreground">/100</span>
-          </p>
-
-          <p className="text-right text-sm lg:text-left">
-            <span className={cn("font-medium", slow && "text-warning-foreground")}>
-              {updatedLabel(waiting)}
-            </span>
-            {slow && (
-              <span className="block text-xs text-warning-foreground">
-                Slow to respond
-              </span>
-            )}
-          </p>
-
-          <Button
-            asChild
-            variant="outline"
-            className="col-span-2 h-9 px-4 text-sm lg:col-span-1"
-          >
-            <Link href={`/jobs/${job.slug}`}>View role</Link>
-          </Button>
-        </summary>
-
-        <div className="space-y-5 border-t border-border bg-muted/30 px-5 py-5 sm:px-6">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-            <div>
-              <dt className="text-xs text-muted-foreground">Applied</dt>
-              <dd className="font-medium">{formatDate(application.appliedAt)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Salary</dt>
-              <dd className="font-medium">
-                {formatSalaryRange(job.salaryMin, job.salaryMax)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Location</dt>
-              <dd className="font-medium">{job.remote ? "Remote" : job.location}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Job post</dt>
-              <dd className="font-medium">
-                {job.status === "open" ? "Still open" : "Closed"}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="border-t border-border pt-5">
-            <p className="mb-3 text-xs font-semibold text-muted-foreground">History</p>
-            <Timeline events={application.events} />
-            {slow ? (
-              <p className="mt-4 text-xs leading-relaxed text-warning-foreground">
-                No update for {waiting} days, past the {recruiterResponseWindowDays}-day
-                window. {job.company.name} is marked as a slow responder.
-              </p>
-            ) : (
-              !lastReason &&
-              open && (
-                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  When {job.company.name} moves your application, the stage and their
-                  reason show up here.
-                </p>
-              )
-            )}
+      <div className="grid grid-cols-2 items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_7rem_4.5rem_7rem_7rem] lg:gap-6">
+        <div className="col-span-2 flex min-w-0 items-center gap-3.5 lg:col-span-1">
+          <CompanyMark name={job.company.name} />
+          <div className="min-w-0">
+            <p className="font-semibold lg:truncate">{job.title}</p>
+            <p className="text-sm text-muted-foreground lg:truncate">
+              {job.company.name} · {job.remote ? "Remote" : job.location}
+            </p>
           </div>
         </div>
-      </details>
+
+        <StageProgress
+          stage={application.status}
+          events={application.events}
+          className="col-span-2 lg:col-span-1"
+        />
+
+        <Cell label="Salary">
+          <span className="font-medium whitespace-nowrap">
+            {formatSalaryRange(job.salaryMin, job.salaryMax)}
+          </span>
+        </Cell>
+
+        <Cell label="Score">
+          <span className="font-semibold tabular-nums">
+            {application.skillScore ?? "—"}
+          </span>
+          <span className="text-xs text-muted-foreground">/100</span>
+        </Cell>
+
+        <Cell label="Applied on">
+          <span className="font-medium whitespace-nowrap">
+            {formatDate(application.appliedAt)}
+          </span>
+          {slow && (
+            <span className="block text-xs text-warning-foreground">
+              No reply in {waiting} days
+            </span>
+          )}
+        </Cell>
+
+        <Button
+          asChild
+          variant="outline"
+          className="h-9 px-4 text-sm lg:justify-self-center"
+        >
+          <Link href={`/jobs/${job.slug}`}>View role</Link>
+        </Button>
+      </div>
+
+      {latest && (
+        <p className="flex flex-col gap-0.5 border-t border-dashed border-border bg-muted/30 px-5 py-2.5 text-sm sm:flex-row sm:gap-2 sm:px-6">
+          <span className="shrink-0 font-medium">
+            {stageLabels[latest.toStage]} · {formatDate(latest.createdAt)}
+          </span>
+          <span className="min-w-0 text-muted-foreground">
+            &ldquo;{latest.reason}&rdquo;
+          </span>
+        </p>
+      )}
 
       {application.liveRound && application.liveChallenge && (
         <LiveRoundBar application={application} />
       )}
     </li>
+  );
+}
+
+// A value with its column name shown on phones, where there is no header row.
+function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0 text-sm lg:text-center">
+      <p className="text-xs text-muted-foreground lg:hidden">{label}</p>
+      <p>{children}</p>
+    </div>
   );
 }
 

@@ -62,7 +62,7 @@ export function StageProgress({
                 "before:absolute before:top-[9px] before:right-1/2 before:h-0.5 before:w-full",
               index > 0 &&
                 (lit && !stopped
-                  ? "before:bg-brand"
+                  ? "before:bg-success-foreground"
                   : lit
                     ? "before:bg-muted-foreground/40"
                     : "before:bg-border"),
@@ -72,7 +72,7 @@ export function StageProgress({
               aria-hidden
               className={cn(
                 "relative z-10 grid size-5 place-items-center rounded-full text-[10px] font-bold",
-                done && !stopped && "bg-brand text-white",
+                done && !stopped && "bg-success-foreground text-white",
                 done && stopped && "bg-muted-foreground/50 text-white",
                 current && "bg-card ring-2 ring-primary",
                 halted && "bg-destructive text-white",
@@ -90,8 +90,9 @@ export function StageProgress({
             <span
               className={cn(
                 "text-[11px] leading-none whitespace-nowrap",
-                // Narrow phones keep only the label that matters.
-                !current && !halted && "max-[359px]:invisible",
+                // Narrow phones, and the tight table column on small laptops, keep only
+                // the label that matters.
+                !current && !halted && "max-[359px]:invisible lg:max-xl:invisible",
                 current || halted ? "font-semibold" : "font-medium",
                 halted
                   ? "text-destructive"
