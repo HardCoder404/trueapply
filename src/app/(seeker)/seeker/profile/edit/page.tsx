@@ -8,6 +8,7 @@ import { accountEmail } from "@/features/auth/account-email";
 import { requireRole } from "@/features/auth/queries";
 import { SeekerProfileForm } from "@/features/settings/components/seeker-profile-form";
 import { dialCodes } from "@/features/settings/dial-codes";
+import { savedKey } from "@/lib/saved-key";
 
 export const metadata: Metadata = {
   title: "Edit profile",
@@ -20,6 +21,7 @@ async function EditProfile() {
   const [signIn, codes] = await Promise.all([accountEmail(account), dialCodes()]);
   return (
     <SeekerProfileForm
+      key={savedKey(account.name, account.seekerProfile)}
       user={account}
       signIn={signIn}
       dialCodes={codes}

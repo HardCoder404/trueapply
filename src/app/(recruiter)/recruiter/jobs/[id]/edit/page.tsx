@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/features/auth/queries";
 import { JobForm } from "@/features/jobs/components/job-form";
 import { getCompanyJob } from "@/features/jobs/queries";
+import { savedKey } from "@/lib/saved-key";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { ScoreTips } from "../../../_components/score-tips";
@@ -25,7 +26,7 @@ async function EditJobForm({ params }: Pick<EditJobPageProps, "params">) {
     : null;
   if (!job || job.status === "archived") notFound();
 
-  return <JobForm job={job} />;
+  return <JobForm key={savedKey(job)} job={job} />;
 }
 
 export default function EditJobPage({ params }: EditJobPageProps) {

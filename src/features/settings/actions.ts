@@ -99,6 +99,8 @@ export async function saveSeekerProfile(
 
   revalidatePath("/seeker/dashboard");
   revalidatePath("/seeker/profile");
+  // The form itself too, or opening it again shows what was there before.
+  revalidatePath("/seeker/profile/edit");
   revalidatePortfolio(account.handle);
   revalidatePath(`/u/${account.handle}`);
   redirect("/seeker/profile?saved=1");
