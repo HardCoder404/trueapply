@@ -145,6 +145,8 @@ export async function seekerInsights(userId: string) {
   return {
     applications: {
       total: apps.length,
+      responded: responded.length,
+      advanced: advanced.length,
       responseRate: pct(responded.length, apps.length),
       advanceRate: pct(advanced.length, apps.length),
       offers: offers.length,
