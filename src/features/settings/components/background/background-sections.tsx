@@ -4,6 +4,7 @@ import {
   Code2,
   FolderGit2,
   GraduationCap,
+  UserPen,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -26,16 +27,32 @@ import {
 } from "../../background";
 import { EducationEditor, ExperienceEditor, ProjectEditor } from "./editors";
 import { MoreText, SkillLine } from "./more-text";
+import { OrgLogo } from "./org-logo";
 
 // Everything in these sections is the person's own account. The tag says so,
 // next to skills that the platform did check.
+// Marks what the person wrote about themselves, as opposed to the graded
+// scores. Amber so it reads as a caution, with the reason on hover or focus.
+const note =
+  "Added by the person and not checked by TrueApply, unlike skill scores, which come from graded challenges.";
+
 export function SelfReported() {
   return (
-    <span
-      title="Written by the person. TrueApply has not checked it."
-      className="inline-flex h-6 items-center rounded-full bg-secondary px-2.5 text-xs font-semibold text-muted-foreground"
-    >
-      Self-reported
+    <span className="group/tag relative inline-flex">
+      <span
+        tabIndex={0}
+        className="inline-flex h-6 cursor-help items-center gap-1 rounded-full bg-warning px-2.5 text-xs font-semibold text-warning-foreground ring-1 ring-warning-foreground/20 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <UserPen className="size-3.5" aria-hidden />
+        Self-reported
+        <span className="sr-only">: {note}</span>
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none invisible absolute top-full left-0 z-20 mt-2 w-60 rounded-xl bg-ink px-3 py-2 text-xs leading-relaxed font-medium text-white opacity-0 shadow-soft transition-opacity group-focus-within/tag:visible group-focus-within/tag:opacity-100 group-hover/tag:visible group-hover/tag:opacity-100"
+      >
+        {note}
+      </span>
     </span>
   );
 }
@@ -90,7 +107,9 @@ function ExperienceItem({
     .join(" · ");
   return (
     <li className="flex gap-4">
-      <CompanyMark name={entry.company} shape="tile" />
+      <OrgLogo domain={entry.domain}>
+        <CompanyMark name={entry.company} shape="tile" />
+      </OrgLogo>
       <div className="min-w-0 flex-1 space-y-2.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -158,12 +177,14 @@ export function EducationSection({
           const range = formatRange(entry.start, entry.end, "Now");
           return (
             <li key={entry.id} className="flex gap-4">
-              <span
-                aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-muted-foreground"
-              >
-                <GraduationCap className="size-5" />
-              </span>
+              <OrgLogo domain={entry.domain}>
+                <span
+                  aria-hidden
+                  className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-muted-foreground"
+                >
+                  <GraduationCap className="size-5" />
+                </span>
+              </OrgLogo>
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

@@ -35,6 +35,7 @@ import type { VerificationGap } from "@/features/auth/verified";
 import { SkillScoreList } from "@/features/challenges/components/skill-score-list";
 import type { SkillScore } from "@/features/challenges/types";
 import { CompanyMark } from "@/features/jobs/components/company-mark";
+import { OrgLogo } from "./background/org-logo";
 import { experienceLevelLabels, noticeSummary, workModeLabels } from "@/lib/constants";
 import { formatLakhs } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -272,7 +273,11 @@ export function SeekerProfileView({
     { label: "Verified skills", value: scores.length },
     { label: "Best score", value: scores.at(0)?.score ?? "—" },
     { label: "Challenges graded", value: graded },
-    { label: "Work experience", value: worked ? formatSpan(worked) : "—" },
+    {
+      label: "Work experience",
+      // Keeps each number with its unit, so a wrap falls between "2 yrs" and "1 mo".
+      value: worked ? formatSpan(worked).replace(/ (?=yrs?|mos?)/g, "\u00a0") : "—",
+    },
   ];
   const actions = (
     <>
@@ -351,101 +356,127 @@ export function SeekerProfileView({
                     name.trim().charAt(0).toUpperCase()
                   )}
                 </span>
-                <div className="hidden flex-wrap justify-end gap-2.5 sm:flex">
-                  {actions}
+              </div>
+
+              {/* Who they are on the left; where they work and studied stacked on
+                  the right, the way LinkedIn sets out a profile's top card. */}
+              <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-10">
+                <div className="min-w-0 xl:col-start-1">
+                  <h1 className="mt-4 flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
+                    {name}
+                    {gaps.length ? (
+                      <NotVerifiedYet
+                        gaps={gaps}
+                        href={gapHref(gaps[0], completion.missing)}
+                        className="size-5 sm:size-6"
+                      />
+                    ) : (
+                      <VerifiedTick className="size-7 sm:size-8" />
+                    )}
+                  </h1>
+                  {profile?.headline ? (
+                    <p className="mt-1.5 text-lg text-pretty text-muted-foreground">
+                      {profile.headline}
+                    </p>
+                  ) : (
+                    <Link href={`${edit}#basics`} className={`mt-1.5 ${link}`}>
+                      <Plus className="size-3.5" aria-hidden />
+                      Add a headline
+                    </Link>
+                  )}
+                </div>
+                {(job || school) && (
+                  <ul className="mt-4 flex flex-col gap-3 text-sm xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-5 xl:w-64">
+                    {job && (
+                      <li className="flex min-w-0 items-center gap-2.5">
+                        <OrgLogo domain={job.domain} className="size-10 rounded-xl">
+                          <CompanyMark
+                            name={job.company}
+                            shape="tile"
+                            className="size-10 rounded-xl text-base"
+                          />
+                        </OrgLogo>
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            {job.company}
+                          </span>
+                          <span className="block truncate text-muted-foreground">
+                            {job.title}
+                          </span>
+                        </span>
+                      </li>
+                    )}
+                    {school && (
+                      <li className="flex min-w-0 items-center gap-2.5">
+                        <OrgLogo domain={school.domain} className="size-10 rounded-xl">
+                          <span
+                            aria-hidden
+                            className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground"
+                          >
+                            <GraduationCap className="size-4" />
+                          </span>
+                        </OrgLogo>
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            {school.school}
+                          </span>
+                          <span className="block truncate text-muted-foreground">
+                            {[school.degree, school.field].filter(Boolean).join(", ")}
+                          </span>
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+                )}
+                <div className="min-w-0 xl:col-start-1">
+                  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground xl:col-start-1">
+                    {facts.map(({ icon: Icon, text }) => (
+                      <li key={text} className="inline-flex items-center gap-1.5">
+                        <Icon className="size-4 shrink-0" aria-hidden />
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
+                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                    {links.map((item) => (
+                      <li key={item.label}>
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={link}
+                        >
+                          {item.label}
+                          <ArrowUpRight className="size-3.5" aria-hidden />
+                          <span className="sr-only">(opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                    {links.length > 0 && !profile?.githubUrl && (
+                      <li>
+                        <Link href={`${edit}#links`} className={link}>
+                          <Plus className="size-3.5" aria-hidden />
+                          Add GitHub
+                        </Link>
+                      </li>
+                    )}
+                    {links.length === 0 && (
+                      <li>
+                        <Link href={`${edit}#links`} className={link}>
+                          <Plus className="size-3.5" aria-hidden />
+                          Add your GitHub, LinkedIn, X or website
+                        </Link>
+                      </li>
+                    )}
+                  </ul>
                 </div>
               </div>
 
-              <h1 className="mt-4 flex flex-wrap items-center gap-x-2.5 text-3xl font-bold tracking-tight sm:text-4xl">
-                {name}
-                {gaps.length ? (
-                  <NotVerifiedYet
-                    gaps={gaps}
-                    href={gapHref(gaps[0], completion.missing)}
-                    className="size-5 sm:size-6"
-                  />
-                ) : (
-                  <VerifiedTick className="size-7 sm:size-8" />
-                )}
-              </h1>
-              {profile?.headline ? (
-                <p className="mt-1.5 text-lg text-pretty text-muted-foreground">
-                  {profile.headline}
-                </p>
-              ) : (
-                <Link href={`${edit}#basics`} className={`mt-1.5 ${link}`}>
-                  <Plus className="size-3.5" aria-hidden />
-                  Add a headline
-                </Link>
-              )}
-              {(job || school) && (
-                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-                  {job && (
-                    <li className="flex min-w-0 items-center gap-2.5">
-                      <CompanyMark
-                        name={job.company}
-                        shape="tile"
-                        className="size-8 rounded-lg text-sm"
-                      />
-                      <span className="min-w-0">
-                        <span className="block font-semibold">{job.title}</span>
-                        <span className="block text-muted-foreground">{job.company}</span>
-                      </span>
-                    </li>
-                  )}
-                  {school && (
-                    <li className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        aria-hidden
-                        className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground"
-                      >
-                        <GraduationCap className="size-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-semibold">{school.school}</span>
-                        <span className="block text-muted-foreground">
-                          {[school.degree, school.field].filter(Boolean).join(", ")}
-                        </span>
-                      </span>
-                    </li>
-                  )}
-                </ul>
-              )}
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                {facts.map(({ icon: Icon, text }) => (
-                  <li key={text} className="inline-flex items-center gap-1.5">
-                    <Icon className="size-4 shrink-0" aria-hidden />
-                    {text}
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-                {links.map((item) => (
-                  <li key={item.label}>
-                    <a href={item.href} target="_blank" rel="noreferrer" className={link}>
-                      {item.label}
-                      <ArrowUpRight className="size-3.5" aria-hidden />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-                {links.length > 0 && !profile?.githubUrl && (
-                  <li>
-                    <Link href={`${edit}#links`} className={link}>
-                      <Plus className="size-3.5" aria-hidden />
-                      Add GitHub
-                    </Link>
-                  </li>
-                )}
-                {links.length === 0 && (
-                  <li>
-                    <Link href={`${edit}#links`} className={link}>
-                      <Plus className="size-3.5" aria-hidden />
-                      Add your GitHub, LinkedIn, X or website
-                    </Link>
-                  </li>
-                )}
-              </ul>
+              {/* Under what the profile says, as LinkedIn puts its buttons,
+                  rather than crowding the corner beside the photo. */}
+              <div className="mt-5 hidden flex-wrap items-center gap-2.5 sm:flex">
+                {actions}
+              </div>
 
               {/* On a phone the same actions as two even rows under the name. */}
               <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">

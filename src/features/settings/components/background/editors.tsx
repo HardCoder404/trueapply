@@ -27,6 +27,7 @@ import {
 import { coverTypes } from "../../cover";
 import { EntryDialog, type Errors } from "./entry-dialog";
 import { MonthField } from "./month-field";
+import { OrgField } from "./org-field";
 
 const wide = "sm:col-span-2";
 
@@ -90,12 +91,14 @@ function ExperienceFields({
         />
       </Field>
       <Field id="company" label="Company" error={errors.company}>
-        <Input
+        <OrgField
+          kind="company"
           id="company"
           name="company"
           defaultValue={entry?.company}
-          placeholder="Quess Corp"
-          required
+          defaultDomain={entry?.domain}
+          placeholder="Search or type a company"
+          invalid={Boolean(errors.company)}
         />
       </Field>
       <Field id="type" label="Kind of role" error={errors.type}>
@@ -220,12 +223,14 @@ export function EducationEditor({
             error={errors.school}
             className={wide}
           >
-            <Input
+            <OrgField
+              kind="school"
               id="school"
               name="school"
               defaultValue={entry?.school}
-              placeholder="Galgotias University"
-              required
+              defaultDomain={entry?.domain}
+              placeholder="Search or type a college or school"
+              invalid={Boolean(errors.school)}
             />
           </Field>
           <Field id="degree" label="Degree or class" error={errors.degree}>

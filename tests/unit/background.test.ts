@@ -4,6 +4,7 @@ import type { ExperienceEntry } from "@/db/schema";
 import { seekerCompletion } from "@/features/auth/profile-completion";
 import {
   currentJob,
+  educationSchema,
   experienceSchema,
   formatRange,
   formatSpan,
@@ -160,5 +161,30 @@ describe("completion", () => {
         ],
       }).percent,
     ).toBe(100);
+  });
+});
+
+describe("organisation website", () => {
+  const school = {
+    school: "Galgotias University",
+    degree: "BTech",
+    field: "",
+    start: "",
+    end: "",
+    grade: "",
+    description: "",
+  };
+
+  it("keeps a picked website and drops an empty one", () => {
+    expect(
+      educationSchema.parse({ ...school, domain: "GalgotiasUniversity.edu.in" }).domain,
+    ).toBe("galgotiasuniversity.edu.in");
+    expect(educationSchema.parse({ ...school, domain: "" }).domain).toBeNull();
+    expect(educationSchema.parse(school).domain).toBeNull();
+  });
+
+  it("refuses anything that is not a bare host name", () => {
+    for (const domain of ["../etc", "https://du.ac.in", "du", "a b.com"])
+      expect(educationSchema.safeParse({ ...school, domain }).success).toBe(false);
   });
 });

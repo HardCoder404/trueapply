@@ -37,6 +37,7 @@ const fields: Record<Kind, string[]> = {
   experience: [
     "title",
     "company",
+    "domain",
     "type",
     "location",
     "workplace",
@@ -46,7 +47,16 @@ const fields: Record<Kind, string[]> = {
     "description",
     "skills",
   ],
-  education: ["school", "degree", "field", "start", "end", "grade", "description"],
+  education: [
+    "school",
+    "domain",
+    "degree",
+    "field",
+    "start",
+    "end",
+    "grade",
+    "description",
+  ],
   projects: [
     "name",
     "start",

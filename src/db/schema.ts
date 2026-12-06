@@ -47,6 +47,8 @@ export type ExperienceEntry = {
   id: string;
   title: string;
   company: string;
+  // The company's website, when it was picked from the search, for its logo.
+  domain?: string | null;
   type: (typeof employmentTypes)[number];
   location: string | null;
   workplace: (typeof workplaceTypes)[number] | null;
@@ -59,6 +61,7 @@ export type ExperienceEntry = {
 export type EducationEntry = {
   id: string;
   school: string;
+  domain?: string | null;
   degree: string;
   field: string | null;
   start: string | null;

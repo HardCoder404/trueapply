@@ -138,6 +138,14 @@ const month = z
     const year = Number(value.slice(0, 4));
     return year >= 1960 && monthIndex(value) <= monthIndex(thisMonth());
   }, "Pick a month that has already started");
+// A bare host name such as quesscorp.com or du.ac.in, nothing more.
+export const domainPattern =
+  /^(?=.{4,100}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
+const domain = z
+  .union([z.literal(""), z.string().trim().toLowerCase().regex(domainPattern)])
+  .optional()
+  .transform((value) => value || null);
+
 const optionalMonth = z.union([z.literal(""), month]).transform((value) => value || null);
 
 const link = z
@@ -172,6 +180,7 @@ export const experienceSchema = z
   .object({
     title: required(100, "Add your title"),
     company: required(100, "Add the company"),
+    domain,
     type: z.enum(employmentTypes, { error: "Pick the kind of role" }),
     location: optional(100),
     workplace: z
@@ -193,6 +202,7 @@ export const experienceSchema = z
 export const educationSchema = z
   .object({
     school: required(120, "Add the school or college"),
+    domain,
     degree: required(100, "Add the degree or class"),
     field: optional(100),
     start: optionalMonth,

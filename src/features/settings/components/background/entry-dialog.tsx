@@ -69,7 +69,18 @@ export function EntryDialog(props: EntryDialogProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-2xl"
+        // Escape in an open suggestion list closes the list, not the form.
+        onEscapeKeyDown={(event) => {
+          const focused = document.activeElement;
+          if (
+            focused?.getAttribute("role") === "combobox" &&
+            focused.getAttribute("aria-expanded") === "true"
+          )
+            event.preventDefault();
+        }}
+      >
         <div className="border-b border-border px-6 pt-6 pb-4">
           <DialogTitle className="text-lg font-bold tracking-tight">
             {props.title}
