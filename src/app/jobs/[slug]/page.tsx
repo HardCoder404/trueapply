@@ -39,8 +39,18 @@ import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { verdictFor, verdictLabels } from "@/features/jobs/reality-score";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
 import type { JobWithCompany } from "@/features/jobs/types";
-import { employmentTypeLabels, siteConfig, workplaceLabels } from "@/lib/constants";
-import { daysBetween, experienceRange, formatDate, formatSalaryRange } from "@/lib/format";
+import {
+  employmentTypeLabels,
+  siteConfig,
+  siteUrl,
+  workplaceLabels,
+} from "@/lib/constants";
+import {
+  daysBetween,
+  experienceRange,
+  formatDate,
+  formatSalaryRange,
+} from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type JobPageProps = PageProps<"/jobs/[slug]">;
@@ -61,7 +71,6 @@ export async function generateMetadata({ params }: JobPageProps): Promise<Metada
 }
 
 function jobPostingJsonLd(job: JobWithCompany) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url;
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -468,7 +477,10 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
                   {company.hiringProcess.map((round, index) => (
                     <li key={round.title} className="flex items-center gap-2">
                       {index > 0 && (
-                        <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
+                        <ChevronRight
+                          className="size-3.5 text-muted-foreground"
+                          aria-hidden
+                        />
                       )}
                       {round.title}
                     </li>

@@ -1,6 +1,6 @@
-import { siteConfig } from "@/lib/constants";
+import { siteConfig, siteUrl as baseUrl } from "@/lib/constants";
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url;
+const siteUrl = () => baseUrl;
 
 function escape(text: string) {
   return text.replace(

@@ -11,7 +11,7 @@ import { isVerifiedPerson } from "@/features/auth/verified";
 import { Button } from "@/components/ui/button";
 import { getCachedPortfolio } from "@/features/challenges/cache";
 import { PrintButton } from "@/features/challenges/components/print-button";
-import { experienceLevelLabels, siteConfig } from "@/lib/constants";
+import { experienceLevelLabels, siteConfig, siteUrl } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import {
   employmentLabels,
@@ -50,7 +50,7 @@ async function Cv({ params }: Pick<CvPageProps, "params">) {
   const claimed = (profile?.skills ?? []).filter(
     (skill) => !verified.has(skill.toLowerCase()),
   );
-  const portfolioUrl = `${siteConfig.url}/u/${portfolio.handle}`;
+  const portfolioUrl = `${siteUrl}/u/${portfolio.handle}`;
   const facts = [
     profile?.currentPosition,
     profile?.location,

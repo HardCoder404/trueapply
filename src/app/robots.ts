@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { siteConfig } from "@/lib/constants";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url;
+import { siteUrl } from "@/lib/constants";
 
 export default function robots(): MetadataRoute.Robots {
   return {

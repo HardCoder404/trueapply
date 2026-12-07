@@ -4,7 +4,7 @@ import { Inter } from "next/font/google";
 
 import { ShieldIntro } from "@/components/intro/shield-intro";
 import { clerkAppearance } from "@/features/auth/appearance";
-import { siteConfig } from "@/lib/constants";
+import { siteConfig, siteUrl } from "@/lib/constants";
 
 import "./globals.css";
 
@@ -13,8 +13,6 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
