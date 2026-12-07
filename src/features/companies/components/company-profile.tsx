@@ -222,9 +222,9 @@ export function CompanyProfile({
             <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
           )}
           {coverControls}
-          <dl className="relative m-3 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border/60 shadow-soft sm:m-4">
+          <dl className="relative m-3 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border/60 shadow-soft backdrop-blur-md sm:m-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="bg-card/90 p-4 backdrop-blur-md">
+              <div key={stat.label} className="bg-card/90 p-4">
                 <dt className="text-xs font-medium text-muted-foreground">
                   {stat.label}
                 </dt>

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { ApplicationStage } from "@/lib/constants";
 import { keepTyped } from "@/lib/keep-typed";
@@ -49,10 +49,9 @@ export function StageForm({
         <label className="sr-only" htmlFor={`reason-${applicationId}`}>
           Reason the candidate will see
         </label>
-        <Textarea
+        <Input
           id={`reason-${applicationId}`}
           name="reason"
-          rows={2}
           required
           minLength={8}
           maxLength={400}

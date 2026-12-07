@@ -100,14 +100,16 @@ async function Analytics() {
 
       <section
         aria-labelledby="funnel-heading"
-        className="grid gap-4 lg:grid-cols-[1fr_1.4fr] lg:items-start"
+        className="grid gap-4 lg:grid-cols-[1fr_1.4fr]"
       >
-        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
-          <Eyebrow as="h2" id="funnel-heading">
+        <div className="flex flex-col rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
+          <Eyebrow as="h2" id="funnel-heading" className="self-start">
             Pipeline conversion
           </Eyebrow>
-          <div className="mt-5">
+          {/* The stages spread over the height the table beside them sets. */}
+          <div className="mt-5 flex flex-1 flex-col">
             <BarList
+              className="flex flex-1 flex-col justify-between gap-3.5 space-y-0"
               rows={funnel.map((f, i) => ({
                 label: stageLabels[f.stage],
                 value: f.count,
@@ -126,42 +128,53 @@ async function Analytics() {
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card shadow-soft">
-          <div className="border-b border-border p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-6">
             <Eyebrow as="h2">Per role</Eyebrow>
+            <p className="text-sm text-muted-foreground">
+              {perJob.filter((job) => job.status === "open").length} open of{" "}
+              {perJob.length} · {perJob.reduce((sum, job) => sum + job.applicants, 0)}{" "}
+              applicants
+            </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <tr className="border-b border-border text-left text-xs whitespace-nowrap text-muted-foreground">
                   <th className="px-5 py-3 font-medium">Role</th>
-                  <th className="px-3 py-3 font-medium">Applicants</th>
-                  <th className="px-3 py-3 font-medium">Waiting</th>
-                  <th className="px-3 py-3 font-medium">Interviews</th>
-                  <th className="px-3 py-3 font-medium">Avg score</th>
-                  <th className="px-3 py-3 font-medium">Answered</th>
-                  <th className="px-5 py-3 font-medium">Reality</th>
+                  <th className="px-3 py-3 text-center font-medium">Applicants</th>
+                  <th className="px-3 py-3 text-center font-medium">Waiting</th>
+                  <th className="px-3 py-3 text-center font-medium">Interviews</th>
+                  <th className="px-3 py-3 text-center font-medium">Avg score</th>
+                  <th className="px-3 py-3 text-center font-medium">Answered</th>
+                  <th className="px-5 py-3 text-center font-medium">Reality</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {perJob.map((job) => (
                   <tr key={job.id}>
-                    <td className="max-w-56 px-5 py-3">
+                    <td className="min-w-48 px-5 py-3">
                       <Link
                         href={`/recruiter/jobs/${job.id}/applicants`}
-                        className="tap-target block truncate font-medium underline-offset-4 hover:underline"
+                        className="tap-target block font-medium underline-offset-4 hover:underline"
                       >
                         {job.title}
                       </Link>
                       <JobStatusBadge status={job.status} className="mt-1.5" />
                     </td>
-                    <td className="px-3 py-3 tabular-nums">{job.applicants}</td>
-                    <td className="px-3 py-3 tabular-nums">{job.waiting}</td>
-                    <td className="px-3 py-3 tabular-nums">{job.interviews}</td>
-                    <td className="px-3 py-3 tabular-nums">{job.meanScore ?? "—"}</td>
-                    <td className="px-3 py-3 tabular-nums">
+                    <td className="px-3 py-3 text-center tabular-nums">
+                      {job.applicants}
+                    </td>
+                    <td className="px-3 py-3 text-center tabular-nums">{job.waiting}</td>
+                    <td className="px-3 py-3 text-center tabular-nums">
+                      {job.interviews}
+                    </td>
+                    <td className="px-3 py-3 text-center tabular-nums">
+                      {job.meanScore ?? "—"}
+                    </td>
+                    <td className="px-3 py-3 text-center tabular-nums">
                       {job.responseRate == null ? "—" : `${job.responseRate}%`}
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-3 text-center">
                       <RealityBadge score={job.realityScore} />
                     </td>
                   </tr>

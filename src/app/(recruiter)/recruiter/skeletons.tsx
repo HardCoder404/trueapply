@@ -699,7 +699,7 @@ export function AnalyticsSkeleton() {
           ))}
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
         <div className={cn(card, "p-5 sm:p-6")}>
           <Eyebrow className="w-36" />
           <div className="mt-5">
