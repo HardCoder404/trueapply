@@ -11,6 +11,7 @@ import { TagInput } from "@/components/forms/tag-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CityField } from "@/features/places/components/city-field";
 import {
   employmentTypeLabels,
   employmentTypes,
@@ -112,13 +113,13 @@ export function JobForm({ job }: { job?: Job }) {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field id="location" label="Location" error={errors.location?.[0]}>
-          <Input
+          <CityField
             id="location"
             name="location"
             defaultValue={job?.location}
             placeholder="Bengaluru"
+            withCountry={false}
             required
-            maxLength={80}
           />
         </Field>
         <div className="space-y-2">

@@ -21,6 +21,7 @@ import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
 import { CompanyField } from "@/features/companies/components/company-field";
+import { CityField } from "@/features/places/components/city-field";
 import type { CompanyMatch } from "@/features/companies/search";
 import { keepTyped } from "@/lib/keep-typed";
 import { cn } from "@/lib/utils";
@@ -132,13 +133,7 @@ export function OnboardingForm({
                 error={errors.experienceLevel?.[0]}
               />
               <Field id="location" label="Current city" optional error={errors.location?.[0]}>
-                <Input
-                  id="location"
-                  name="location"
-                  placeholder="Bengaluru, India"
-                  autoComplete="address-level2"
-                  maxLength={80}
-                />
+                <CityField id="location" name="location" />
               </Field>
               <Field id="bio" label="About you" optional error={errors.bio?.[0]}>
                 <Textarea
@@ -227,14 +222,7 @@ export function OnboardingForm({
                       label="Headquarters"
                       error={errors.headquarters?.[0]}
                     >
-                      <Input
-                        id="headquarters"
-                        name="headquarters"
-                        placeholder="Bengaluru, India"
-                        autoComplete="address-level2"
-                        required
-                        maxLength={80}
-                      />
+                      <CityField id="headquarters" name="headquarters" required />
                     </Field>
                     <Field
                       id="linkedinUrl"

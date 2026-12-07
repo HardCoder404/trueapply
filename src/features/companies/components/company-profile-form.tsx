@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Company } from "@/features/auth/types";
+import { CityField } from "@/features/places/components/city-field";
 import {
   commonBenefits,
   companyKindLabels,
@@ -194,13 +195,11 @@ export function CompanyProfileForm({ company }: { company: Company }) {
             />
           </Field>
           <Field id="headquarters" label="Headquarters" error={first("headquarters")}>
-            <Input
+            <CityField
               id="headquarters"
               name="headquarters"
               defaultValue={company.headquarters ?? ""}
-              placeholder="Bengaluru, India"
               required
-              maxLength={80}
             />
           </Field>
           <Field

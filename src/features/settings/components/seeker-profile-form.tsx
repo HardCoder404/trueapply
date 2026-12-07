@@ -31,6 +31,7 @@ import {
   workModes,
 } from "@/lib/constants";
 
+import { CityField } from "@/features/places/components/city-field";
 import { inrToLakhs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { keepTyped } from "@/lib/keep-typed";
@@ -454,14 +455,11 @@ export function SeekerProfileForm({
               hint="Where you live now, so companies know if you can come in."
               error={errors.location?.[0]}
             >
-              <Input
+              <CityField
                 id="location"
                 name="location"
-                aria-describedby={errors.location ? "location-error" : "location-hint"}
+                describedBy={errors.location ? "location-error" : "location-hint"}
                 defaultValue={profile?.location ?? ""}
-                placeholder="Bengaluru, India"
-                autoComplete="address-level2"
-                maxLength={80}
               />
             </Field>
           </div>
