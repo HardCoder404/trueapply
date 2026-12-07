@@ -1,6 +1,5 @@
 import "server-only";
 
-import { currentUser } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { after } from "next/server";
 
@@ -8,6 +7,7 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 
 import type { User } from "./types";
+import { clerkUserOrNull } from "./clerk-user";
 
 // The address the person signs in with right now. It is changed in Clerk's
 // account window, so the copy stored at onboarding can fall behind; when it
@@ -16,7 +16,7 @@ import type { User } from "./types";
 // came with a Google sign-in belongs to that Google account, so it is not
 // offered for change.
 export async function accountEmail(account: User) {
-  const clerkUser = await currentUser();
+  const clerkUser = await clerkUserOrNull();
   const primary = clerkUser?.primaryEmailAddress;
   const email = primary?.emailAddress ?? account.email;
   const emailVerified = primary
@@ -24,7 +24,7 @@ export async function accountEmail(account: User) {
     : account.emailVerified;
   const fromGoogle = Boolean(
     primary?.linkedTo.some((link) => link.type === "oauth_google") ||
-      primary?.verification?.strategy === "from_oauth_google",
+    primary?.verification?.strategy === "from_oauth_google",
   );
 
   if (email !== account.email || emailVerified !== account.emailVerified) {

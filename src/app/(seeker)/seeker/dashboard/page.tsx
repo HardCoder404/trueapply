@@ -1,4 +1,3 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { after, connection } from "next/server";
@@ -14,6 +13,7 @@ import { verificationGaps } from "@/features/auth/verified";
 import { listUserAttempts, listUserSkillScores } from "@/features/challenges/queries";
 import { countPendingInvites } from "@/features/talent/queries";
 import { SeekerOverviewSkeleton } from "@/features/analytics/components/seeker-overview-skeleton";
+import { clerkUserOrNull } from "@/features/auth/clerk-user";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -30,13 +30,14 @@ async function SeekerDashboard() {
       listSeekerApplications(account.id),
       countPendingInvites(account.id),
       seekerInsights(account.id),
-      currentUser(),
+      clerkUserOrNull(),
     ]);
 
   // The tick needs a confirmed email, a complete profile and at least one
   // skill proven in a graded challenge (see features/auth/verified).
-  const emailVerified =
-    clerkUser?.primaryEmailAddress?.verification?.status === "verified";
+  const emailVerified = clerkUser
+    ? clerkUser.primaryEmailAddress?.verification?.status === "verified"
+    : account.emailVerified;
   // Pages that show this person to others read the stored copy, so keep it in
   // step with Clerk whenever the two differ.
   if (clerkUser && emailVerified !== account.emailVerified) {

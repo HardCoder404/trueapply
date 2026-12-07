@@ -1,4 +1,3 @@
-import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,6 +9,7 @@ import { listUserAttempts, listUserSkillScores } from "@/features/challenges/que
 import { SeekerProfileView } from "@/features/settings/components/seeker-profile-view";
 import { coverUrl } from "@/features/settings/cover";
 import { SeekerProfileSkeleton } from "@/features/settings/components/seeker-profile-skeleton";
+import { clerkUserOrNull } from "@/features/auth/clerk-user";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -25,7 +25,7 @@ async function Profile({ searchParams }: Pick<ProfilePageProps, "searchParams">)
     await Promise.all([
       listUserSkillScores(account.id),
       listUserAttempts(account.id),
-      currentUser(),
+      clerkUserOrNull(),
       searchParams,
       accountEmail(account),
     ]);

@@ -1,4 +1,4 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -10,6 +10,7 @@ import { OnboardingForm } from "@/features/auth/components/onboarding-form";
 import { OnboardingSkeleton } from "@/features/auth/components/onboarding-skeleton";
 import { dashboardPath, getCurrentUser } from "@/features/auth/queries";
 import { userRoles, type UserRole } from "@/lib/constants";
+import { clerkUserOrNull } from "@/features/auth/clerk-user";
 
 export const metadata: Metadata = {
   title: "Set up your account",
@@ -28,7 +29,7 @@ async function OnboardingFormForUser() {
   const account = await getCurrentUser();
   if (account) redirect(dashboardPath(account.role));
 
-  const clerkUser = await currentUser();
+  const clerkUser = await clerkUserOrNull();
   const email = clerkUser?.primaryEmailAddress?.emailAddress ?? null;
   const defaultName = [clerkUser?.firstName, clerkUser?.lastName]
     .filter(Boolean)
