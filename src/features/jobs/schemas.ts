@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { companySizes } from "@/lib/constants";
+import { companySizes, employmentTypes, workplaceTypes } from "@/lib/constants";
 import { daysBetween } from "@/lib/format";
 
 const lakhs = z.coerce
@@ -19,7 +19,30 @@ export const jobSchema = z
     salaryMinLakhs: lakhs,
     salaryMaxLakhs: lakhs,
     location: z.string().trim().min(2, "Add a city or region").max(80),
-    remote: z.boolean(),
+    workplace: z.enum(workplaceTypes, "Pick where the work happens"),
+    employmentType: z.enum(employmentTypes, "Pick the kind of role"),
+    department: z
+      .string()
+      .trim()
+      .max(60)
+      .transform((value) => value || null),
+    experienceMin: z.coerce
+      .number({ message: "Years, like 2" })
+      .int("Whole years")
+      .min(0)
+      .max(30, "Up to 30 years"),
+    experienceMax: z
+      .string()
+      .trim()
+      .refine((value) => !value || (/^\d{1,2}$/.test(value) && +value <= 40), {
+        message: "Years, like 5, or leave it empty",
+      })
+      .transform((value) => (value ? Number(value) : null)),
+    openings: z.coerce
+      .number({ message: "How many people, like 1" })
+      .int()
+      .min(1, "At least one")
+      .max(100, "Up to 100"),
     skills: z
       .array(z.string().trim().min(1).max(40))
       .min(1, "Add at least one skill")
@@ -38,6 +61,10 @@ export const jobSchema = z
   .refine((job) => job.salaryMaxLakhs >= job.salaryMinLakhs, {
     path: ["salaryMaxLakhs"],
     message: "Maximum must be at least the minimum",
+  })
+  .refine((job) => job.experienceMax == null || job.experienceMax >= job.experienceMin, {
+    path: ["experienceMax"],
+    message: "Must be at least the minimum",
   });
 
 export type JobInput = z.infer<typeof jobSchema>;

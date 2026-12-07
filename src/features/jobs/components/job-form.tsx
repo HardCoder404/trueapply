@@ -3,12 +3,20 @@
 import { ArrowRight } from "lucide-react";
 import { useActionState, useState } from "react";
 
+import { ChoiceGroup } from "@/components/forms/choice-group";
 import { NumberInput } from "@/components/forms/number-input";
+import { SegmentedChoice } from "@/components/forms/segmented-choice";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  employmentTypeLabels,
+  employmentTypes,
+  workplaceLabels,
+  workplaceTypes,
+} from "@/lib/constants";
 import { inrToLakhs, toDateInputValue } from "@/lib/format";
 import { keepTyped } from "@/lib/keep-typed";
 
@@ -90,7 +98,19 @@ export function JobForm({ job }: { job?: Job }) {
         </Field>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-[1fr_auto]">
+      <ChoiceGroup
+        name="employmentType"
+        label="Kind of role"
+        columns={3}
+        defaultValue={job?.employmentType ?? "full_time"}
+        choices={employmentTypes.map((type) => ({
+          value: type,
+          label: employmentTypeLabels[type],
+        }))}
+        error={errors.employmentType?.[0]}
+      />
+
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field id="location" label="Location" error={errors.location?.[0]}>
           <Input
             id="location"
@@ -101,15 +121,71 @@ export function JobForm({ job }: { job?: Job }) {
             maxLength={80}
           />
         </Field>
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-full border border-input bg-card px-4 text-sm font-medium transition-colors has-checked:border-primary has-checked:bg-accent has-checked:text-accent-foreground">
-          <input
-            type="checkbox"
-            name="remote"
-            defaultChecked={job?.remote}
-            className="size-4 accent-primary"
+        <div className="space-y-2">
+          <p id="workplace-label" className="text-sm font-medium">
+            Workplace
+          </p>
+          <SegmentedChoice
+            name="workplace"
+            labelledBy="workplace-label"
+            defaultValue={job?.workplace ?? "on_site"}
+            choices={workplaceTypes.map((type) => ({
+              value: type,
+              label: workplaceLabels[type],
+            }))}
           />
-          Remote friendly
-        </label>
+        </div>
+      </div>
+
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Field
+          id="experienceMin"
+          label="Experience from (years)"
+          error={errors.experienceMin?.[0]}
+        >
+          <NumberInput
+            id="experienceMin"
+            name="experienceMin"
+            kind="digits"
+            max={30}
+            defaultValue={job?.experienceMin ?? ""}
+            placeholder="0 for freshers"
+          />
+        </Field>
+        <Field
+          id="experienceMax"
+          label="Experience to (years)"
+          optional
+          error={errors.experienceMax?.[0]}
+        >
+          <NumberInput
+            id="experienceMax"
+            name="experienceMax"
+            kind="digits"
+            max={40}
+            defaultValue={job?.experienceMax ?? ""}
+            placeholder="No limit"
+          />
+        </Field>
+        <Field id="openings" label="Openings" error={errors.openings?.[0]}>
+          <NumberInput
+            id="openings"
+            name="openings"
+            kind="digits"
+            max={100}
+            defaultValue={job?.openings ?? 1}
+            placeholder="1"
+          />
+        </Field>
+        <Field id="department" label="Team" optional error={errors.department?.[0]}>
+          <Input
+            id="department"
+            name="department"
+            defaultValue={job?.department ?? ""}
+            placeholder="Engineering"
+            maxLength={60}
+          />
+        </Field>
       </div>
 
       <Field

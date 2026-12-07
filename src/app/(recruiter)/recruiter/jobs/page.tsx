@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/features/auth/queries";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { listCompanyJobs } from "@/features/jobs/queries";
+import { workplaceLabels } from "@/lib/constants";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 
 import { JobStatusBadge } from "../_components/job-status-badge";
@@ -78,7 +79,7 @@ async function CompanyJobs() {
                   <MapPin className="size-4 shrink-0 text-foreground/60" />
                   <span className="truncate">
                     {job.location}
-                    {job.remote && " · Remote"}
+                    {` · ${workplaceLabels[job.workplace]}`}
                   </span>
                 </li>
                 <li className="flex items-center gap-2">

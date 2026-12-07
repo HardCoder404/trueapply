@@ -11,6 +11,7 @@ import { jobs } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
 import { ensureChallenges } from "@/features/challenges/ensure";
 import { indexJobById, removeJobIndex } from "@/features/coach/index-jobs";
+import { revalidateCompanyPage } from "@/features/companies/cache";
 import { revalidateJobCache } from "./cache";
 import { lakhsToInr, slugify } from "@/lib/format";
 
@@ -46,8 +47,9 @@ async function syncIndex(jobId: string, open: boolean) {
   }
 }
 
-function revalidateJobPaths(slug?: string) {
+function revalidateJobPaths(slug?: string, companySlug?: string | null) {
   if (slug) revalidateJobCache(slug);
+  if (companySlug) revalidateCompanyPage(companySlug);
   revalidatePath("/jobs");
   revalidatePath("/recruiter/jobs");
   revalidatePath("/sitemap.xml");
@@ -67,7 +69,12 @@ export async function saveJob(
     salaryMinLakhs: text(formData, "salaryMinLakhs"),
     salaryMaxLakhs: text(formData, "salaryMaxLakhs"),
     location: text(formData, "location"),
-    remote: formData.get("remote") === "on",
+    workplace: text(formData, "workplace"),
+    employmentType: text(formData, "employmentType"),
+    department: text(formData, "department"),
+    experienceMin: text(formData, "experienceMin") || "0",
+    experienceMax: text(formData, "experienceMax"),
+    openings: text(formData, "openings") || "1",
     skills: formData.getAll("skills").filter((s): s is string => typeof s === "string"),
     deadline: text(formData, "deadline"),
   });
@@ -99,7 +106,13 @@ export async function saveJob(
     salaryMin: lakhsToInr(data.salaryMinLakhs),
     salaryMax: lakhsToInr(data.salaryMaxLakhs),
     location: data.location,
-    remote: data.remote,
+    remote: data.workplace === "remote",
+    workplace: data.workplace,
+    employmentType: data.employmentType,
+    department: data.department,
+    experienceMin: data.experienceMin,
+    experienceMax: data.experienceMax,
+    openings: data.openings,
     skills: data.skills,
     deadline: data.deadline,
   };
@@ -139,7 +152,7 @@ export async function saveJob(
   }
   await syncIndex(id, open);
 
-  revalidateJobPaths(values.slug);
+  revalidateJobPaths(values.slug, company.slug);
   redirect(`/recruiter/jobs/${id}${notice}`);
 }
 
@@ -166,7 +179,7 @@ export async function publishJob(formData: FormData) {
 
   await syncIndex(job.id, true);
 
-  revalidateJobPaths(job.slug);
+  revalidateJobPaths(job.slug, company.slug);
   redirect(`/recruiter/jobs/${job.id}`);
 }
 
@@ -178,6 +191,6 @@ export async function closeJob(formData: FormData) {
   await getDb().update(jobs).set({ status: "closed" }).where(eq(jobs.id, job.id));
   await syncIndex(job.id, false);
 
-  revalidateJobPaths(job.slug);
+  revalidateJobPaths(job.slug, company.slug);
   redirect(`/recruiter/jobs/${job.id}`);
 }

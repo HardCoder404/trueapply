@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Briefcase,
   CalendarDays,
   ExternalLink,
   MapPin,
@@ -33,7 +34,8 @@ import { closeJob, publishJob } from "@/features/jobs/actions";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
 import { getCompanyJob } from "@/features/jobs/queries";
-import { formatDate, formatSalaryRange } from "@/lib/format";
+import { employmentTypeLabels, workplaceLabels } from "@/lib/constants";
+import { experienceRange, formatDate, formatSalaryRange } from "@/lib/format";
 
 import { JobStatusBadge } from "../../_components/job-status-badge";
 import { BackLink, Eyebrow, SectionHeader } from "@/components/layout/page-header";
@@ -101,7 +103,13 @@ async function ManageJob({
           <li className="flex items-center gap-2">
             <MapPin className="size-4 shrink-0 text-foreground/60" />
             {job.location}
-            {job.remote && " · Remote"}
+            {` · ${workplaceLabels[job.workplace]}`}
+          </li>
+          <li className="flex items-center gap-2">
+            <Briefcase className="size-4 shrink-0 text-foreground/60" />
+            {employmentTypeLabels[job.employmentType]} ·{" "}
+            {experienceRange(job.experienceMin, job.experienceMax)}
+            {job.openings > 1 && ` · ${job.openings} openings`}
           </li>
           <li className="flex items-center gap-2">
             <CalendarDays className="size-4 shrink-0 text-foreground/60" />

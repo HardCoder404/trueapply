@@ -87,12 +87,17 @@ export async function getCachedVocabulary() {
   return buildVocabulary(await listOpenJobDocs());
 }
 
+// Expired at once rather than served stale while it refreshes: a role a
+// recruiter just published, or a candidate just applied to, has to show on
+// the very next load, not the one after.
+const now = { expire: 0 };
+
 export function revalidateBoard() {
-  revalidateTag(boardTag, "max");
+  revalidateTag(boardTag, now);
 }
 
 export function revalidateJobCache(slug: string) {
-  revalidateTag(jobTag(slug), "max");
+  revalidateTag(jobTag(slug), now);
   revalidateTag(sitemapTag, "max");
   revalidateBoard();
 }

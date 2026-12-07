@@ -1,6 +1,7 @@
 import {
-  ArrowUpRight,
+  ArrowRight,
   BadgeCheck,
+  Briefcase,
   Banknote,
   CalendarClock,
   ChevronRight,
@@ -29,7 +30,7 @@ import { getCurrentUser } from "@/features/auth/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCachedJob } from "@/features/jobs/cache";
-import { CompanyMark } from "@/features/jobs/components/company-mark";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
 import {
   ActionsSkeleton,
   JobSkeleton,
@@ -38,8 +39,8 @@ import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import { verdictFor, verdictLabels } from "@/features/jobs/reality-score";
 import { RealityBreakdown } from "@/features/jobs/components/reality-breakdown";
 import type { JobWithCompany } from "@/features/jobs/types";
-import { siteConfig } from "@/lib/constants";
-import { daysBetween, formatDate, formatSalaryRange } from "@/lib/format";
+import { employmentTypeLabels, siteConfig, workplaceLabels } from "@/lib/constants";
+import { daysBetween, experienceRange, formatDate, formatSalaryRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type JobPageProps = PageProps<"/jobs/[slug]">;
@@ -68,7 +69,13 @@ function jobPostingJsonLd(job: JobWithCompany) {
     description: job.description,
     datePosted: (job.publishedAt ?? job.createdAt).toISOString(),
     validThrough: job.deadline.toISOString(),
-    employmentType: "FULL_TIME",
+    employmentType: {
+      full_time: "FULL_TIME",
+      part_time: "PART_TIME",
+      internship: "INTERN",
+      contract: "CONTRACTOR",
+      freelance: "CONTRACTOR",
+    }[job.employmentType],
     identifier: { "@type": "PropertyValue", name: siteConfig.name, value: job.id },
     url: `${siteUrl}/jobs/${job.slug}`,
     hiringOrganization: {
@@ -285,7 +292,15 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
             </Link>
           </li>
           <ChevronRight className="size-3.5 shrink-0" aria-hidden />
-          <li className="shrink-0">{company.name}</li>
+          <li className="shrink-0">
+            {company.slug ? (
+              <Link href={`/companies/${company.slug}`} className="hover:text-foreground">
+                {company.name}
+              </Link>
+            ) : (
+              company.name
+            )}
+          </li>
           <ChevronRight className="size-3.5 shrink-0" aria-hidden />
           <li aria-current="page" className="truncate text-foreground">
             {job.title}
@@ -296,9 +311,8 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
       <header className={cn(panel, "p-5 sm:p-7")}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
-            <CompanyMark
-              name={company.name}
-              shape="tile"
+            <CompanyLogo
+              company={company}
               className="size-12 rounded-xl text-lg sm:size-14"
             />
             <div className="min-w-0">
@@ -328,8 +342,13 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
                 </Suspense>
                 <RealityBadge score={job.realityScore} className="h-7 px-3" />
                 <Badge variant="secondary" className="h-7 px-3">
-                  Full Time
+                  {employmentTypeLabels[job.employmentType]}
                 </Badge>
+                {job.department && (
+                  <Badge variant="outline" className="h-7 px-3">
+                    {job.department}
+                  </Badge>
+                )}
                 <Suspense fallback={null}>
                   <CompanyResponse companyId={job.companyId} />
                 </Suspense>
@@ -354,11 +373,17 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
               <DaysLeft deadline={job.deadline} />
             </Suspense>
           </Fact>
-          <Fact icon={Globe} label="Work mode">
-            {job.remote ? "Remote friendly" : "On-site"}
+          <Fact icon={Globe} label="Workplace">
+            {workplaceLabels[job.workplace]}
           </Fact>
-          <Fact icon={Users} label="Company size">
-            {company.size ? `${company.size} people` : "Not shared"}
+          <Fact icon={Briefcase} label="Experience">
+            {experienceRange(job.experienceMin, job.experienceMax)}
+            {job.openings > 1 && (
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                · {job.openings} openings
+              </span>
+            )}
           </Fact>
         </dl>
       </header>
@@ -408,11 +433,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
             <h2 className="text-lg font-semibold">About the company</h2>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <CompanyMark
-                  name={company.name}
-                  shape="tile"
-                  className="size-11 rounded-xl text-base"
-                />
+                <CompanyLogo company={company} className="size-11 rounded-xl text-base" />
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 font-semibold">
                     <span className="truncate">{company.name}</span>
@@ -425,20 +446,35 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
                   )}
                 </div>
               </div>
-              {company.website && (
+              {company.slug && (
                 <Button asChild variant="outline" size="sm" className="h-9 px-4">
-                  <a href={company.website} target="_blank" rel="noopener noreferrer">
-                    Visit website
-                    <ArrowUpRight data-icon="inline-end" />
-                  </a>
+                  <Link href={`/companies/${company.slug}`}>
+                    Company page
+                    <ArrowRight data-icon="inline-end" />
+                  </Link>
                 </Button>
               )}
             </div>
 
             {company.about && (
-              <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
+              <p className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-foreground/80">
                 {company.about}
               </p>
+            )}
+            {company.hiringProcess.length > 0 && (
+              <div className="mt-5">
+                <h3 className="text-sm font-semibold">Their rounds after you apply</h3>
+                <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-foreground/80">
+                  {company.hiringProcess.map((round, index) => (
+                    <li key={round.title} className="flex items-center gap-2">
+                      {index > 0 && (
+                        <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
+                      )}
+                      {round.title}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             )}
 
             <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary/60 p-4 sm:grid-cols-4">
