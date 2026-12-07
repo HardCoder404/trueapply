@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Building2,
   CircleCheck,
+  Eye,
   CalendarDays,
   Hourglass,
   MapPin,
@@ -38,12 +39,10 @@ function ViewButton({
   href,
   label,
   filled,
-  text = "View role",
 }: {
   href: string;
   label: string;
   filled: boolean;
-  text?: string;
 }) {
   return (
     <Link
@@ -66,7 +65,7 @@ function ViewButton({
         aria-hidden
         className="absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/apply:opacity-100 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/apply:translate-x-[350%]"
       />
-      <span className="relative">{text}</span>
+      <span className="relative">View role</span>
       <ArrowRight
         aria-hidden
         className="relative -ml-6 size-4 opacity-0 transition-[margin,opacity] duration-300 group-hover/apply:ml-0 group-hover/apply:opacity-100 group-focus-visible/apply:ml-0 group-focus-visible/apply:opacity-100"
@@ -87,6 +86,20 @@ function AppliedStatus({ ink }: { ink: boolean }) {
     >
       <CircleCheck className="size-4" aria-hidden />
       Applied
+    </p>
+  );
+}
+
+function ExampleStatus({ ink }: { ink: boolean }) {
+  return (
+    <p
+      className={cn(
+        "flex h-10 w-full cursor-default items-center justify-center gap-2 rounded-full border border-dashed text-sm font-semibold select-none",
+        ink ? "border-white/25 text-white/70" : "border-border text-muted-foreground",
+      )}
+    >
+      <Eye className="size-4" aria-hidden />
+      Example listing, to read only
     </p>
   );
 }
@@ -125,11 +138,11 @@ export function JobCard({
   applied?: boolean;
   // "ink" is the dark card the landing page puts in the middle of the row.
   tone?: "card" | "ink";
-  // A made-up listing shown on the landing page before any real role is
-  // published: it leads to sign-up instead of to a role page.
+  // A made-up listing the landing page shows while fewer than three real
+  // roles are open. It is there to be read: nothing on it can be clicked.
   sample?: boolean;
 }) {
-  const href = sample ? "/register" : `/jobs/${job.slug}`;
+  const href = `/jobs/${job.slug}`;
   const ink = tone === "ink";
   const muted = ink ? "text-white/70" : "text-foreground/70";
   const daysLeft = daysBetween(new Date(), job.deadline);
@@ -211,9 +224,13 @@ export function JobCard({
       </div>
 
       <h2 className="mt-4 text-base leading-snug font-semibold">
-        <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl">
-          {job.title}
-        </Link>
+        {sample ? (
+          job.title
+        ) : (
+          <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl">
+            {job.title}
+          </Link>
+        )}
       </h2>
       <p className="mt-1 flex items-baseline gap-1 text-sm">
         <span
@@ -307,17 +324,14 @@ export function JobCard({
       </p>
 
       <div className="mt-auto pt-4">
-        {applied ? (
+        {sample ? (
+          <ExampleStatus ink={ink} />
+        ) : applied ? (
           <AppliedStatus ink={ink} />
         ) : (
           <ViewButton
             href={href}
-            label={
-              sample
-                ? "Create an account to see real roles"
-                : `View ${job.title} at ${job.company.name}`
-            }
-            text={sample ? "Create an account" : undefined}
+            label={`View ${job.title} at ${job.company.name}`}
             filled={featured || ink}
           />
         )}

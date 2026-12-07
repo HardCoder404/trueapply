@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 
 import { sampleJobs } from "./sample-jobs";
 
+const rowSize = 3;
+
 const quickFilters = [
   { label: "All roles", href: "/jobs" },
   { label: "Remote", href: "/jobs?remote=1" },
@@ -26,10 +28,17 @@ export function PopularJobs({
   responses: Record<string, ResponseStats>;
   applied: Set<string>;
 }) {
-  // Before the first role is published the row shows labelled examples, so
-  // the section still explains what a listing looks like.
-  const sample = jobs.length === 0;
-  const shown = sample ? sampleJobs() : jobs;
+  // While fewer than three roles are open, labelled examples fill the row
+  // after the real ones, so it never has a hole and still shows what a
+  // listing looks like. Examples can be read but not opened.
+  const real = jobs.slice(0, rowSize);
+  const shown = [
+    ...real.map((job) => ({ job, sample: false })),
+    ...sampleJobs()
+      .slice(0, rowSize - real.length)
+      .map((job) => ({ job, sample: true })),
+  ];
+  const sample = real.length === 0;
 
   return (
     <section className="mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
@@ -59,19 +68,24 @@ export function PopularJobs({
       </div>
 
       <ul className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
-        {shown.map((job, index) => (
+        {shown.map(({ job, sample: example }, index) => (
           <li key={job.id} className={cn("min-w-0", index === 1 && "lg:-mt-10")}>
             <JobCard
               job={job}
-              response={responses[job.companyId]}
+              response={example ? undefined : responses[job.companyId]}
               featured={index === 1}
-              applied={applied.has(job.id)}
+              applied={!example && applied.has(job.id)}
               tone={index === 1 ? "ink" : "card"}
-              sample={sample}
+              sample={example}
             />
           </li>
         ))}
       </ul>
+      {!sample && real.length < rowSize && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Cards marked Example are made up, to show what a listing looks like.
+        </p>
+      )}
 
       <div className="mt-12 flex justify-center">
         <Button asChild variant="outline" size="lg" className="h-12 px-9 text-[15px]">
