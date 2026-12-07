@@ -1,51 +1,30 @@
 import { Bone, Line, Loading } from "@/components/ui/skeleton";
 
-// A form field: its label, the box, and a line of hint when it has one.
-function FieldSkeleton({
-  label,
-  box,
-  hint,
-}: {
-  label: string;
-  box: string;
-  hint?: boolean;
-}) {
-  return (
-    <div className="space-y-2">
-      <Line box="h-[19.25px]" className={label} />
-      <Bone className={box} />
-      {hint && <Line size="xs" className="w-72 max-w-full" />}
-    </div>
-  );
-}
-
-// The set-up form inside its card: the two role choices, then the fields a
-// job seeker fills in, which is where most people land.
+// The set-up screen while it loads: the dark panel with the two choices on
+// the left, the details card on the right.
 export function OnboardingSkeleton() {
   return (
-    <Loading className="space-y-8">
-      <div>
-        <Line box="h-5" className="w-44" />
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <Bone className="h-[3.625rem] rounded-2xl" />
-          <Bone className="h-[3.625rem] rounded-2xl" />
+    <Loading className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
+      <div className="ink-panel flex flex-col rounded-3xl p-6 ring-1 ring-white/10 sm:p-7">
+        <Bone className="h-6 w-24 rounded-full bg-white/10" />
+        <Bone className="mt-4 h-9 w-64 bg-white/10" />
+        <Bone className="mt-3 h-4 w-56 bg-white/10" />
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <Bone className="h-[4.5rem] rounded-2xl bg-white/10" />
+          <Bone className="h-[4.5rem] rounded-2xl bg-white/10" />
         </div>
       </div>
-      <div className="space-y-6">
-        <FieldSkeleton label="w-20" box="h-11" />
-        <FieldSkeleton label="w-40" box="h-11" hint />
-        <FieldSkeleton label="w-12" box="h-11" hint />
-        <div>
-          <Line box="h-5" className="w-24" />
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {[0, 1, 2, 3, 4].map((level) => (
-              <Bone key={level} className="h-11 rounded-2xl" />
-            ))}
-          </div>
+      <div className="flex min-h-64 flex-col rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
+        <Line box="h-7" className="w-48" />
+        <Line size="xs" box="mt-1" className="w-72 max-w-full" />
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          {[0, 1, 2, 3].map((field) => (
+            <div key={field} className="space-y-2">
+              <Line box="h-[19.25px]" className="w-28" />
+              <Bone className="h-11" />
+            </div>
+          ))}
         </div>
-        <FieldSkeleton label="w-24" box="h-11" />
-        <FieldSkeleton label="w-24" box="h-20 rounded-2xl" />
-        <Bone className="h-12 w-full sm:w-40" />
       </div>
     </Loading>
   );

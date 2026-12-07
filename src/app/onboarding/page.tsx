@@ -45,34 +45,27 @@ async function OnboardingFormForUser() {
 
 export default function OnboardingPage() {
   return (
-    <main id="main" className="relative flex flex-1 flex-col overflow-hidden">
+    // On a laptop the screen is one window high and the page never scrolls;
+    // only the form card does, on a short screen.
+    <main
+      id="main"
+      className="relative flex flex-1 flex-col overflow-hidden lg:h-dvh lg:flex-none"
+    >
       <WaveArt
         variant="hero"
         eager
         sizes="28rem"
-        className="absolute top-0 left-0 w-[18rem] sm:w-[28rem]"
+        className="pointer-events-none absolute top-0 left-0 w-[18rem] sm:w-[28rem]"
       />
-      <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-3 sm:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center px-5 py-2 sm:px-8">
         <Wordmark />
       </div>
 
-      <section className="relative mx-auto w-full max-w-xl px-5 py-10 sm:px-8 sm:py-16">
-        <span className="inline-flex rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-          Almost there
-        </span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Set up your <span className="text-gradient-hero">account</span>.
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-          Takes a minute. You can change everything later.
-        </p>
-
-        <div className="mt-10 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7">
-          <Suspense fallback={<OnboardingSkeleton />}>
-            <OnboardingFormForUser />
-          </Suspense>
-        </div>
-      </section>
+      <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-5 pb-5 sm:px-8 sm:pb-8">
+        <Suspense fallback={<OnboardingSkeleton />}>
+          <OnboardingFormForUser />
+        </Suspense>
+      </div>
     </main>
   );
 }

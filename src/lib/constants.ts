@@ -61,6 +61,14 @@ export const companyKindLabels: Record<CompanyKind, string> = {
   nonprofit: "Non-profit or government",
 };
 
+// The same, short enough to sit four in a row.
+export const companyKindShortLabels: Record<CompanyKind, string> = {
+  product: "Product",
+  services: "IT services",
+  agency: "Staffing agency",
+  nonprofit: "Non-profit or govt",
+};
+
 export const fundingStages = [
   "bootstrapped",
   "seed",
