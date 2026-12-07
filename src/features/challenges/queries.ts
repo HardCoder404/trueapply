@@ -11,6 +11,7 @@ import {
   users,
 } from "@/db/schema";
 import { applicantColumns } from "@/features/auth/profile-completion";
+import { isUuid } from "@/lib/uuid";
 
 export function listJobChallenges(jobId: string) {
   return getDb().query.challenges.findMany({
@@ -24,6 +25,7 @@ export function listJobChallenges(jobId: string) {
 }
 
 export const getChallenge = cache(async (id: string) => {
+  if (!isUuid(id)) return null;
   const challenge = await getDb().query.challenges.findFirst({
     where: eq(challenges.id, id),
     with: { job: { with: { company: true } } },
@@ -57,6 +59,7 @@ export function listSnapshots(submissionId: string) {
 
 // A submission on one of the company's own roles, or null.
 export async function getSubmissionForCompany(submissionId: string, companyId: string) {
+  if (!isUuid(submissionId)) return null;
   const submission = await getDb().query.submissions.findFirst({
     where: eq(submissions.id, submissionId),
     columns: { id: true, code: true, submittedAt: true },

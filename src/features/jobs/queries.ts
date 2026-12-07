@@ -23,6 +23,7 @@ import { lakhsToInr } from "@/lib/format";
 import { categoryMatchers } from "./categories";
 import type { CompanyHistory } from "./reality-score";
 import type { JobFilters } from "./schemas";
+import { isUuid } from "@/lib/uuid";
 
 export const pageSize = 20;
 
@@ -140,6 +141,7 @@ export async function listCompanyJobs(companyId: string) {
 }
 
 export const getCompanyJob = cache(async (id: string, companyId: string) => {
+  if (!isUuid(id)) return null;
   const job = await getDb().query.jobs.findFirst({
     where: and(eq(jobs.id, id), eq(jobs.companyId, companyId)),
   });

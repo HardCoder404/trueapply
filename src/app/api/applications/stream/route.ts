@@ -3,7 +3,8 @@ import { auth } from "@clerk/nextjs/server";
 import { seekerApplicationsVersion } from "@/features/applications/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 
-const pollMs = 5_000;
+// Each check is a database query, so every open tab polls gently.
+const pollMs = 10_000;
 const maxMs = 50_000;
 
 export async function GET(request: Request) {

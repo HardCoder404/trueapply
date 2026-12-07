@@ -1,7 +1,8 @@
 import { getCurrentUser } from "@/features/auth/queries";
 import { notificationVersion } from "@/features/notifications/queries";
 
-const pollMs = 5_000;
+// Each check is a database query, so every open tab polls gently.
+const pollMs = 10_000;
 // The browser reconnects on its own when the stream ends, which keeps one
 // request from running past a serverless time limit.
 const maxMs = 50_000;

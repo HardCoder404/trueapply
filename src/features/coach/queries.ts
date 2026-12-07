@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { dailyAllowance, usedToday } from "@/lib/usage";
 import { applications, coachConversations, coachMessages, jobs } from "@/db/schema";
+import { isUuid } from "@/lib/uuid";
 
 export const dailyMessageLimit = dailyAllowance.coach;
 
@@ -16,6 +17,7 @@ export async function listConversations(userId: string) {
 }
 
 export const getConversation = cache(async (id: string, userId: string) => {
+  if (!isUuid(id)) return null;
   const conversation = await getDb().query.coachConversations.findFirst({
     where: and(eq(coachConversations.id, id), eq(coachConversations.userId, userId)),
     with: { messages: { orderBy: [asc(coachMessages.createdAt)] } },
