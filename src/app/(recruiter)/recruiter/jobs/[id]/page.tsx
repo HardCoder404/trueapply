@@ -39,6 +39,7 @@ import { experienceRange, formatDate, formatSalaryRange } from "@/lib/format";
 
 import { JobStatusBadge } from "../../_components/job-status-badge";
 import { BackLink, Eyebrow, SectionHeader } from "@/components/layout/page-header";
+import { dailyAllowance } from "@/lib/usage";
 
 export const metadata: Metadata = {
   title: "Manage role",
@@ -47,8 +48,10 @@ export const metadata: Metadata = {
 
 type ManageJobPageProps = PageProps<"/recruiter/jobs/[id]">;
 
-// Set by the publish and regenerate actions when the challenge writer is down.
+// Set by the publish, regenerate and ranking actions when the writer is down
+// or the day's allowance is used up.
 const notices: Record<string, string> = {
+  limit: `You have used today's ${dailyAllowance.writer} challenge writes or ${dailyAllowance.ranking} rankings. Try again tomorrow; nothing here was changed.`,
   "publish-failed":
     "Not published yet. The challenge writer is busy, and a role needs its challenges before anyone can apply. Your changes are saved, so publish again in a minute.",
   "regenerate-failed":

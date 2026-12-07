@@ -25,6 +25,7 @@ import { briefSchema, inviteSchema, respondSchema } from "./schemas";
 import { inviteNotice, inviteReplyNotice } from "@/features/notifications/messages";
 import { notifyTeam, notifyUser } from "@/features/notifications/notify";
 import { emailCompany } from "@/features/companies/email";
+import { takeAllowance } from "@/lib/usage";
 
 export type InviteState = {
   errors?: Record<string, string[] | undefined>;
@@ -237,6 +238,8 @@ export async function rankCandidates(formData: FormData) {
   const company = recruiter?.company;
   const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
   if (!job || !company) return;
+  if (!(await takeAllowance(recruiter!.id, "ranking")))
+    redirect(`/recruiter/jobs/${job.id}?notice=limit`);
 
   await rankCandidatesForJob({ ...job, company });
 

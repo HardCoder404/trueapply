@@ -42,6 +42,7 @@ import { attemptDeadline, closeAttempt, graceMs } from "./expiry";
 import { proctorStrikeLimit, proctored } from "./proctoring";
 import { asked, gradeAndStore, writeQuestions } from "./grading";
 import { gradeDefenseAndSettle } from "./settle";
+import { limitMessage, takeAllowance } from "@/lib/usage";
 
 export type SubmissionState = {
   errors?: Record<string, string[] | undefined>;
@@ -84,6 +85,8 @@ export async function regenerateChallenges(formData: FormData) {
   const company = account?.role === "recruiter" ? account.company : null;
   const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
   if (!job || job.status === "archived") return;
+  if (!(await takeAllowance(account!.id, "writer")))
+    redirect(`/recruiter/jobs/${job.id}?notice=limit`);
 
   // Write the new set first: if the writer is down, the old set stays and
   // the role keeps something to apply with.
@@ -129,6 +132,8 @@ export async function addAiChallenge(
 
   const existing = await listJobChallenges(job.id);
   if (!existing.some((challenge) => challenge.mode === "ai_allowed")) {
+    if (!(await takeAllowance(account!.id, "writer")))
+      return { message: limitMessage("writer") };
     let task: Awaited<ReturnType<typeof generateAiReviewChallenge>>;
     try {
       task = await generateAiReviewChallenge(job);
@@ -319,6 +324,8 @@ export async function prepareDefense(
     return { message: "There is no defence round waiting on this challenge." };
   }
   if (submission.defense.questions.length) redirect(`/challenges/${challenge.id}`);
+  if (!(await takeAllowance(account.id, "grading")))
+    return { message: limitMessage("grading") };
 
   const questions = await writeQuestions(challenge, submission.code);
   if (!questions) return { message: "Still busy. Give it a moment and try again." };
@@ -540,6 +547,8 @@ export async function retryEvaluation(formData: FormData) {
     (submission.status !== "failed" && submission.status !== "submitted")
   )
     return;
+  if (!(await takeAllowance(account.id, "grading")))
+    redirect(`/challenges/${challenge.id}/result?retry=limit`);
 
   const graded = await gradeAndStore(
     submission.id,

@@ -6,11 +6,8 @@ import { getDb } from "@/db";
 import { coachConversations, coachMessages } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
 import { runCoach, type CoachEvent } from "@/features/coach/agent";
-import {
-  countMessagesToday,
-  dailyMessageLimit,
-  getConversation,
-} from "@/features/coach/queries";
+import { dailyMessageLimit, getConversation } from "@/features/coach/queries";
+import { takeAllowance } from "@/lib/usage";
 
 const bodySchema = z.object({
   conversationId: z.uuid().nullable().optional(),
@@ -27,7 +24,7 @@ export async function POST(request: Request) {
   if (!parsed.success)
     return new Response("Send a message between 1 and 1000 characters.", { status: 400 });
 
-  if ((await countMessagesToday(account.id)) >= dailyMessageLimit) {
+  if (!(await takeAllowance(account.id, "coach"))) {
     return new Response(
       `You have used today's ${dailyMessageLimit} messages. Back tomorrow.`,
       { status: 429 },

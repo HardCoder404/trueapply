@@ -762,6 +762,24 @@ export const candidateMatchesRelations = relations(candidateMatches, ({ one }) =
   user: one(users, { fields: [candidateMatches.userId], references: [users.id] }),
 }));
 
+// One row per paid model call a person asks for (writing challenges, grading
+// retries, ranking, coach messages), so each can be capped per day. Kept apart
+// from the things it counts, so deleting a conversation does not reset it.
+export const usageEvents = pgTable(
+  "usage_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("usage_events_user_action_idx").on(table.userId, table.action, table.createdAt),
+  ],
+);
+
 export const cronRuns = pgTable(
   "cron_runs",
   {

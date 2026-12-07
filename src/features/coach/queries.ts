@@ -1,10 +1,11 @@
 import { cache } from "react";
-import { and, asc, count, desc, eq, gte } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/db";
+import { dailyAllowance, usedToday } from "@/lib/usage";
 import { applications, coachConversations, coachMessages, jobs } from "@/db/schema";
 
-export const dailyMessageLimit = 40;
+export const dailyMessageLimit = dailyAllowance.coach;
 
 export async function listConversations(userId: string) {
   return getDb().query.coachConversations.findMany({
@@ -22,24 +23,9 @@ export const getConversation = cache(async (id: string, userId: string) => {
   return conversation ?? null;
 });
 
-export async function countMessagesToday(userId: string) {
-  const since = new Date();
-  since.setHours(0, 0, 0, 0);
-  const [{ total }] = await getDb()
-    .select({ total: count() })
-    .from(coachMessages)
-    .innerJoin(
-      coachConversations,
-      eq(coachMessages.conversationId, coachConversations.id),
-    )
-    .where(
-      and(
-        eq(coachConversations.userId, userId),
-        eq(coachMessages.role, "user"),
-        gte(coachMessages.createdAt, since),
-      ),
-    );
-  return total;
+// Counted from the usage log, which deleting a conversation does not touch.
+export function countMessagesToday(userId: string) {
+  return usedToday(userId, "coach");
 }
 
 // What the coach has to work with, shown beside the chat.

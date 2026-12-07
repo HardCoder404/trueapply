@@ -19,6 +19,7 @@ import { companyHistory, countRecentJobs, getCompanyJob } from "./queries";
 import { scoreJob } from "./reality-score";
 import { jobSchema } from "./schemas";
 import { tellApplicantsRoleClosed } from "@/features/notifications/role-closed";
+import { limitMessage, takeAllowance } from "@/lib/usage";
 
 export type JobFormState = {
   errors?: Record<string, string[] | undefined>;
@@ -31,7 +32,7 @@ async function recruiterCompany() {
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;
   if (!account || account.role !== "recruiter" || !account.company) return null;
-  return account.company;
+  return { ...account.company, recruiterId: account.id };
 }
 
 function text(formData: FormData, key: string) {
@@ -99,6 +100,11 @@ export async function saveJob(
     }
   }
 
+  // Publishing scores the role and writes its challenges with the model.
+  if (publish && !(await takeAllowance(company.recruiterId, "writer"))) {
+    return { message: limitMessage("writer") };
+  }
+
   const data = parsed.data;
   const id = existing?.id ?? crypto.randomUUID();
   const draft = {
@@ -161,6 +167,8 @@ export async function publishJob(formData: FormData) {
   const company = await recruiterCompany();
   const job = company ? await getCompanyJob(text(formData, "jobId"), company.id) : null;
   if (!company || !job || job.status === "archived") return;
+  if (!(await takeAllowance(company.recruiterId, "writer")))
+    redirect(`/recruiter/jobs/${job.id}?notice=limit`);
 
   // No challenges, no way to apply: the role stays as it is until the
   // writer can produce them.

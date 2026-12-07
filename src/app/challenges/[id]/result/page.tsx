@@ -106,12 +106,18 @@ async function ChallengeResult({
       ) : submission.code ? (
         <div className={card}>
           <p className="text-lg font-bold tracking-tight">
-            {retry === "busy" ? "The grader is still busy." : "Grading did not complete."}
+            {retry === "limit"
+              ? "That was today's last grading request."
+              : retry === "busy"
+                ? "The grader is still busy."
+                : "Grading did not complete."}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {retry === "busy"
-              ? "Your answer is safe. Give it a minute, then try again."
-              : "Your answer is saved. The grader was unavailable for a moment, so run it again."}
+            {retry === "limit"
+              ? "Your answer is safe. Grading requests reset after 24 hours, so try again tomorrow."
+              : retry === "busy"
+                ? "Your answer is safe. Give it a minute, then try again."
+                : "Your answer is saved. The grader was unavailable for a moment, so run it again."}
           </p>
           <form action={retryEvaluation} className="mt-5">
             <input type="hidden" name="challengeId" value={challenge.id} />
