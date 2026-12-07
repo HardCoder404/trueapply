@@ -38,10 +38,12 @@ function ViewButton({
   href,
   label,
   filled,
+  text = "View role",
 }: {
   href: string;
   label: string;
   filled: boolean;
+  text?: string;
 }) {
   return (
     <Link
@@ -64,7 +66,7 @@ function ViewButton({
         aria-hidden
         className="absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover/apply:opacity-100 motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/apply:translate-x-[350%]"
       />
-      <span className="relative">View role</span>
+      <span className="relative">{text}</span>
       <ArrowRight
         aria-hidden
         className="relative -ml-6 size-4 opacity-0 transition-[margin,opacity] duration-300 group-hover/apply:ml-0 group-hover/apply:opacity-100 group-focus-visible/apply:ml-0 group-focus-visible/apply:opacity-100"
@@ -115,6 +117,7 @@ export function JobCard({
   featured = false,
   applied = false,
   tone = "card",
+  sample = false,
 }: {
   job: JobWithCompany;
   response?: ResponseStats;
@@ -122,7 +125,11 @@ export function JobCard({
   applied?: boolean;
   // "ink" is the dark card the landing page puts in the middle of the row.
   tone?: "card" | "ink";
+  // A made-up listing shown on the landing page before any real role is
+  // published: it leads to sign-up instead of to a role page.
+  sample?: boolean;
 }) {
+  const href = sample ? "/register" : `/jobs/${job.slug}`;
   const ink = tone === "ink";
   const muted = ink ? "text-white/70" : "text-foreground/70";
   const daysLeft = daysBetween(new Date(), job.deadline);
@@ -153,6 +160,18 @@ export function JobCard({
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1 text-sm font-semibold">
             <span className="truncate">{job.company.name}</span>
+            {sample && (
+              <span
+                className={cn(
+                  "ml-1 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                  ink
+                    ? "bg-white/10 text-white/80"
+                    : "bg-warning text-warning-foreground",
+                )}
+              >
+                Example
+              </span>
+            )}
             {job.company.verified && (
               <>
                 <BadgeCheck
@@ -192,10 +211,7 @@ export function JobCard({
       </div>
 
       <h2 className="mt-4 text-base leading-snug font-semibold">
-        <Link
-          href={`/jobs/${job.slug}`}
-          className="after:absolute after:inset-0 after:rounded-2xl"
-        >
+        <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl">
           {job.title}
         </Link>
       </h2>
@@ -295,8 +311,13 @@ export function JobCard({
           <AppliedStatus ink={ink} />
         ) : (
           <ViewButton
-            href={`/jobs/${job.slug}`}
-            label={`View ${job.title} at ${job.company.name}`}
+            href={href}
+            label={
+              sample
+                ? "Create an account to see real roles"
+                : `View ${job.title} at ${job.company.name}`
+            }
+            text={sample ? "Create an account" : undefined}
             filled={featured || ink}
           />
         )}

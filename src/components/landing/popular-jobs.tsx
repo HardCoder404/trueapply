@@ -6,6 +6,8 @@ import { JobCard } from "@/features/jobs/components/job-card";
 import type { JobWithCompany } from "@/features/jobs/types";
 import { cn } from "@/lib/utils";
 
+import { sampleJobs } from "./sample-jobs";
+
 const quickFilters = [
   { label: "All roles", href: "/jobs" },
   { label: "Remote", href: "/jobs?remote=1" },
@@ -24,7 +26,10 @@ export function PopularJobs({
   responses: Record<string, ResponseStats>;
   applied: Set<string>;
 }) {
-  if (!jobs.length) return null;
+  // Before the first role is published the row shows labelled examples, so
+  // the section still explains what a listing looks like.
+  const sample = jobs.length === 0;
+  const shown = sample ? sampleJobs() : jobs;
 
   return (
     <section className="mx-auto w-full max-w-[100rem] px-5 py-20 sm:px-8 sm:py-28">
@@ -33,8 +38,9 @@ export function PopularJobs({
           Top-Scoring Open Roles
         </h2>
         <p className="mt-5 text-[15px] leading-relaxed text-foreground/75">
-          The open roles with the strongest Reality Scores right now. Salary and score are
-          shown up front, so you know exactly what you are applying to.
+          {sample
+            ? "No roles are open yet, so here is what a listing looks like: salary and Reality Score up front, before you apply."
+            : "The open roles with the strongest Reality Scores right now. Salary and score are shown up front, so you know exactly what you are applying to."}
         </p>
         <nav
           aria-label="Quick filters"
@@ -53,7 +59,7 @@ export function PopularJobs({
       </div>
 
       <ul className="mx-auto mt-14 grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start">
-        {jobs.map((job, index) => (
+        {shown.map((job, index) => (
           <li key={job.id} className={cn("min-w-0", index === 1 && "lg:-mt-10")}>
             <JobCard
               job={job}
@@ -61,6 +67,7 @@ export function PopularJobs({
               featured={index === 1}
               applied={applied.has(job.id)}
               tone={index === 1 ? "ink" : "card"}
+              sample={sample}
             />
           </li>
         ))}
