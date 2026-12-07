@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { recruiterOnboardingSchema } from "@/features/auth/schemas";
-import { bareDomain, mayJoinTeam } from "@/features/companies/team";
+import { bareDomain, confirmedEmail, mayJoinTeam } from "@/features/companies/team";
 
 describe("bareDomain", () => {
   it("strips what people paste around a domain", () => {
@@ -22,6 +22,26 @@ describe("mayJoinTeam", () => {
     expect(mayJoinTeam("riya@gmail.com", "gmail.com")).toBe(false);
     expect(mayJoinTeam("riya@quess.com", null)).toBe(false);
     expect(mayJoinTeam("no-at-sign", "quess.com")).toBe(false);
+  });
+
+  it("keeps out an address nobody confirmed", () => {
+    expect(mayJoinTeam("riya@quess.com", "quess.com", false)).toBe(false);
+  });
+});
+
+describe("confirmedEmail", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("needs the address to be verified", () => {
+    expect(confirmedEmail("riya@quess.com", "verified")).toBe(true);
+    expect(confirmedEmail("riya@quess.com", "unverified")).toBe(false);
+    expect(confirmedEmail("riya@quess.com", undefined)).toBe(false);
+  });
+
+  it("never trusts Clerk test addresses in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(confirmedEmail("x+clerk_test@quess.com", "verified")).toBe(false);
+    expect(confirmedEmail("riya@quess.com", "verified")).toBe(true);
   });
 });
 

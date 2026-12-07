@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { getDb } from "@/db";
 import { companies, seekerProfiles, users } from "@/db/schema";
-import { bareDomain, mayJoinTeam } from "@/features/companies/team";
+import { bareDomain, confirmedEmail, mayJoinTeam } from "@/features/companies/team";
 import { teammateNotice } from "@/features/notifications/messages";
 import { notifyTeam } from "@/features/notifications/notify";
 import { slugify } from "@/lib/format";
@@ -38,6 +38,9 @@ export async function completeOnboarding(
   const email =
     clerkUser.primaryEmailAddress?.emailAddress ??
     clerkUser.emailAddresses[0]?.emailAddress;
+  const emailConfirmed = Boolean(
+    email && confirmedEmail(email, clerkUser.primaryEmailAddress?.verification?.status),
+  );
   if (!email) {
     return {
       message: "Your account has no email address. Add one in your profile first.",
@@ -47,17 +50,21 @@ export async function completeOnboarding(
   const role = text(formData, "role");
   const db = getDb();
   // A company already here, by the domain given: a colleague joins its team
-  // rather than making a second copy. Only someone signed up on that domain
-  // may, since the team sees every applicant.
+  // rather than making a second copy. Only a confirmed address on that domain
+  // may, since the team sees every applicant, and only a verified company is
+  // joined. An unverified company holding the domain hands it over to the
+  // first confirmed person from that domain, who starts a verified company.
   const joinDomain = bareDomain(text(formData, "companyDomain"));
   const team =
     role === "recruiter" && joinDomain
       ? await db.query.companies.findFirst({
           where: eq(companies.domain, joinDomain),
-          columns: { id: true, name: true, domain: true },
+          columns: { id: true, name: true, domain: true, verified: true },
         })
       : null;
-  if (team && !mayJoinTeam(email, team.domain)) {
+  const ownsDomain = Boolean(team && mayJoinTeam(email, team.domain, emailConfirmed));
+  const takeover = team && !team.verified && ownsDomain ? team.id : null;
+  if (team && !takeover && !ownsDomain) {
     return {
       errors: {
         companyDomain: [
@@ -67,7 +74,7 @@ export async function completeOnboarding(
     };
   }
 
-  if (team) {
+  if (team && !takeover) {
     const joined = recruiterJoinSchema.safeParse({
       role,
       name: text(formData, "name"),
@@ -88,7 +95,7 @@ export async function completeOnboarding(
       name: joined.data.name,
       handle: `${slugify(joined.data.name)}-${id.slice(0, 6)}`,
       role: "recruiter",
-      emailVerified: clerkUser.primaryEmailAddress?.verification?.status === "verified",
+      emailVerified: emailConfirmed,
       companyId: team.id,
       jobTitle: joined.data.jobTitle,
     });
@@ -155,7 +162,7 @@ export async function completeOnboarding(
     name: data.name,
     handle: `${slugify(data.name)}-${id.slice(0, 6)}`,
     role: data.role,
-    emailVerified: clerkUser.primaryEmailAddress?.verification?.status === "verified",
+    emailVerified: emailConfirmed,
   };
 
   if (data.role === "seeker") {
@@ -175,12 +182,18 @@ export async function completeOnboarding(
     ]);
   } else {
     // Signed up on the company's own domain: the same test as joining a team.
-    const verified = mayJoinTeam(email, data.companyDomain);
+    const verified = mayJoinTeam(email, data.companyDomain, emailConfirmed);
     const companyId = crypto.randomUUID();
 
     // The company points at its creator and the creator back at the company,
     // so the recruiter goes in first and is linked once the company exists.
     await db.batch([
+      // Frees the domain from an unverified company that held it; with no
+      // takeover the id matches nothing.
+      db
+        .update(companies)
+        .set({ domain: null })
+        .where(eq(companies.id, takeover ?? companyId)),
       db.insert(users).values(account),
       db.insert(companies).values({
         id: companyId,
