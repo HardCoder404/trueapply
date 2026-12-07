@@ -62,7 +62,7 @@ export default function OnboardingPage() {
         <Wordmark />
       </div>
 
-      <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-5 pb-5 sm:px-8 sm:pb-8 lg:justify-center lg:pb-12">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-5 pb-5 sm:px-8 sm:pb-8 lg:justify-center lg:pb-4">
         <Suspense fallback={<OnboardingSkeleton />}>
           <OnboardingFormForUser />
         </Suspense>

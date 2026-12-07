@@ -4,7 +4,7 @@ import { Bone, Line, Loading } from "@/components/ui/skeleton";
 // the left, the details card on the right.
 export function OnboardingSkeleton() {
   return (
-    <Loading className="grid w-full gap-4 lg:h-[min(40rem,calc(100dvh-9rem))] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
+    <Loading className="grid w-full gap-4 lg:h-[min(42.5rem,calc(100dvh-4rem))] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="ink-panel flex flex-col rounded-3xl p-6 ring-1 ring-white/10 sm:p-7">
         <Bone className="h-6 w-24 rounded-full bg-white/10" />
         <Bone className="mt-4 h-9 w-64 bg-white/10" />

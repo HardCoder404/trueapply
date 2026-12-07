@@ -92,7 +92,7 @@ export function OnboardingForm({
     <form
       onReset={keepTyped()}
       action={formAction}
-      className="grid w-full gap-4 lg:h-[min(40rem,calc(100dvh-9rem))] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]"
+      className="grid w-full gap-4 lg:h-[min(42.5rem,calc(100dvh-4rem))] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]"
       onChange={(event) => {
         const target = event.target;
         if (target instanceof HTMLInputElement && target.name === "role") {
@@ -108,7 +108,7 @@ export function OnboardingForm({
       >
         {role ? (
           <>
-            <div className="flex-1 overflow-y-auto p-5 sm:px-7 sm:py-6">
+            <div className="flex-1 overflow-y-auto p-5 sm:px-7 sm:py-5">
               <h2 className="text-lg font-semibold tracking-tight">
                 {role === "seeker" ? "About you" : "You and your company"}
               </h2>
@@ -117,7 +117,7 @@ export function OnboardingForm({
                   ? "Companies see this next to your verified scores."
                   : "Candidates see this on every role you post."}
               </p>
-              <div className="mt-5 grid gap-x-5 gap-y-4 md:grid-cols-2">
+              <div className="mt-5 grid gap-x-5 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
                 {role === "seeker" ? (
                   <SeekerFields defaultName={defaultName} errors={errors} />
                 ) : (
@@ -135,7 +135,7 @@ export function OnboardingForm({
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-border px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="flex flex-col-reverse gap-3 border-t border-border px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-7">
               {state?.message ? (
                 <p role="alert" className="text-sm text-warning-foreground">
                   {state.message}
@@ -276,8 +276,8 @@ function RolePreview() {
 
 type Errors = Partial<Record<string, string[]>>;
 
-function Wide({ children }: { children: ReactNode }) {
-  return <div className="md:col-span-2">{children}</div>;
+function Wide({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("md:col-span-2 xl:col-span-3", className)}>{children}</div>;
 }
 
 function SeekerFields({ defaultName, errors }: { defaultName: string; errors: Errors }) {
@@ -323,33 +323,6 @@ function SeekerFields({ defaultName, errors }: { defaultName: string; errors: Er
       <Field id="location" label="Current city" optional error={errors.location?.[0]}>
         <CityField id="location" name="location" />
       </Field>
-      <Wide>
-        <Field
-          id="skills"
-          label="Skills"
-          hint="Press Enter after each one. Verified scores come later."
-          error={errors.skills?.[0]}
-        >
-          <TagInput
-            id="skills"
-            name="skills"
-            placeholder="React, Postgres, Go…"
-            describedBy="skills-hint"
-          />
-        </Field>
-      </Wide>
-      <Wide>
-        <ChoiceGroup
-          name="experienceLevel"
-          label="Experience"
-          columns={5}
-          choices={experienceLevels.map((level) => ({
-            value: level,
-            label: level === "intern" ? "Student / intern" : experienceLevelLabels[level],
-          }))}
-          error={errors.experienceLevel?.[0]}
-        />
-      </Wide>
       <Field id="workMode" label="Work mode" optional error={errors.workMode?.[0]}>
         <Select id="workMode" name="workMode" defaultValue="" className="w-full">
           <option value="">Pick one</option>
@@ -375,6 +348,33 @@ function SeekerFields({ defaultName, errors }: { defaultName: string; errors: Er
           ))}
         </Select>
       </Field>
+      <Wide>
+        <Field
+          id="skills"
+          label="Skills"
+          hint="Press Enter after each one."
+          error={errors.skills?.[0]}
+        >
+          <TagInput
+            id="skills"
+            name="skills"
+            placeholder="React, Postgres, Go…"
+            describedBy="skills-hint"
+          />
+        </Field>
+      </Wide>
+      <Wide>
+        <ChoiceGroup
+          name="experienceLevel"
+          label="Experience"
+          columns={5}
+          choices={experienceLevels.map((level) => ({
+            value: level,
+            label: level === "intern" ? "Student / intern" : experienceLevelLabels[level],
+          }))}
+          error={errors.experienceLevel?.[0]}
+        />
+      </Wide>
       <Wide>
         <Field id="bio" label="About you" optional error={errors.bio?.[0]}>
           <Textarea
@@ -471,7 +471,7 @@ function RecruiterFields({
       </Field>
 
       {team ? (
-        <Wide>
+        <Wide className="xl:col-span-2">
           <p
             className={cn(
               "rounded-2xl px-4 py-3 text-sm leading-relaxed",
@@ -527,14 +527,16 @@ function RecruiterFields({
               error={errors.companySize?.[0]}
             />
           </Wide>
-          <Field id="tagline" label="Tagline" optional error={errors.tagline?.[0]}>
-            <Input
-              id="tagline"
-              name="tagline"
-              placeholder="Payments infrastructure for Indian SaaS"
-              maxLength={100}
-            />
-          </Field>
+          <div className="xl:col-span-2">
+            <Field id="tagline" label="Tagline" optional error={errors.tagline?.[0]}>
+              <Input
+                id="tagline"
+                name="tagline"
+                placeholder="Payments infrastructure for Indian SaaS"
+                maxLength={100}
+              />
+            </Field>
+          </div>
           <Field
             id="linkedinUrl"
             label="LinkedIn page"
