@@ -26,6 +26,7 @@ import { inviteNotice, inviteReplyNotice } from "@/features/notifications/messag
 import { notifyTeam, notifyUser } from "@/features/notifications/notify";
 import { emailCompany } from "@/features/companies/email";
 import { takeAllowance } from "@/lib/usage";
+import { readTalentRef } from "@/features/talent/ref";
 
 export type InviteState = {
   errors?: Record<string, string[] | undefined>;
@@ -53,7 +54,9 @@ export async function sendInvite(
   const company = recruiter?.company;
   if (!recruiter || !company) return { message: "Sign in as a recruiter." };
 
-  const candidateId = text(formData, "candidateId");
+  // The form carries the sealed reference, never the user id.
+  const reference = text(formData, "candidateId");
+  const candidateId = readTalentRef(company.id, reference) ?? "";
   const parsed = inviteSchema.safeParse({
     jobId: text(formData, "jobId"),
     salaryMinLakhs: text(formData, "salaryMinLakhs"),
@@ -63,7 +66,7 @@ export async function sendInvite(
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
 
   const [candidate, job] = await Promise.all([
-    getCandidate(candidateId),
+    candidateId ? getCandidate(candidateId) : null,
     getCompanyJob(parsed.data.jobId, company.id),
   ]);
   if (!candidate) return { message: "This candidate is no longer discoverable." };
@@ -126,7 +129,7 @@ export async function sendInvite(
 
   revalidatePath("/recruiter/invites");
   revalidatePath("/recruiter/talent");
-  revalidatePath(`/recruiter/talent/${candidate.id}`);
+  revalidatePath(`/recruiter/talent/${reference}`);
   revalidatePath(`/recruiter/jobs/${job.id}/matches`);
   revalidatePath("/seeker/invites");
   revalidatePath("/seeker/dashboard");

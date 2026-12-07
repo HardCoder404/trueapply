@@ -25,6 +25,7 @@ import { formatDate } from "@/lib/format";
 
 import { Initials } from "@/components/layout/initials";
 import { BackLink, Eyebrow, PageHeader } from "@/components/layout/page-header";
+import { talentRef } from "@/features/talent/ref";
 
 export const metadata: Metadata = {
   title: "Submissions",
@@ -120,7 +121,9 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                   </Badge>
                   {job.status === "open" && (
                     <Button asChild variant="outline" size="sm">
-                      <Link href={`/recruiter/talent/${user.id}?job=${job.id}`}>
+                      <Link
+                        href={`/recruiter/talent/${talentRef(job.companyId, user.id)}?job=${job.id}`}
+                      >
                         Invite to interview
                       </Link>
                     </Button>

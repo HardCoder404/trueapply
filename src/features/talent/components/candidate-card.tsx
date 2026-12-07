@@ -9,13 +9,16 @@ import type { TalentRow } from "../queries";
 
 export function CandidateCard({
   candidate,
+  reference,
   jobId,
 }: {
   candidate: TalentRow;
+  // The candidate's sealed reference for this company (see talent/ref).
+  reference: string;
   jobId?: string;
 }) {
   const invited = candidate.inviteStatuses.length > 0;
-  const href = `/recruiter/talent/${candidate.id}${jobId ? `?job=${jobId}` : ""}`;
+  const href = `/recruiter/talent/${reference}${jobId ? `?job=${jobId}` : ""}`;
 
   return (
     <article className="gradient-ring relative flex h-full flex-col gap-4 rounded-3xl bg-card p-5 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-soft sm:p-6">

@@ -12,6 +12,7 @@ import { listTalent } from "@/features/talent/queries";
 import { talentFiltersSchema } from "@/features/talent/schemas";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { talentRef } from "@/features/talent/ref";
 
 export const metadata: Metadata = {
   title: "Talent pool",
@@ -33,11 +34,12 @@ function pageHref(params: Record<string, string | number | undefined>, page: num
 async function Talent({ searchParams }: Pick<TalentPageProps, "searchParams">) {
   await connection();
   const account = await requireRole("recruiter");
-  if (!account.company) return null;
+  const company = account.company;
+  if (!company) return null;
 
   const parsed = talentFiltersSchema.safeParse(await searchParams);
   const filters = parsed.success ? parsed.data : {};
-  const { items, hasMore, page } = await listTalent(filters, account.company.id);
+  const { items, hasMore, page } = await listTalent(filters, company.id);
 
   return (
     <div className="space-y-6">
@@ -52,7 +54,10 @@ async function Talent({ searchParams }: Pick<TalentPageProps, "searchParams">) {
           <ul className="grid gap-4 md:grid-cols-2">
             {items.map((candidate) => (
               <li key={candidate.id}>
-                <CandidateCard candidate={candidate} />
+                <CandidateCard
+                  candidate={candidate}
+                  reference={talentRef(company.id, candidate.id)}
+                />
               </li>
             ))}
           </ul>

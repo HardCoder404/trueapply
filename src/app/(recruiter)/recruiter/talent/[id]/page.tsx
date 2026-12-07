@@ -19,6 +19,7 @@ import { experienceLevelLabels } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 import { BackLink, Eyebrow, SectionHeader } from "@/components/layout/page-header";
+import { readTalentRef } from "@/features/talent/ref";
 
 export const metadata: Metadata = {
   title: "Candidate",
@@ -39,8 +40,9 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
   const company = account.company;
   if (!company) return null;
 
-  const { id } = await params;
-  const candidate = await getCandidate(id);
+  const { id: reference } = await params;
+  const userId = readTalentRef(company.id, reference);
+  const candidate = userId ? await getCandidate(userId) : null;
   if (!candidate) notFound();
 
   const jobParam = (await searchParams).job;
@@ -179,7 +181,7 @@ async function Candidate({ params, searchParams }: CandidatePageProps) {
           <div className="mt-6">
             {openJobs.length ? (
               <InviteForm
-                candidateId={candidate.id}
+                candidateId={reference}
                 jobs={openJobs}
                 initialJobId={initialJobId}
                 initialMessage={match?.reasoning ?? ""}

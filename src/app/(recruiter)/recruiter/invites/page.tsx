@@ -17,6 +17,7 @@ import { formatDate, formatSalaryRange } from "@/lib/format";
 
 import { Initials } from "@/components/layout/initials";
 import { PageHeader } from "@/components/layout/page-header";
+import { talentRef } from "@/features/talent/ref";
 
 export const metadata: Metadata = {
   title: "Invitations",
@@ -32,8 +33,9 @@ const statusBadge = {
 async function Invites() {
   await connection();
   const account = await requireRole("recruiter");
-  if (!account.company) return null;
-  const rows = await listCompanyInvites(account.company.id);
+  const company = account.company;
+  if (!company) return null;
+  const rows = await listCompanyInvites(company.id);
 
   if (!rows.length) {
     return (
@@ -95,7 +97,7 @@ async function Invites() {
                       )
                     ) : (
                       <Link
-                        href={`/recruiter/talent/${invite.userId}`}
+                        href={`/recruiter/talent/${talentRef(company.id, invite.userId)}`}
                         className="tap-target underline-offset-4 hover:underline"
                       >
                         {candidateLabel(invite.userId)}

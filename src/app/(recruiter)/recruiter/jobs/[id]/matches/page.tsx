@@ -18,6 +18,7 @@ import { experienceLevelLabels } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 import { BackLink, PageHeader } from "@/components/layout/page-header";
+import { talentRef } from "@/features/talent/ref";
 
 export const metadata: Metadata = {
   title: "Matches",
@@ -110,7 +111,7 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                       <div className="min-w-0">
                         <h2 className="text-lg font-bold tracking-tight">
                           <Link
-                            href={`/recruiter/talent/${match.userId}?job=${job.id}`}
+                            href={`/recruiter/talent/${talentRef(job.companyId, match.userId)}?job=${job.id}`}
                             className="tap-target underline-offset-4 hover:underline"
                           >
                             {match.label}
@@ -172,7 +173,9 @@ async function Matches({ params }: Pick<MatchesPageProps, "params">) {
                         variant="outline"
                         className="h-11 w-full px-5 sm:w-auto"
                       >
-                        <Link href={`/recruiter/talent/${match.userId}?job=${job.id}`}>
+                        <Link
+                          href={`/recruiter/talent/${talentRef(job.companyId, match.userId)}?job=${job.id}`}
+                        >
                           Invite to interview
                         </Link>
                       </Button>
