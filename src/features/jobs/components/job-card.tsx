@@ -14,12 +14,13 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ResponseBadge } from "@/features/applications/components/response-badge";
 import type { ResponseStats } from "@/features/applications/queries";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
+import { workplaceLabels } from "@/lib/constants";
 import { daysBetween, daysSince, formatSalaryRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { verdictFor, verdictLabels } from "../reality-score";
 import type { JobWithCompany } from "../types";
-import { CompanyMark } from "./company-mark";
 
 function postedLabel(date: Date) {
   const days = daysSince(date);
@@ -145,9 +146,8 @@ export function JobCard({
       )}
     >
       <div className="flex items-start gap-3">
-        <CompanyMark
-          name={job.company.name}
-          shape="tile"
+        <CompanyLogo
+          company={job.company}
           className={cn("size-10 rounded-xl text-sm", ink && "ring-1 ring-white/20")}
         />
         <div className="min-w-0 flex-1">
@@ -168,7 +168,9 @@ export function JobCard({
             <span className="truncate">
               {job.location}
               <span className="min-[360px]:hidden">
-                {job.remote ? !/remote/i.test(job.location) && " · Remote" : " · On-site"}
+                {job.workplace === "remote" && /remote/i.test(job.location)
+                  ? null
+                  : ` · ${workplaceLabels[job.workplace]}`}
               </span>
             </span>
           </p>
@@ -176,7 +178,7 @@ export function JobCard({
         <span
           className={cn(
             "hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap min-[360px]:inline-block",
-            job.remote
+            job.workplace !== "on_site"
               ? ink
                 ? "bg-[#a78bfa]/20 text-[#ddd6fe]"
                 : "bg-primary/10 text-primary"
@@ -185,7 +187,7 @@ export function JobCard({
                 : "bg-secondary text-muted-foreground",
           )}
         >
-          {job.remote ? "Remote" : "On-site"}
+          {workplaceLabels[job.workplace]}
         </span>
       </div>
 

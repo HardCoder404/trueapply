@@ -7,14 +7,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getDb } from "@/db";
-import { companies, jobs, profileCovers, seekerProfiles, users } from "@/db/schema";
+import { profileCovers, seekerProfiles, users } from "@/db/schema";
 import { getCurrentUser, revalidateUser } from "@/features/auth/queries";
 import { revalidatePortfolio } from "@/features/challenges/cache";
-import { revalidateJobCache } from "@/features/jobs/cache";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 
 import { checkCover } from "./cover";
-import { recruiterSettingsSchema, seekerProfileSchema } from "./schemas";
+import { seekerProfileSchema } from "./schemas";
 
 export type SettingsState = {
   errors?: Record<string, string[] | undefined>;
@@ -220,68 +219,4 @@ export async function removeCover(): Promise<CoverState> {
   revalidateUser(account.clerkId);
   revalidatePath("/seeker/profile");
   return null;
-}
-
-export async function saveRecruiterSettings(
-  _previous: SettingsState,
-  formData: FormData,
-): Promise<SettingsState> {
-  const { isAuthenticated } = await auth();
-  const account = isAuthenticated ? await getCurrentUser() : null;
-  if (!account || account.role !== "recruiter" || !account.company)
-    return { message: "Sign in as a recruiter." };
-
-  const parsed = recruiterSettingsSchema.safeParse({
-    name: text(formData, "name"),
-    companyName: text(formData, "companyName"),
-    companySize: text(formData, "companySize"),
-    industry: text(formData, "industry"),
-    about: text(formData, "about"),
-    website: text(formData, "website"),
-    headquarters: text(formData, "headquarters"),
-    foundedYear: text(formData, "foundedYear"),
-  });
-  if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };
-
-  const data = parsed.data;
-  if (data.foundedYear && data.foundedYear > new Date().getFullYear())
-    return { errors: { foundedYear: ["That year has not come yet"] } };
-  // The website has to sit on the company's own domain, so a verified
-  // company cannot point applicants somewhere else.
-  const domain = account.company.domain;
-  if (data.website && domain) {
-    const host = new URL(data.website).hostname.replace(/^www\./, "");
-    if (host !== domain && !host.endsWith(`.${domain}`))
-      return { errors: { website: [`Use a link on ${domain}`] } };
-  }
-
-  const db = getDb();
-  await db.batch([
-    db.update(users).set({ name: data.name }).where(eq(users.id, account.id)),
-    db
-      .update(companies)
-      .set({
-        name: data.companyName,
-        size: data.companySize,
-        industry: data.industry,
-        about: data.about,
-        website: data.website,
-        headquarters: data.headquarters,
-        foundedYear: data.foundedYear,
-      })
-      .where(eq(companies.id, account.company.id)),
-  ]);
-  // Every role page carries the company's details, so each one is redrawn.
-  const roles = await db
-    .select({ slug: jobs.slug })
-    .from(jobs)
-    .where(eq(jobs.companyId, account.company.id));
-  for (const role of roles) revalidateJobCache(role.slug);
-  revalidateUser(account.clerkId);
-  if (data.name !== account.name) await syncClerkName(account.clerkId, data.name);
-
-  revalidatePath("/recruiter/dashboard");
-  revalidatePath("/recruiter/settings");
-  revalidatePath("/jobs");
-  return { saved: true };
 }

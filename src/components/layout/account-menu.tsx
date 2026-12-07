@@ -1,9 +1,9 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { Settings, UserRound } from "lucide-react";
+import { Building2, Settings, UserRound } from "lucide-react";
 
-const icons = { profile: UserRound, settings: Settings };
+const icons = { profile: UserRound, settings: Settings, company: Building2 };
 
 export type AccountLink = { href: string; label: string; icon: keyof typeof icons };
 

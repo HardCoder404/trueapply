@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  companyKindLabels,
+  companyKinds,
   companySizes,
   experienceLevelLabels,
   experienceLevels,
@@ -18,7 +20,10 @@ import { completeOnboarding, type OnboardingState } from "../actions";
 import { ChoiceGroup } from "@/components/forms/choice-group";
 import { Field } from "@/components/forms/field";
 import { TagInput } from "@/components/forms/tag-input";
+import { CompanyField } from "@/features/companies/components/company-field";
+import type { CompanyMatch } from "@/features/companies/search";
 import { keepTyped } from "@/lib/keep-typed";
+import { cn } from "@/lib/utils";
 
 type OnboardingFormProps = {
   defaultName: string;
@@ -45,6 +50,10 @@ export function OnboardingForm({
   emailDomain,
 }: OnboardingFormProps) {
   const [role, setRole] = useState<UserRole | null>(defaultRole);
+  const [domain, setDomain] = useState(emailDomain ?? "");
+  // A company picked from the list that already has a team here.
+  const [team, setTeam] = useState<CompanyMatch | null>(null);
+  const canJoin = Boolean(team && team.domain && team.domain === emailDomain);
   const [state, formAction, pending] = useActionState<OnboardingState, FormData>(
     completeOnboarding,
     null,
@@ -143,13 +152,37 @@ export function OnboardingForm({
             </>
           ) : (
             <>
-              <Field id="companyName" label="Company" error={errors.companyName?.[0]}>
+              <Field
+                id="jobTitle"
+                label="Your role there"
+                hint="Candidates see who they are talking to."
+                error={errors.jobTitle?.[0]}
+              >
                 <Input
+                  id="jobTitle"
+                  name="jobTitle"
+                  placeholder="Talent partner, Engineering manager, Founder"
+                  autoComplete="organization-title"
+                  required
+                  maxLength={80}
+                />
+              </Field>
+              <Field
+                id="companyName"
+                label="Company"
+                hint="Pick it from the list if it shows up. Not listed? Type the full name."
+                error={errors.companyName?.[0]}
+              >
+                <CompanyField
                   id="companyName"
                   name="companyName"
-                  autoComplete="organization"
-                  required
-                  maxLength={120}
+                  describedBy="companyName-hint"
+                  invalid={Boolean(errors.companyName)}
+                  onType={() => setTeam(null)}
+                  onPick={(match) => {
+                    setTeam(match.member ? match : null);
+                    if (match.domain) setDomain(match.domain);
+                  }}
                 />
               </Field>
               <Field
@@ -166,32 +199,91 @@ export function OnboardingForm({
                   id="companyDomain"
                   name="companyDomain"
                   placeholder="acme.com"
-                  defaultValue={emailDomain ?? ""}
+                  value={domain}
+                  onChange={(event) => setDomain(event.target.value)}
                   inputMode="url"
                   required
                 />
               </Field>
-              <ChoiceGroup
-                name="companySize"
-                label="Company size"
-                columns={3}
-                choices={companySizes.map((size) => ({
-                  value: size,
-                  label: size,
-                  hint: "people",
-                }))}
-                error={errors.companySize?.[0]}
-              />
-              <ChoiceGroup
-                name="industry"
-                label="Industry"
-                columns={3}
-                choices={industries.map((industry) => ({
-                  value: industry,
-                  label: industry,
-                }))}
-                error={errors.industry?.[0]}
-              />
+
+              {team ? (
+                <p
+                  className={cn(
+                    "rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                    canJoin
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-warning text-warning-foreground",
+                  )}
+                >
+                  {canJoin
+                    ? `${team.name} is already on TrueApply. You will join its team and share its roles and applicants.`
+                    : `${team.name} is already on TrueApply. To join its team, sign up with your @${team.domain} email.`}
+                </p>
+              ) : (
+                <>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <Field
+                      id="headquarters"
+                      label="Headquarters"
+                      error={errors.headquarters?.[0]}
+                    >
+                      <Input
+                        id="headquarters"
+                        name="headquarters"
+                        placeholder="Bengaluru, India"
+                        autoComplete="address-level2"
+                        required
+                        maxLength={80}
+                      />
+                    </Field>
+                    <Field
+                      id="linkedinUrl"
+                      label="LinkedIn page"
+                      optional
+                      error={errors.linkedinUrl?.[0]}
+                    >
+                      <Input
+                        id="linkedinUrl"
+                        name="linkedinUrl"
+                        type="url"
+                        inputMode="url"
+                        placeholder="https://linkedin.com/company/…"
+                        maxLength={300}
+                      />
+                    </Field>
+                  </div>
+                  <ChoiceGroup
+                    name="kind"
+                    label="What kind of company"
+                    choices={companyKinds.map((kind) => ({
+                      value: kind,
+                      label: companyKindLabels[kind],
+                    }))}
+                    error={errors.kind?.[0]}
+                  />
+                  <ChoiceGroup
+                    name="companySize"
+                    label="Company size"
+                    columns={3}
+                    choices={companySizes.map((size) => ({
+                      value: size,
+                      label: size,
+                      hint: "people",
+                    }))}
+                    error={errors.companySize?.[0]}
+                  />
+                  <ChoiceGroup
+                    name="industry"
+                    label="Industry"
+                    columns={3}
+                    choices={industries.map((industry) => ({
+                      value: industry,
+                      label: industry,
+                    }))}
+                    error={errors.industry?.[0]}
+                  />
+                </>
+              )}
             </>
           )}
 

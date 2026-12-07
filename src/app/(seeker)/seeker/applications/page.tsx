@@ -15,7 +15,7 @@ import {
 import { requireRole } from "@/features/auth/queries";
 import { startChallenge } from "@/features/challenges/actions";
 import { submissionHref } from "@/features/challenges/components/challenge-card";
-import { CompanyMark } from "@/features/jobs/components/company-mark";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
 import { recruiterResponseWindowDays, type ApplicationStage } from "@/lib/constants";
 import { daysSince, formatDate, formatSalaryRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -36,9 +36,10 @@ const views = [
 type View = (typeof views)[number]["key"];
 
 function inView(view: View, stage: ApplicationStage) {
-  if (view === "active") return stage !== "rejected" && stage !== "offered";
+  if (view === "active")
+    return stage !== "rejected" && stage !== "offered" && stage !== "hired";
   if (view === "interviewing") return stage === "shortlisted" || stage === "interview";
-  if (view === "offers") return stage === "offered";
+  if (view === "offers") return stage === "offered" || stage === "hired";
   if (view === "closed") return stage === "rejected";
   return true;
 }
@@ -149,7 +150,7 @@ async function Applications({
 
 function ApplicationRow({ application }: { application: Row }) {
   const waiting = daysSince(application.stageChangedAt);
-  const open = application.status !== "rejected" && application.status !== "offered";
+  const open = !["rejected", "offered", "hired"].includes(application.status);
   const slow = open && waiting >= recruiterResponseWindowDays;
   const { job } = application;
   // The company's latest word on this application, if they gave one.
@@ -159,7 +160,7 @@ function ApplicationRow({ application }: { application: Row }) {
     <li>
       <div className="grid grid-cols-2 items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_7rem_4.5rem_7rem_7rem] lg:gap-6">
         <div className="col-span-2 flex min-w-0 items-center gap-3.5 lg:col-span-1">
-          <CompanyMark name={job.company.name} />
+          <CompanyLogo company={job.company} className="rounded-full" />
           <div className="min-w-0">
             <p className="font-semibold lg:truncate">{job.title}</p>
             <p className="text-sm text-muted-foreground lg:truncate">

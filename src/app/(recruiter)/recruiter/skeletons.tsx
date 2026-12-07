@@ -735,29 +735,46 @@ export function AnalyticsSkeleton() {
 
 // Sits inside the settings card, which the page draws itself.
 export function RecruiterSettingsSkeleton() {
+  const card = "rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-7";
   return (
-    <Loading className="space-y-6">
-      <Field label="w-20" />
-      <Field label="w-20" />
-      <div className="space-y-2">
-        <Field label="w-32" />
-        <Line size="xs" className="w-72 max-w-full" />
+    <Loading className="space-y-5">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className={cn(card, "space-y-5")}>
+          <Line size="lg" className="w-12" />
+          <Field label="w-20" />
+          <div className="space-y-2">
+            <Field label="w-28" />
+            <Line size="xs" className="w-64 max-w-full" />
+          </div>
+          <Bone className="h-11 w-36" />
+        </div>
+        <div className="rounded-3xl bg-ink p-6 sm:p-7">
+          <Line size="lg" className="w-24 opacity-30" />
+          <Line box="mt-4" className="w-20 opacity-30" />
+          <Line size="lg" className="w-56 opacity-30" />
+          <Bone className="mt-2 h-6 w-32 opacity-30" />
+          <Line box="mt-5" className="w-full opacity-30" />
+          <Line className="w-2/3 opacity-30" />
+          <div className="mt-6 flex gap-3">
+            <Bone className="h-11 w-40 opacity-30" />
+            <Bone className="h-11 w-28 opacity-30" />
+          </div>
+        </div>
       </div>
-      <div className="space-y-2">
-        <Field label="w-40" tall />
-        <Line size="xs" className="w-64 max-w-full" />
+      <div className={card}>
+        <div className="flex items-center gap-3">
+          <Bone className="size-11 rounded-xl" />
+          <div className="flex-1">
+            <Line size="lg" className="w-56" />
+            <Line className="w-72 max-w-full" />
+          </div>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Bone className="h-[4.25rem] rounded-2xl" />
+          <Bone className="h-[4.25rem] rounded-2xl" />
+        </div>
+        <Bone className="mt-5 h-20 rounded-2xl" />
       </div>
-      <div className="space-y-2">
-        <Field label="w-16" />
-        <Line size="xs" className="w-40" />
-      </div>
-      <div className="grid gap-6 sm:grid-cols-[1fr_12rem]">
-        <Field label="w-28" />
-        <Field label="w-16" />
-      </div>
-      <Choices count={5} hinted />
-      <Choices count={8} />
-      <Bone className="h-11 w-36" />
     </Loading>
   );
 }

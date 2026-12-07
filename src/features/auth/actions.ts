@@ -7,11 +7,11 @@ import { z } from "zod";
 
 import { getDb } from "@/db";
 import { companies, seekerProfiles, users } from "@/db/schema";
-import { freeMailDomains } from "@/lib/constants";
+import { bareDomain, mayJoinTeam } from "@/features/companies/team";
 import { slugify } from "@/lib/format";
 
 import { dashboardPath, revalidateUser } from "./queries";
-import { onboardingSchema } from "./schemas";
+import { onboardingSchema, recruiterJoinSchema } from "./schemas";
 
 export type OnboardingState = {
   errors?: Record<string, string[] | undefined>;
@@ -43,15 +43,74 @@ export async function completeOnboarding(
   }
 
   const role = text(formData, "role");
+  const db = getDb();
+  // A company already here, by the domain given: a colleague joins its team
+  // rather than making a second copy. Only someone signed up on that domain
+  // may, since the team sees every applicant.
+  const joinDomain = bareDomain(text(formData, "companyDomain"));
+  const team =
+    role === "recruiter" && joinDomain
+      ? await db.query.companies.findFirst({
+          where: eq(companies.domain, joinDomain),
+          columns: { id: true, name: true, domain: true },
+        })
+      : null;
+  if (team && !mayJoinTeam(email, team.domain)) {
+    return {
+      errors: {
+        companyDomain: [
+          `${team.name} is already on TrueApply. Sign up with your @${team.domain} email to join its team.`,
+        ],
+      },
+    };
+  }
+
+  if (team) {
+    const joined = recruiterJoinSchema.safeParse({
+      role,
+      name: text(formData, "name"),
+      jobTitle: text(formData, "jobTitle"),
+      companyDomain: joinDomain,
+    });
+    if (!joined.success) return { errors: z.flattenError(joined.error).fieldErrors };
+    const existing = await db.query.users.findFirst({
+      where: eq(users.clerkId, userId),
+      columns: { role: true },
+    });
+    if (existing) redirect(dashboardPath(existing.role));
+    const id = crypto.randomUUID();
+    await db.insert(users).values({
+      id,
+      clerkId: userId,
+      email,
+      name: joined.data.name,
+      handle: `${slugify(joined.data.name)}-${id.slice(0, 6)}`,
+      role: "recruiter",
+      emailVerified: clerkUser.primaryEmailAddress?.verification?.status === "verified",
+      companyId: team.id,
+      jobTitle: joined.data.jobTitle,
+    });
+    revalidateUser(userId);
+    const client = await clerkClient();
+    await client.users.updateUserMetadata(userId, {
+      publicMetadata: { role: "recruiter" },
+    });
+    redirect(dashboardPath("recruiter"));
+  }
+
   const parsed = onboardingSchema.safeParse(
     role === "recruiter"
       ? {
           role,
           name: text(formData, "name"),
+          jobTitle: text(formData, "jobTitle"),
           companyName: text(formData, "companyName"),
           companyDomain: text(formData, "companyDomain"),
+          headquarters: text(formData, "headquarters"),
+          kind: text(formData, "kind"),
           companySize: text(formData, "companySize"),
           industry: text(formData, "industry"),
+          linkedinUrl: text(formData, "linkedinUrl"),
         }
       : {
           role,
@@ -70,7 +129,6 @@ export async function completeOnboarding(
     return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  const db = getDb();
   const existing = await db.query.users.findFirst({
     where: eq(users.clerkId, userId),
     columns: { role: true },
@@ -102,20 +160,32 @@ export async function completeOnboarding(
       }),
     ]);
   } else {
-    const emailDomain = email.split("@")[1]?.toLowerCase();
-    const verified =
-      emailDomain === data.companyDomain && !freeMailDomains.has(emailDomain);
+    // Signed up on the company's own domain: the same test as joining a team.
+    const verified = mayJoinTeam(email, data.companyDomain);
+    const companyId = crypto.randomUUID();
 
+    // The company points at its creator and the creator back at the company,
+    // so the recruiter goes in first and is linked once the company exists.
     await db.batch([
       db.insert(users).values(account),
       db.insert(companies).values({
+        id: companyId,
         userId: id,
+        slug: `${slugify(data.companyName)}-${companyId.slice(0, 6)}`,
         name: data.companyName,
         domain: data.companyDomain,
+        headquarters: data.headquarters,
+        kind: data.kind,
         size: data.companySize,
         industry: data.industry,
+        linkedinUrl: data.linkedinUrl,
+        website: `https://${data.companyDomain}`,
         verified,
       }),
+      db
+        .update(users)
+        .set({ companyId, jobTitle: data.jobTitle })
+        .where(eq(users.id, id)),
     ]);
   }
 

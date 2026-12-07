@@ -170,7 +170,7 @@ describe("recruiterSteps", () => {
     });
     expect(steps.map((step) => step.href)).toEqual([
       "/recruiter/jobs/new",
-      "/recruiter/settings",
+      "/recruiter/company/edit",
     ]);
   });
 

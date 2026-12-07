@@ -27,6 +27,11 @@ export function OrgLogo({
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a same-origin proxy, already sized */}
       <img
+        // An image that failed before the page came alive never fires onError,
+        // so check it once on mount too.
+        ref={(image) => {
+          if (image?.complete && image.naturalWidth === 0) setFailed(domain);
+        }}
         src={`/api/org-logo/${domain}`}
         alt=""
         className="size-[62%] object-contain"

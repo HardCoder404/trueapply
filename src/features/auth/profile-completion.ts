@@ -62,12 +62,20 @@ export function seekerCompletion(profile: CompletionProfile | null): Completion 
   ]);
 }
 
+// What a candidate looks for on a company page before applying. Funding,
+// values, offices and the social links are extras that do not count.
 export function recruiterCompletion(company: Company | null): Completion {
   return summarise([
-    ["Company name", Boolean(company?.name)],
-    ["Company domain", Boolean(company?.domain)],
+    ["Logo", Boolean(company?.logoUpdatedAt || company?.domain)],
+    ["Tagline", Boolean(company?.tagline)],
+    ["About the company", Boolean(company?.about)],
+    ["Headquarters", Boolean(company?.headquarters)],
+    ["Company type", Boolean(company?.kind)],
     ["Company size", Boolean(company?.size)],
     ["Industry", Boolean(company?.industry)],
+    ["Website", Boolean(company?.website)],
+    ["Hiring process", (company?.hiringProcess.length ?? 0) > 0],
+    ["Benefits", (company?.benefits.length ?? 0) > 0],
     ["Verified work email", Boolean(company?.verified)],
   ]);
 }

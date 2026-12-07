@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 import {
-  companySizes,
   experienceLevels,
-  industries,
   noticePeriods,
   workModes,
 } from "@/lib/constants";
@@ -26,7 +24,7 @@ function hostOf(value: string) {
 }
 
 // An optional https link, kept to one site when hosts are given.
-const optionalLink = (hosts: string[] = [], error = `Use a ${hosts[0]} link`) =>
+export const optionalLink = (hosts: string[] = [], error = `Use a ${hosts[0]} link`) =>
   z
     .union([
       z.literal(""),
@@ -124,20 +122,3 @@ export const seekerProfileSchema = z
       error: "Start the number with its country code, like +91, so WhatsApp finds it",
     },
   );
-
-export const recruiterSettingsSchema = z.object({
-  name,
-  companyName: z.string().trim().min(2, "Company name is required").max(120),
-  companySize: z.enum(companySizes, "Pick a company size"),
-  industry: z.enum(industries, "Pick an industry"),
-  about: optionalText(600),
-  website: optionalLink(),
-  headquarters: optionalText(80),
-  foundedYear: z
-    .string()
-    .trim()
-    .refine((value) => !value || (/^\d{4}$/.test(value) && +value >= 1800), {
-      error: "A year like 2019",
-    })
-    .transform((value) => (value ? Number(value) : null)),
-});

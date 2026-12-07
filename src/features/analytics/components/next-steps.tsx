@@ -209,7 +209,7 @@ export function recruiterSteps({
       tone: "violet",
       title: `Finish your company profile, ${completion.percent}% done`,
       detail: `Missing: ${completion.missing.join(", ")}`,
-      href: "/recruiter/settings",
+      href: "/recruiter/company/edit",
     });
   }
   if (!steps.length) {
