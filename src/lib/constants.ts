@@ -24,6 +24,23 @@ export const applicationStages = [
 ] as const;
 export type ApplicationStage = (typeof applicationStages)[number];
 
+// What a notification in the header bell is about. The first six reach job
+// seekers, the rest reach everyone on a company's hiring team.
+export const notificationKinds = [
+  "stage",
+  "live_round",
+  "invite",
+  "score",
+  "role_closed",
+  "applicant",
+  "invite_reply",
+  "live_done",
+  "teammate",
+  "waiting",
+  "role_expired",
+] as const;
+export type NotificationKind = (typeof notificationKinds)[number];
+
 export const challengeTypes = [
   "frontend",
   "backend",

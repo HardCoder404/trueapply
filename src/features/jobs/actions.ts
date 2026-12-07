@@ -18,6 +18,7 @@ import { lakhsToInr, slugify } from "@/lib/format";
 import { companyHistory, countRecentJobs, getCompanyJob } from "./queries";
 import { scoreJob } from "./reality-score";
 import { jobSchema } from "./schemas";
+import { tellApplicantsRoleClosed } from "@/features/notifications/role-closed";
 
 export type JobFormState = {
   errors?: Record<string, string[] | undefined>;
@@ -190,6 +191,7 @@ export async function closeJob(formData: FormData) {
 
   await getDb().update(jobs).set({ status: "closed" }).where(eq(jobs.id, job.id));
   await syncIndex(job.id, false);
+  await tellApplicantsRoleClosed([job.id], false);
 
   revalidateJobPaths(job.slug, company.slug);
   redirect(`/recruiter/jobs/${job.id}`);

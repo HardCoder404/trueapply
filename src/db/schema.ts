@@ -28,6 +28,7 @@ import {
   fundingStages,
   jobStatuses,
   noticePeriods,
+  notificationKinds,
   userRoles,
   workModes,
   workplaceTypes,
@@ -683,6 +684,29 @@ export const candidateMatches = pgTable(
     index("candidate_matches_job_id_idx").on(table.jobId),
   ],
 );
+
+export const notificationKindEnum = pgEnum("notification_kind", notificationKinds);
+
+// What the bell in the header lists. Each row is one person's copy, so a
+// hiring team of three gets three rows and each reads its own.
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    kind: notificationKindEnum("kind").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    href: text("href").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("notifications_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+export type Notification = typeof notifications.$inferSelect;
 
 export const inviteStatusEnum = pgEnum("invite_status", [
   "pending",

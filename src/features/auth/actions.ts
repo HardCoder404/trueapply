@@ -8,6 +8,8 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { companies, seekerProfiles, users } from "@/db/schema";
 import { bareDomain, mayJoinTeam } from "@/features/companies/team";
+import { teammateNotice } from "@/features/notifications/messages";
+import { notifyTeam } from "@/features/notifications/notify";
 import { slugify } from "@/lib/format";
 
 import { dashboardPath, revalidateUser } from "./queries";
@@ -90,6 +92,11 @@ export async function completeOnboarding(
       companyId: team.id,
       jobTitle: joined.data.jobTitle,
     });
+    await notifyTeam(
+      team.id,
+      teammateNotice({ name: joined.data.name, jobTitle: joined.data.jobTitle }),
+      id,
+    );
     revalidateUser(userId);
     const client = await clerkClient();
     await client.users.updateUserMetadata(userId, {

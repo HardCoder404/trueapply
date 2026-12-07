@@ -1,5 +1,7 @@
 import { markNudged, recruiterForCompany } from "@/features/applications/actions";
 import { staleApplicationsForNudge } from "@/features/applications/queries";
+import { waitingNotice } from "@/features/notifications/messages";
+import { notifyTeam } from "@/features/notifications/notify";
 import { runCron } from "@/lib/cron";
 import { sendEmail } from "@/lib/email/send";
 import { nudgeEmail } from "@/lib/email/templates";
@@ -13,9 +15,21 @@ export function GET(request: Request) {
 
     let emails = 0;
     for (const rows of byJob.values()) {
-      const recruiter = await recruiterForCompany(rows[0].recruiterId);
-      if (!recruiter) continue;
       const oldestDays = Math.max(...rows.map((row) => daysSince(row.appliedAt)));
+      await notifyTeam(
+        rows[0].recruiterId,
+        waitingNotice({
+          jobTitle: rows[0].jobTitle,
+          jobId: rows[0].jobId,
+          waiting: rows.length,
+          oldestDays,
+        }),
+      );
+      const recruiter = await recruiterForCompany(rows[0].recruiterId);
+      if (!recruiter) {
+        await markNudged(rows.map((row) => row.applicationId));
+        continue;
+      }
       const result = await sendEmail({
         to: recruiter.email,
         ...nudgeEmail({

@@ -7,6 +7,7 @@ import { closeExpiredAttempts } from "@/features/challenges/expiry";
 import { settleStaleDefenses } from "@/features/challenges/settle";
 import { removeJobIndex } from "@/features/coach/index-jobs";
 import { revalidateJobCache } from "@/features/jobs/cache";
+import { tellApplicantsRoleClosed } from "@/features/notifications/role-closed";
 import { runCron } from "@/lib/cron";
 
 export function GET(request: Request) {
@@ -19,6 +20,10 @@ export function GET(request: Request) {
 
     if (archived.length) {
       await removeJobIndex(archived.map((job) => job.id));
+      await tellApplicantsRoleClosed(
+        archived.map((job) => job.id),
+        true,
+      );
       revalidatePath("/jobs");
       for (const job of archived) {
         revalidateJobCache(job.slug);

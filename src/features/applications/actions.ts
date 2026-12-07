@@ -20,6 +20,12 @@ import {
 import { getCurrentUser } from "@/features/auth/queries";
 import { generateLiveChallenge } from "@/features/challenges/generator";
 import { getOpenJobBySlug } from "@/features/jobs/queries";
+import {
+  applicantNotice,
+  liveRoundNotice,
+  stageNotice,
+} from "@/features/notifications/messages";
+import { notifyTeam, notifyUser } from "@/features/notifications/notify";
 import { seekerInbox } from "@/features/settings/queries";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 import { liveRoundMinutes, liveRoundStages } from "@/lib/constants";
@@ -121,6 +127,16 @@ export async function applyToJob(
     });
   }
 
+  await notifyTeam(
+    job.companyId,
+    applicantNotice({
+      seekerName: seeker.name,
+      jobTitle: job.title,
+      jobId: job.id,
+      skillScore: score,
+    }),
+  );
+
   revalidateApplicationPaths(job.id, job.slug);
   redirect("/seeker/applications");
 }
@@ -157,6 +173,11 @@ async function transition(
       actorId,
     }),
   ]);
+
+  await notifyUser(
+    row.application.userId,
+    stageNotice({ companyName, jobTitle: row.jobTitle, stage, reason }),
+  );
 
   const seeker = await seekerInbox(row.application.userId, "updates");
   if (seeker) {
@@ -307,6 +328,16 @@ export async function requestLiveRound(
     await db.delete(challenges).where(eq(challenges.id, challenge.id));
     return { message: "A live round was already requested." };
   }
+
+  await notifyUser(
+    application.userId,
+    liveRoundNotice({
+      companyName: recruiter.company.name,
+      jobTitle: job.title,
+      minutes: liveRoundMinutes,
+      challengeId: challenge.id,
+    }),
+  );
 
   const seeker = await seekerInbox(application.userId, "updates");
   if (seeker) {

@@ -1,7 +1,16 @@
 import { eq, sql } from "drizzle-orm";
 
 import { getDb } from "@/db";
-import { skillScores, submissions, users, type Defense } from "@/db/schema";
+import {
+  challenges,
+  jobs,
+  skillScores,
+  submissions,
+  users,
+  type Defense,
+} from "@/db/schema";
+import { liveDoneNotice, scoreNotice } from "@/features/notifications/messages";
+import { notifyTeam, notifyUser } from "@/features/notifications/notify";
 import { syncSeekerIndex } from "@/features/talent/index-seekers";
 import { GroqUnavailableError } from "@/lib/ai/groq";
 import type { ChallengeMode } from "@/lib/constants";
@@ -111,6 +120,46 @@ export async function settleSubmission({
   // application and leaves the portfolio alone.
   if (!challenge.liveForUserId)
     await recordSkillScore(userId, challenge.skill, score, challenge.id, challenge.mode);
+
+  await notifyUser(
+    userId,
+    scoreNotice({
+      challengeId: challenge.id,
+      challengeTitle: challenge.title,
+      score,
+      live: Boolean(challenge.liveForUserId),
+    }),
+  );
+  if (challenge.liveForUserId) await tellTeamLiveRoundIsDone(challenge.id, userId, score);
+}
+
+// The company that asked for a live round hears when it is scored.
+async function tellTeamLiveRoundIsDone(
+  challengeId: string,
+  userId: string,
+  score: number,
+) {
+  const db = getDb();
+  const [row] = await db
+    .select({ jobId: jobs.id, jobTitle: jobs.title, companyId: jobs.companyId })
+    .from(challenges)
+    .innerJoin(jobs, eq(challenges.jobId, jobs.id))
+    .where(eq(challenges.id, challengeId))
+    .limit(1);
+  const seeker = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: { name: true },
+  });
+  if (!row || !seeker) return;
+  await notifyTeam(
+    row.companyId,
+    liveDoneNotice({
+      seekerName: seeker.name,
+      jobTitle: row.jobTitle,
+      jobId: row.jobId,
+      score,
+    }),
+  );
 }
 
 function skipped(defense: Defense): Defense {

@@ -22,6 +22,8 @@ import { formatSalaryRange, lakhsToInr } from "@/lib/format";
 import { rankCandidatesForJob } from "./matching";
 import { getCandidate, getSeekerInvite } from "./queries";
 import { briefSchema, inviteSchema, respondSchema } from "./schemas";
+import { inviteNotice, inviteReplyNotice } from "@/features/notifications/messages";
+import { notifyTeam, notifyUser } from "@/features/notifications/notify";
 
 export type InviteState = {
   errors?: Record<string, string[] | undefined>;
@@ -88,6 +90,18 @@ export async function sendInvite(
     salaryMax: lakhsToInr(parsed.data.salaryMaxLakhs),
     matchScore: match?.score ?? null,
   });
+
+  await notifyUser(
+    candidate.id,
+    inviteNotice({
+      companyName: company.name,
+      jobTitle: job.title,
+      salary: formatSalaryRange(
+        lakhsToInr(parsed.data.salaryMinLakhs),
+        lakhsToInr(parsed.data.salaryMaxLakhs),
+      ),
+    }),
+  );
 
   const seeker = await seekerInbox(candidate.id, "invites");
   if (seeker) {
@@ -176,6 +190,16 @@ export async function respondToInvite(formData: FormData) {
       respondedAt: now,
     })
     .where(eq(invites.id, row.invite.id));
+
+  await notifyTeam(
+    row.company.id,
+    inviteReplyNotice({
+      seekerName: seeker.name,
+      jobTitle: row.job.title,
+      accepted,
+      reason: accepted ? null : (parsed.data.declineReason ?? null),
+    }),
+  );
 
   const recruiter = await db.query.users.findFirst({
     where: eq(users.id, row.company.userId),
