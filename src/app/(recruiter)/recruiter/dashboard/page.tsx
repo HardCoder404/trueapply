@@ -17,11 +17,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NextSteps, recruiterSteps } from "@/features/analytics/components/next-steps";
 import { stageColors } from "@/features/analytics/overview";
-import { recruiterAnalytics } from "@/features/analytics/queries";
+import { recruiterAnalytics, reviewQueue } from "@/features/analytics/queries";
+import { CompanyLogo } from "@/features/companies/components/company-logo";
 import { stageLabels } from "@/features/applications/components/stage-badge";
 import { recruiterCompletion } from "@/features/auth/profile-completion";
 import { requireRole } from "@/features/auth/queries";
-import { formatHours } from "@/lib/format";
+import { daysSince, formatHours } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -50,12 +51,80 @@ const statusTone = {
 const plural = (count: number, word: string) =>
   `${count} ${word}${count === 1 ? "" : "s"}`;
 
+const ago = (date: Date) => {
+  const days = daysSince(date);
+  return days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+};
+
+type QueueRow = {
+  id: string;
+  jobId: string;
+  name: string;
+  skillScore: number | null;
+  detail: string;
+  tag: string;
+  late: boolean;
+};
+
+// The "Needs you" list: people owed a first answer and offers still out, in
+// two even columns so a short list never leaves one side empty.
+function QueueList({ rows }: { rows: QueueRow[] }) {
+  return (
+    <ul className="grid gap-3 lg:grid-cols-2">
+      {rows.map((row) => (
+        <li key={row.id} className="min-w-0 lg:odd:last:col-span-2">
+          <Link
+            href={`/recruiter/jobs/${row.jobId}/applicants`}
+            className="flex h-full items-center gap-3 rounded-2xl border border-border px-4 py-3 transition-colors hover:bg-accent/50"
+          >
+            <span
+              aria-hidden
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
+            >
+              {row.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part.charAt(0).toUpperCase())
+                .join("")}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+                <span className="text-sm font-semibold sm:truncate">{row.name}</span>
+                <span
+                  className={
+                    row.late
+                      ? "shrink-0 rounded-full bg-warning px-2 py-0.5 text-[11px] font-semibold text-warning-foreground"
+                      : "shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
+                  }
+                >
+                  {row.tag}
+                </span>
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {row.detail}
+              </span>
+            </span>
+            {row.skillScore != null && (
+              <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold tabular-nums">
+                {row.skillScore}
+              </span>
+            )}
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 async function RecruiterDashboard() {
   await connection();
   const account = await requireRole("recruiter");
   const company = account.company;
   const completion = recruiterCompletion(company);
-  const data = company ? await recruiterAnalytics(company.id) : null;
+  const [data, queue] = company
+    ? await Promise.all([recruiterAnalytics(company.id), reviewQueue(company.id)])
+    : [null, null];
   const waiting = data?.totals.waiting ?? 0;
   const applicants = data?.totals.applicants ?? 0;
   const name = company?.name ?? account.name;
@@ -86,12 +155,19 @@ async function RecruiterDashboard() {
           <div className="flex items-center gap-4">
             <CompletionRing
               percent={completion.percent}
-              href="/recruiter/settings"
+              href="/recruiter/company/edit"
               label={`Company profile ${completion.percent}% complete. Edit it`}
             >
-              <span className="text-gradient text-xl font-bold sm:text-2xl">
-                {name.trim().charAt(0).toUpperCase()}
-              </span>
+              {company ? (
+                <CompanyLogo
+                  company={company}
+                  className="size-12 rounded-full text-lg sm:size-[3.75rem]"
+                />
+              ) : (
+                <span className="text-gradient text-xl font-bold sm:text-2xl">
+                  {name.trim().charAt(0).toUpperCase()}
+                </span>
+              )}
             </CompletionRing>
             <div className="min-w-0">
               <p className="text-sm font-medium text-white/60">Welcome back</p>
@@ -107,7 +183,10 @@ async function RecruiterDashboard() {
             </div>
           </div>
 
-          <p className="mt-5 text-lg text-white/70">Signed in as {account.name}</p>
+          <p className="mt-5 text-lg text-white/70">
+            Signed in as {account.name}
+            {account.jobTitle && <span className="text-white/50"> · {account.jobTitle}</span>}
+          </p>
           <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-white/80">
             {facts.map((fact) => (
               <li key={fact} className="rounded-full bg-white/10 px-3 py-1.5">
@@ -234,12 +313,13 @@ async function RecruiterDashboard() {
                     : "Every one has an answer",
               },
               {
-                label: "First response",
-                value: formatHours(data.totals.meanResponseHours),
-                hint:
-                  data.totals.responseRate == null
-                    ? "The pledge is seven days"
-                    : `${data.totals.responseRate}% answered · pledge is 7 days`,
+                label: "Hires",
+                value: data.totals.hires,
+                hint: data.totals.hires
+                  ? `${Math.round(data.totals.meanHireDays ?? 0)} days to hire on average`
+                  : data.totals.offers
+                    ? `${plural(data.totals.offers, "offer")} out, none accepted yet`
+                    : "Mark someone hired to see time to hire",
               },
               {
                 label: "Average skill score",
@@ -248,6 +328,31 @@ async function RecruiterDashboard() {
               },
             ]}
           />
+
+          {queue && (queue.waiting.length > 0 || queue.offers.length > 0) && (
+            <ChartPanel
+              id="review-heading"
+              title="Needs you"
+              note="Applicants still owed a first answer, oldest first since they are closest to the seven-day pledge, then offers waiting on the candidate."
+            >
+              <QueueList
+                rows={[
+                  ...queue.waiting.map((row) => ({
+                    ...row,
+                    tag: daysSince(row.appliedAt) >= 5 ? "Pledge due soon" : "Waiting",
+                    detail: `${row.jobTitle} · applied ${ago(row.appliedAt)}`,
+                    late: daysSince(row.appliedAt) >= 5,
+                  })),
+                  ...queue.offers.map((row) => ({
+                    ...row,
+                    tag: "Offer out",
+                    detail: `${row.jobTitle} · offered ${ago(row.stageChangedAt)}`,
+                    late: false,
+                  })),
+                ]}
+              />
+            </ChartPanel>
+          )}
 
           <div className="grid gap-4 *:min-w-0 lg:grid-cols-[1.55fr_1fr]">
             <ChartPanel

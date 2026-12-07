@@ -42,6 +42,7 @@ const progressStages: ApplicationStage[] = [
   "shortlisted",
   "interview",
   "offered",
+  "hired",
 ];
 const stageIndex = (stage: ApplicationStage) => progressStages.indexOf(stage);
 
@@ -124,7 +125,7 @@ export async function seekerInsights(userId: string) {
 
   const responded = apps.filter((a) => a.firstResponseAt);
   const advanced = apps.filter((a) => stageIndex(a.status) >= stageIndex("shortlisted"));
-  const offers = apps.filter((a) => a.status === "offered");
+  const offers = apps.filter((a) => a.status === "offered" || a.status === "hired");
 
   const series = new Map<string, Array<{ label: string; value: number }>>();
   for (const row of history) {
@@ -249,9 +250,11 @@ export async function recruiterAnalytics(companyId: string) {
   }));
   const hireDays = [...eventsByApp.entries()]
     .map(([appId, list]) => {
-      const offered = list.find((e) => e.toStage === "offered");
+      // Time to hire: from applying to accepting, which is when the company
+      // marks the person hired.
+      const hired = list.find((e) => e.toStage === "hired");
       const app = appsById.get(appId);
-      return offered && app ? hours(app.appliedAt, offered.createdAt) / 24 : null;
+      return hired && app ? hours(app.appliedAt, hired.createdAt) / 24 : null;
     })
     .filter((d): d is number => d != null);
   const responded = apps.filter((a) => a.firstResponseAt);
@@ -266,7 +269,8 @@ export async function recruiterAnalytics(companyId: string) {
       applicants: list.length,
       waiting: list.filter((a) => a.status === "applied").length,
       interviews: list.filter((a) => reached(a.id, "interview")).length,
-      offers: list.filter((a) => a.status === "offered").length,
+      offers: list.filter((a) => reached(a.id, "offered")).length,
+      hires: list.filter((a) => a.status === "hired").length,
       rejected: list.filter((a) => a.status === "rejected").length,
       responseRate: pct(jobResponded.length, list.length),
       meanScore: mean(scores) == null ? null : Math.round(mean(scores)!),
@@ -296,7 +300,13 @@ export async function recruiterAnalytics(companyId: string) {
         responded.map((a) => hours(a.appliedAt, a.firstResponseAt!)),
       ),
       meanHireDays: mean(hireDays),
-      offers: apps.filter((a) => a.status === "offered").length,
+      offers: apps.filter((a) => reached(a.id, "offered")).length,
+      hires: apps.filter((a) => a.status === "hired").length,
+      // Offers accepted out of offers made and answered.
+      offerAcceptance: pct(
+        apps.filter((a) => a.status === "hired").length,
+        apps.filter((a) => reached(a.id, "offered")).length,
+      ),
       meanScore: mean(quality) == null ? null : Math.round(mean(quality)!),
       strongApplicants: quality.filter((s) => s >= 70).length,
     },
@@ -422,4 +432,39 @@ export function isAdmin(email: string) {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
   return allowed.includes(email.toLowerCase());
+}
+
+// The people a recruiter owes an answer, oldest first since they are closest
+// to the seven-day pledge, and the offers still waiting on the candidate.
+export async function reviewQueue(companyId: string) {
+  const db = getDb();
+  const row = {
+    id: applications.id,
+    jobId: jobs.id,
+    jobTitle: jobs.title,
+    name: users.name,
+    handle: users.handle,
+    skillScore: applications.skillScore,
+    appliedAt: applications.appliedAt,
+    stageChangedAt: applications.stageChangedAt,
+  };
+  const [waiting, offers] = await db.batch([
+    db
+      .select(row)
+      .from(applications)
+      .innerJoin(jobs, eq(applications.jobId, jobs.id))
+      .innerJoin(users, eq(applications.userId, users.id))
+      .where(and(eq(jobs.companyId, companyId), eq(applications.status, "applied")))
+      .orderBy(asc(applications.appliedAt))
+      .limit(5),
+    db
+      .select(row)
+      .from(applications)
+      .innerJoin(jobs, eq(applications.jobId, jobs.id))
+      .innerJoin(users, eq(applications.userId, users.id))
+      .where(and(eq(jobs.companyId, companyId), eq(applications.status, "offered")))
+      .orderBy(asc(applications.stageChangedAt))
+      .limit(5),
+  ]);
+  return { waiting, offers };
 }

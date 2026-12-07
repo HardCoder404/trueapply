@@ -77,8 +77,8 @@ async function Analytics() {
             }
             hint={
               totals.offers
-                ? `${totals.offers} offer${totals.offers === 1 ? "" : "s"} made`
-                : "No offers yet"
+                ? `${totals.hires} hired of ${totals.offers} offer${totals.offers === 1 ? "" : "s"} · ${totals.offerAcceptance}% accepted`
+                : "Applying to hired, once someone is hired"
             }
           />
           <Stat
