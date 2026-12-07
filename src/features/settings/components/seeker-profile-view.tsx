@@ -100,7 +100,6 @@ function Section({
   title,
   action,
   locked = false,
-  grow = false,
   className,
   children,
 }: {
@@ -109,8 +108,6 @@ function Section({
   action?: ReactNode;
   // Nothing in it reaches the public portfolio.
   locked?: boolean;
-  // Takes the rest of its column, so a short column ends level with the other.
-  grow?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -119,7 +116,6 @@ function Section({
       aria-labelledby={id}
       className={cn(
         "rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6",
-        grow && "flex flex-1 flex-col",
         className,
       )}
     >
@@ -132,28 +128,15 @@ function Section({
         </div>
         {action}
       </div>
-      <div className={cn("mt-4", grow && "flex flex-1 flex-col")}>{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
 
 // What a section says while its part of the profile is still empty.
-function NotYet({
-  card,
-  className,
-  children,
-}: {
-  card: string;
-  className?: string;
-  children: ReactNode;
-}) {
+function NotYet({ card, children }: { card: string; children: ReactNode }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border p-5",
-        className,
-      )}
-    >
+    <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border p-5">
       <p className="text-sm text-pretty text-muted-foreground">{children}</p>
       <Link href={`${edit}#${card}`} className={link}>
         <Plus className="size-3.5" aria-hidden />
@@ -564,29 +547,54 @@ export function SeekerProfileView({
             )}
           </Section>
 
-          {/* The last card runs to the foot of the column, so a new profile
-              with a long sidebar beside it leaves no gap under the cards. */}
-          <Section id="roles-heading" title="Roles you want next" grow>
+          <Section id="roles-heading" title="Roles you want next">
             {profile?.preferredRoles.length ? (
-              <>
-                <ul className="flex flex-wrap gap-2">
-                  {profile.preferredRoles.map((role) => (
-                    <li key={role}>
-                      <Badge variant="secondary" className="h-8 px-3 text-[13px]">
-                        {role}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-auto pt-4 text-xs leading-relaxed text-muted-foreground">
-                  Companies searching the talent pool match on these.
-                </p>
-              </>
+              <ul className="flex flex-wrap gap-2">
+                {profile.preferredRoles.map((role) => (
+                  <li key={role}>
+                    <Badge variant="secondary" className="h-8 px-3 text-[13px]">
+                      {role}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <NotYet card="skills-roles" className="flex-1 justify-center">
+              <NotYet card="skills-roles">
                 None picked. Companies searching the talent pool match on these.
               </NotYet>
             )}
+          </Section>
+          {/* Kept in the main column: a new profile is short there, and the
+              sidebar beside it would otherwise leave a gap under the cards. */}
+          <Section
+            id="visibility-heading"
+            title="Who can see what"
+            action={
+              <Link href="/seeker/settings" className={link}>
+                Change
+              </Link>
+            }
+          >
+            <ul className="grid gap-3 text-sm md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <Sight
+                title="Talent pool"
+                status={discoverable ? "Visible" : "Hidden"}
+                on={discoverable}
+              >
+                {discoverable
+                  ? "Companies see your verified scores, level and preferred roles. Your name stays hidden until you accept an invitation."
+                  : "You are hidden, so no company can find you or invite you."}
+              </Sight>
+              <Sight title="Portfolio page" status="Public">
+                Anyone with the link sees your photo, cover, name, headline, current
+                position, location, experience, availability, skills, bio, links, and your
+                roles, education and projects.
+              </Sight>
+              <Sight title="Contact, resume and CTC" status="Limited">
+                Only companies you applied to or whose challenge you took. Your email only
+                if you share it.
+              </Sight>
+            </ul>
           </Section>
         </div>
 
@@ -777,37 +785,6 @@ export function SeekerProfileView({
           </Section>
         </aside>
       </div>
-
-      <Section
-        id="visibility-heading"
-        title="Who can see what"
-        action={
-          <Link href="/seeker/settings" className={link}>
-            Change
-          </Link>
-        }
-      >
-        <ul className="grid gap-3 text-sm md:grid-cols-3">
-          <Sight
-            title="Talent pool"
-            status={discoverable ? "Visible" : "Hidden"}
-            on={discoverable}
-          >
-            {discoverable
-              ? "Companies see your verified scores, level and preferred roles. Your name stays hidden until you accept an invitation."
-              : "You are hidden, so no company can find you or invite you."}
-          </Sight>
-          <Sight title="Portfolio page" status="Public">
-            Anyone with the link sees your photo, cover, name, headline, current position,
-            location, experience, availability, skills, bio, links, and your roles,
-            education and projects.
-          </Sight>
-          <Sight title="Contact, resume and CTC" status="Limited">
-            Only companies you applied to or whose challenge you took. Your email only if
-            you share it.
-          </Sight>
-        </ul>
-      </Section>
     </div>
   );
 }
