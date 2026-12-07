@@ -81,9 +81,15 @@ const companyAbout =
 
 const recruiterId = await insertUser(recruiterClerk, "recruiter", "Test Recruiter");
 const companyId = randomUUID();
-await sql`insert into companies (id, name, domain, size, industry, about, website, headquarters, founded_year, verified, user_id)
-  values (${companyId}, ${"Northwind Labs"}, ${"northwindlabs.com"}, ${"11-50"}, ${"Developer tools"},
-    ${companyAbout}, ${"https://northwindlabs.com"}, ${"Bengaluru, India"}, ${2019}, true, ${recruiterId})`;
+await sql`insert into companies (id, slug, name, tagline, kind, funding_stage, domain, size, industry, about, website, headquarters, offices, founded_year, benefits, tech_stack, values, hiring_process, verified, user_id)
+  values (${companyId}, ${`northwind-labs-${companyId.slice(0, 6)}`}, ${"Northwind Labs"}, ${"Billing and payouts for Indian SaaS"}, ${"product"}, ${"series_a"},
+    ${"northwindlabs.com"}, ${"11-50"}, ${"Software"},
+    ${companyAbout}, ${"https://northwindlabs.com"}, ${"Bengaluru, India"}, ${["Pune"]}, ${2019},
+    ${["Health insurance", "Flexible hours", "Learning budget", "ESOPs"]}, ${["TypeScript", "React", "Go", "Postgres", "Kafka"]},
+    ${JSON.stringify([{ title: "Write it down", detail: "Decisions live in docs, not in someone's head." }, { title: "Own the outcome", detail: "Whoever ships it watches it in production." }])}::jsonb,
+    ${JSON.stringify([{ title: "Challenge on TrueApply", detail: "The skills on the role, graded the moment you submit." }, { title: "Technical interview", detail: "60 minutes with two engineers, on the code you wrote." }, { title: "Team chat", detail: "Meet the people you would work with." }, { title: "Offer", detail: "Within three working days of the last round." }])}::jsonb,
+    true, ${recruiterId})`;
+await sql`update users set company_id = ${companyId}, job_title = ${"Talent partner"} where id = ${recruiterId}`;
 
 // Other accounts that already onboarded keep a minimal profile.
 for (const u of clerkUsers) {
@@ -97,8 +103,11 @@ for (const u of clerkUsers) {
       values (${id}, ${"Software engineer"}, ${["TypeScript", "React", "Node.js"]}, ${"Bengaluru"}, ${"mid"})`;
     await sql`insert into skill_scores (user_id, skill, score) values (${id}, ${"TypeScript"}, 81)`;
   } else {
-    await sql`insert into companies (name, domain, size, industry, verified, user_id)
-      values (${`${name.split(" ")[0]} Co`}, null, ${"1-10"}, ${"Software"}, false, ${id})`;
+    const ownCompany = randomUUID();
+    const companyName = `${name.split(" ")[0]} Co`;
+    await sql`insert into companies (id, slug, name, domain, size, industry, verified, user_id)
+      values (${ownCompany}, ${`${slugify(companyName)}-${ownCompany.slice(0, 6)}`}, ${companyName}, null, ${"1-10"}, ${"Software"}, false, ${id})`;
+    await sql`update users set company_id = ${ownCompany} where id = ${id}`;
   }
   console.log(`kept ${role} ${name}`);
 }

@@ -19,6 +19,7 @@
     "prebuild": "node scripts/fetch-model.mjs",
     "fetch-model": "node scripts/fetch-model.mjs",
     "db:seed": "node --env-file=.env scripts/seed-dev.mjs",
+    "db:seed:demo": "node --env-file=.env scripts/seed-demo-company.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"

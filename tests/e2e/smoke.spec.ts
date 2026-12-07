@@ -236,12 +236,28 @@ test.describe("recruiter", () => {
     await expect(page.locator("h2 [title^='Verified']")).toHaveCount(1);
   });
 
-  test("analytics, settings and admin", async () => {
+  test("analytics, company page, settings and admin", async () => {
     await expectPage(page, "/recruiter/analytics", ["Senior Frontend Engineer"]);
-    await expectPage(page, "/recruiter/settings", ["You and your company"], {
-      values: [["input[name=companyName]", "Northwind Labs"]],
+    await expectPage(page, "/recruiter/company", [
+      "Your company page, as candidates see it",
+      "How we hire",
+      "Hiring team",
+    ]);
+    await expectPage(page, "/recruiter/company/edit", ["Tell candidates who you"], {
+      values: [["input[name=name]", "Northwind Labs"]],
     });
+    await expectPage(page, "/recruiter/settings", ["You and your", "hiring team"]);
     await expectPage(page, "/admin", ["Reality"]);
+  });
+
+  test("the public company page lists its open roles", async () => {
+    await page.goto("/recruiter/company");
+    const href = await page
+      .locator('main a[href^="/companies/"]')
+      .first()
+      .getAttribute("href");
+    expect(href, "the company page links to its public view").toMatch(/^\/companies\//);
+    await expectPage(page, href!, ["Northwind Labs", "Open roles", role]);
   });
 
   test("/dashboard goes to the recruiter overview, never the seeker's", async () => {
