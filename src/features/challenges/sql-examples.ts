@@ -46,6 +46,16 @@ const squash = (text: string) =>
 // the hidden reference query runs on each example's data and its result
 // becomes the expected output. An example that cannot be run that way is
 // dropped, because a wrong expected output is worse than none.
+// SQL that can stall the process: sleeping, recursion, huge strings or a
+// generated series far larger than any example needs.
+export function heavySql(sql: string) {
+  if (/\bpg_sleep|\bwith\s+recursive\b|\brepeat\s*\(|\blpad\s*\(|\brpad\s*\(/i.test(sql))
+    return true;
+  return [...sql.matchAll(/generate_series\s*\(([^)]*)\)/gi)].some((match) =>
+    (match[1].match(/\d+/g) ?? []).some((n) => Number(n) > 10_000),
+  );
+}
+
 export async function settleBrief(
   brief: ChallengeBrief,
   language: string | null,
@@ -60,11 +70,22 @@ export async function settleBrief(
     return { ...safe, examples: [] };
   }
 
+  // PGlite runs inside this server process and ignores statement_timeout, so
+  // anything that can sleep or run away is never executed here.
+  if (heavySql(reference)) {
+    if (safe.examples.length) onDrop?.("the reference query could run for too long");
+    return { ...safe, examples: [] };
+  }
+
   const { PGlite } = await import("@electric-sql/pglite");
   type Db = InstanceType<typeof PGlite>;
   const examples: ChallengeBrief["examples"] = [];
   let db: Db | null = null;
   for (const example of safe.examples) {
+    if (heavySql(example.input)) {
+      onDrop?.("the sample data could run for too long");
+      continue;
+    }
     // An example that creates its tables starts over; one that only adds
     // rows carries on from the example before it.
     if (createsTables(example.input) || !db) {
