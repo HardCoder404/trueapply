@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  experienceLevels,
-  noticePeriods,
-  workModes,
-} from "@/lib/constants";
+import { experienceLevels, noticePeriods, workModes } from "@/lib/constants";
 import { maxExtraLinks } from "./links";
 
 const optionalText = (max: number) =>
@@ -42,7 +38,9 @@ export const optionalLink = (hosts: string[] = [], error = `Use a ${hosts[0]} li
     .transform((value) => value || null);
 
 // A choice that may also be left unmade.
-const optionalChoice = <const T extends readonly [string, ...string[]]>(values: T) =>
+export const optionalChoice = <const T extends readonly [string, ...string[]]>(
+  values: T,
+) =>
   z
     .union([z.literal(""), z.enum(values)], { error: "Pick one of the options" })
     .transform((value) => value || null);

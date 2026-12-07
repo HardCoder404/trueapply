@@ -45,8 +45,9 @@ async function OnboardingFormForUser() {
 
 export default function OnboardingPage() {
   return (
-    // On a laptop the screen is one window high and the page never scrolls;
-    // only the form card does, on a short screen.
+    // On a laptop the screen is one window high and the page never scrolls.
+    // The set-up block sits in the middle at a capped height; only the
+    // details card scrolls when it holds more than fits.
     <main
       id="main"
       className="relative flex flex-1 flex-col overflow-hidden lg:h-dvh lg:flex-none"
@@ -61,7 +62,7 @@ export default function OnboardingPage() {
         <Wordmark />
       </div>
 
-      <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-5 pb-5 sm:px-8 sm:pb-8">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-5 pb-5 sm:px-8 sm:pb-8 lg:justify-center lg:pb-12">
         <Suspense fallback={<OnboardingSkeleton />}>
           <OnboardingFormForUser />
         </Suspense>

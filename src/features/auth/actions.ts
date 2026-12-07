@@ -111,6 +111,7 @@ export async function completeOnboarding(
           companySize: text(formData, "companySize"),
           industry: text(formData, "industry"),
           linkedinUrl: text(formData, "linkedinUrl"),
+          tagline: text(formData, "tagline"),
         }
       : {
           role,
@@ -122,6 +123,9 @@ export async function completeOnboarding(
             .filter((s): s is string => typeof s === "string"),
           location: text(formData, "location"),
           experienceLevel: text(formData, "experienceLevel"),
+          currentPosition: text(formData, "currentPosition"),
+          workMode: text(formData, "workMode"),
+          noticePeriod: text(formData, "noticePeriod"),
         },
   );
 
@@ -157,6 +161,9 @@ export async function completeOnboarding(
         skills: data.skills,
         location: data.location,
         experienceLevel: data.experienceLevel,
+        currentPosition: data.currentPosition,
+        workMode: data.workMode,
+        noticePeriod: data.noticePeriod,
       }),
     ]);
   } else {
@@ -179,6 +186,7 @@ export async function completeOnboarding(
         size: data.companySize,
         industry: data.industry,
         linkedinUrl: data.linkedinUrl,
+        tagline: data.tagline,
         website: `https://${data.companyDomain}`,
         verified,
       }),

@@ -1,7 +1,15 @@
 import { z } from "zod";
 
-import { optionalLink } from "@/features/settings/schemas";
-import { companyKinds, companySizes, experienceLevels, industries } from "@/lib/constants";
+import { companyProfileSchema } from "@/features/companies/schemas";
+import { optionalChoice, optionalLink } from "@/features/settings/schemas";
+import {
+  companyKinds,
+  companySizes,
+  experienceLevels,
+  industries,
+  noticePeriods,
+  workModes,
+} from "@/lib/constants";
 
 const optionalText = (max: number) =>
   z
@@ -33,6 +41,9 @@ export const seekerOnboardingSchema = z.object({
   skills: z.array(z.string().trim().min(1).max(40)).max(20, "Keep it to 20 skills"),
   location: optionalText(80),
   experienceLevel: z.enum(experienceLevels, "Pick your experience level"),
+  currentPosition: optionalText(100),
+  workMode: optionalChoice(workModes),
+  noticePeriod: optionalChoice(noticePeriods),
 });
 
 export const recruiterOnboardingSchema = z.object({
@@ -46,6 +57,7 @@ export const recruiterOnboardingSchema = z.object({
   companySize: z.enum(companySizes, "Pick a company size"),
   industry: z.enum(industries, "Pick an industry"),
   linkedinUrl: optionalLink(["linkedin.com"]),
+  tagline: companyProfileSchema.shape.tagline,
 });
 
 // A recruiter joining a company that is already here only says who they are.

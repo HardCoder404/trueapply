@@ -20,6 +20,10 @@ import {
   experienceLevelLabels,
   experienceLevels,
   industries,
+  noticePeriodLabels,
+  noticePeriods,
+  workModeLabels,
+  workModes,
   type UserRole,
 } from "@/lib/constants";
 import { keepTyped } from "@/lib/keep-typed";
@@ -65,8 +69,8 @@ const promises = [
 ];
 
 // The two halves of the set-up screen: who you are on the left, the details
-// on the right. On a laptop both fit the window, so nothing scrolls but the
-// form itself on a short screen.
+// on the right. On a laptop both sit in the middle of the window and the page
+// never scrolls; on a short screen only the details card does.
 export function OnboardingForm({
   defaultName,
   defaultRole,
@@ -88,7 +92,7 @@ export function OnboardingForm({
     <form
       onReset={keepTyped()}
       action={formAction}
-      className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]"
+      className="grid w-full gap-4 lg:h-[min(40rem,calc(100dvh-9rem))] lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]"
       onChange={(event) => {
         const target = event.target;
         if (target instanceof HTMLInputElement && target.name === "role") {
@@ -138,7 +142,8 @@ export function OnboardingForm({
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  You can change all of this later.
+                  The rest of your {role === "seeker" ? "profile" : "company page"} can be
+                  filled in later.
                 </p>
               )}
               <Button type="submit" size="lg" disabled={pending} className="shrink-0">
@@ -302,21 +307,37 @@ function SeekerFields({ defaultName, errors }: { defaultName: string; errors: Er
         />
       </Field>
       <Field
-        id="skills"
-        label="Skills"
-        hint="Press Enter after each one."
-        error={errors.skills?.[0]}
+        id="currentPosition"
+        label="Current position"
+        optional
+        error={errors.currentPosition?.[0]}
       >
-        <TagInput
-          id="skills"
-          name="skills"
-          placeholder="React, Postgres, Go…"
-          describedBy="skills-hint"
+        <Input
+          id="currentPosition"
+          name="currentPosition"
+          placeholder="SDE 1 at Acme, or final-year student"
+          autoComplete="organization-title"
+          maxLength={100}
         />
       </Field>
       <Field id="location" label="Current city" optional error={errors.location?.[0]}>
         <CityField id="location" name="location" />
       </Field>
+      <Wide>
+        <Field
+          id="skills"
+          label="Skills"
+          hint="Press Enter after each one. Verified scores come later."
+          error={errors.skills?.[0]}
+        >
+          <TagInput
+            id="skills"
+            name="skills"
+            placeholder="React, Postgres, Go…"
+            describedBy="skills-hint"
+          />
+        </Field>
+      </Wide>
       <Wide>
         <ChoiceGroup
           name="experienceLevel"
@@ -329,12 +350,37 @@ function SeekerFields({ defaultName, errors }: { defaultName: string; errors: Er
           error={errors.experienceLevel?.[0]}
         />
       </Wide>
+      <Field id="workMode" label="Work mode" optional error={errors.workMode?.[0]}>
+        <Select id="workMode" name="workMode" defaultValue="" className="w-full">
+          <option value="">Pick one</option>
+          {workModes.map((mode) => (
+            <option key={mode} value={mode}>
+              {workModeLabels[mode]}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field
+        id="noticePeriod"
+        label="Can join in"
+        optional
+        error={errors.noticePeriod?.[0]}
+      >
+        <Select id="noticePeriod" name="noticePeriod" defaultValue="" className="w-full">
+          <option value="">Pick one</option>
+          {noticePeriods.map((period) => (
+            <option key={period} value={period}>
+              {noticePeriodLabels[period]}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Wide>
         <Field id="bio" label="About you" optional error={errors.bio?.[0]}>
           <Textarea
             id="bio"
             name="bio"
-            rows={3}
+            rows={2}
             maxLength={600}
             placeholder="What you have built, what you want to build next."
           />
@@ -441,48 +487,25 @@ function RecruiterFields({
         </Wide>
       ) : (
         <>
-          <Wide>
-            <div className="grid gap-x-5 gap-y-4 md:grid-cols-3">
-              <Field
-                id="headquarters"
-                label="Headquarters"
-                error={errors.headquarters?.[0]}
-              >
-                <CityField id="headquarters" name="headquarters" required />
-              </Field>
-              <Field id="industry" label="Industry" error={errors.industry?.[0]}>
-                <Select
-                  id="industry"
-                  name="industry"
-                  required
-                  defaultValue=""
-                  className="w-full"
-                >
-                  <option value="" disabled>
-                    Pick one
-                  </option>
-                  {industries.map((industry) => (
-                    <option key={industry}>{industry}</option>
-                  ))}
-                </Select>
-              </Field>
-              <Field
-                id="linkedinUrl"
-                label="LinkedIn page"
-                optional
-                error={errors.linkedinUrl?.[0]}
-              >
-                <Input
-                  id="linkedinUrl"
-                  name="linkedinUrl"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://linkedin.com/company/…"
-                  maxLength={300}
-                />
-              </Field>
-            </div>
-          </Wide>
+          <Field id="headquarters" label="Headquarters" error={errors.headquarters?.[0]}>
+            <CityField id="headquarters" name="headquarters" required />
+          </Field>
+          <Field id="industry" label="Industry" error={errors.industry?.[0]}>
+            <Select
+              id="industry"
+              name="industry"
+              required
+              defaultValue=""
+              className="w-full"
+            >
+              <option value="" disabled>
+                Pick one
+              </option>
+              {industries.map((industry) => (
+                <option key={industry}>{industry}</option>
+              ))}
+            </Select>
+          </Field>
           <Wide>
             <ChoiceGroup
               name="kind"
@@ -500,13 +523,33 @@ function RecruiterFields({
               name="companySize"
               label="Company size, in people"
               columns={5}
-              choices={companySizes.map((size) => ({
-                value: size,
-                label: size,
-              }))}
+              choices={companySizes.map((size) => ({ value: size, label: size }))}
               error={errors.companySize?.[0]}
             />
           </Wide>
+          <Field id="tagline" label="Tagline" optional error={errors.tagline?.[0]}>
+            <Input
+              id="tagline"
+              name="tagline"
+              placeholder="Payments infrastructure for Indian SaaS"
+              maxLength={100}
+            />
+          </Field>
+          <Field
+            id="linkedinUrl"
+            label="LinkedIn page"
+            optional
+            error={errors.linkedinUrl?.[0]}
+          >
+            <Input
+              id="linkedinUrl"
+              name="linkedinUrl"
+              type="url"
+              inputMode="url"
+              placeholder="https://linkedin.com/company/…"
+              maxLength={300}
+            />
+          </Field>
         </>
       )}
     </>

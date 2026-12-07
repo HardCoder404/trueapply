@@ -37,6 +37,7 @@ describe("recruiterOnboardingSchema", () => {
     companySize: "1000+",
     industry: "Consulting",
     linkedinUrl: "",
+    tagline: "",
   };
 
   it("accepts a filled form and stores a bare domain", () => {
