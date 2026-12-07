@@ -80,7 +80,14 @@ const privateRoutes = [
 const htmlLimitedBots =
   /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|TelegramBot|Mastodon|Bluesky|Pinterest|Embedly|Iframely|Snapchat/i;
 
+// The site's address, fixed into the build so every page, email and link
+// agrees on it even where the runtime does not see Vercel's variables.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "");
+
 const nextConfig: NextConfig = {
+  ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
   htmlLimitedBots,
   serverExternalPackages: ["@huggingface/transformers", "undici", "@electric-sql/pglite"],
   // onnxruntime-node picks its native binary at runtime, which file tracing
