@@ -9,6 +9,7 @@ export default function SeekerLayout({ children }: { children: ReactNode }) {
       <Ambient />
       <AppHeader
         area="Seeker"
+        notifications="Stage changes, interview invitations, live rounds and your scores show up here as they happen."
         links={[
           { href: "/seeker/dashboard", label: "Overview" },
           { href: "/jobs", label: "Jobs" },

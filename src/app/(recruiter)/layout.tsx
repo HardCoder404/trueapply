@@ -9,6 +9,7 @@ export default function RecruiterLayout({ children }: { children: ReactNode }) {
       <Ambient />
       <AppHeader
         area="Recruiter"
+        notifications="New applicants, replies to your invitations and live round results show up here as they happen."
         links={[
           { href: "/recruiter/dashboard", label: "Overview" },
           { href: "/recruiter/jobs", label: "Roles" },

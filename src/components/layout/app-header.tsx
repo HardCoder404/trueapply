@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
+
 import { AccountMenu, type AccountLink } from "./account-menu";
 import { Wordmark } from "./wordmark";
 import { NavLink } from "./nav-link";
@@ -13,9 +15,17 @@ type AppHeaderProps = {
   menu?: AccountLink[];
   // Edge to edge, for full-width workspaces.
   wide?: boolean;
+  // What the empty notification panel says; the bell shows only when set.
+  notifications?: string;
 };
 
-export function AppHeader({ area, links = [], menu = [], wide = false }: AppHeaderProps) {
+export function AppHeader({
+  area,
+  links = [],
+  menu = [],
+  wide = false,
+  notifications,
+}: AppHeaderProps) {
   return (
     <header
       data-site-header
@@ -48,6 +58,7 @@ export function AppHeader({ area, links = [], menu = [], wide = false }: AppHead
               </Suspense>
             ))}
           </nav>
+          {notifications && <NotificationBell emptyHint={notifications} />}
           {menu.length ? <AccountMenu links={menu} /> : <UserButton />}
         </div>
       </div>
