@@ -4,7 +4,7 @@ import { siteConfig } from "@/lib/constants";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: siteConfig.title,
+    name: `${siteConfig.name} · ${siteConfig.tagline}`,
     short_name: siteConfig.name,
     description: siteConfig.description,
     start_url: "/",

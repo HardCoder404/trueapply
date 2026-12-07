@@ -1,7 +1,7 @@
 import { siteConfig } from "@/lib/constants";
 import { ogCard, ogContentType, ogSize } from "@/lib/og/card";
 
-export const alt = siteConfig.title;
+export const alt = `${siteConfig.name} · ${siteConfig.tagline}`;
 export const size = ogSize;
 export const contentType = ogContentType;
 
