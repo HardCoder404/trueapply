@@ -38,6 +38,7 @@ export const stageLabels = {
   shortlisted: "Shortlisted",
   interview: "Interview",
   offered: "Offer",
+  hired: "Hired",
   rejected: "Not selected",
 } as const;
 
@@ -52,12 +53,16 @@ export function stageChangedEmail(input: {
   const title =
     input.stage === "rejected"
       ? `${input.companyName} will not move forward with ${input.jobTitle}`
-      : `${input.companyName} moved you to ${label} for ${input.jobTitle}`;
+      : input.stage === "hired"
+        ? `You're hired: ${input.jobTitle} at ${input.companyName}`
+        : `${input.companyName} moved you to ${label} for ${input.jobTitle}`;
   const paragraphs = [
     `Hi ${input.seekerName.split(" ")[0]},`,
     input.stage === "rejected"
       ? `${input.companyName} reviewed your application for ${input.jobTitle} and decided not to continue. They had to give a reason, and here it is:`
-      : `Your application for ${input.jobTitle} at ${input.companyName} is now at the ${label} stage.`,
+      : input.stage === "hired"
+        ? `${input.companyName} marked you as hired for ${input.jobTitle}. Congratulations.`
+        : `Your application for ${input.jobTitle} at ${input.companyName} is now at the ${label} stage.`,
   ];
   if (input.reason) paragraphs.push(`"${input.reason}"`);
   paragraphs.push(

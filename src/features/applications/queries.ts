@@ -127,7 +127,11 @@ export async function listSeekerApplications(userId: string) {
           salaryMin: true,
           salaryMax: true,
         },
-        with: { company: { columns: { name: true } } },
+        with: {
+          company: {
+            columns: { id: true, name: true, domain: true, logoUpdatedAt: true },
+          },
+        },
       },
       liveChallenge: { columns: { id: true, title: true, timeLimitMinutes: true } },
       events: { orderBy: [asc(sql`created_at`)] },
@@ -233,7 +237,9 @@ export async function companyResponseStats(companyIds: string[]) {
       stale: count(
         sql`case when ${applications.status} = 'applied' and ${applications.appliedAt} < ${staleBefore} then 1 end`,
       ),
-      hires: count(sql`case when ${applications.status} = 'offered' then 1 end`),
+      hires: count(
+        sql`case when ${applications.status} in ('offered', 'hired') then 1 end`,
+      ),
     })
     .from(applications)
     .innerJoin(jobs, eq(applications.jobId, jobs.id))

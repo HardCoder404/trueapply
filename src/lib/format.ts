@@ -62,3 +62,19 @@ export function slugify(text: string) {
     .slice(0, 60)
     .replace(/-$/, "");
 }
+
+// "razorpay.com" from "https://www.razorpay.com/careers".
+export function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+// Years of experience a role asks for: "Fresher", "2–5 yrs", "8+ yrs".
+export function experienceRange(min: number, max: number | null) {
+  if (max === 0) return "Fresher";
+  if (max == null) return min === 0 ? "Any experience" : `${min}+ yrs`;
+  return `${min}–${max} yrs`;
+}

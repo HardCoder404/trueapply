@@ -19,6 +19,7 @@ export const applicationStages = [
   "shortlisted",
   "interview",
   "offered",
+  "hired",
   "rejected",
 ] as const;
 export type ApplicationStage = (typeof applicationStages)[number];
@@ -47,6 +48,76 @@ export const liveRoundStages = ["shortlisted", "interview"] as const;
 
 export const companySizes = ["1-10", "11-50", "51-200", "201-1000", "1000+"] as const;
 export type CompanySize = (typeof companySizes)[number];
+
+// What kind of employer this is. A staffing agency hires for its clients,
+// which a candidate deserves to know before applying.
+export const companyKinds = ["product", "services", "agency", "nonprofit"] as const;
+export type CompanyKind = (typeof companyKinds)[number];
+
+export const companyKindLabels: Record<CompanyKind, string> = {
+  product: "Product company",
+  services: "IT services or consulting",
+  agency: "Staffing or recruitment agency",
+  nonprofit: "Non-profit or government",
+};
+
+export const fundingStages = [
+  "bootstrapped",
+  "seed",
+  "series_a",
+  "series_b",
+  "series_c_plus",
+  "public",
+] as const;
+export type FundingStage = (typeof fundingStages)[number];
+
+export const fundingStageLabels: Record<FundingStage, string> = {
+  bootstrapped: "Bootstrapped",
+  seed: "Seed",
+  series_a: "Series A",
+  series_b: "Series B",
+  series_c_plus: "Series C or later",
+  public: "Listed",
+};
+
+// The perks a company can tick on its profile. Anything else is typed in.
+export const commonBenefits = [
+  "Health insurance",
+  "Flexible hours",
+  "Remote friendly",
+  "Learning budget",
+  "ESOPs",
+  "Paid parental leave",
+  "Wellness allowance",
+  "Meals at office",
+] as const;
+
+// What a role is, as every job board asks it.
+export const employmentTypes = [
+  "full_time",
+  "part_time",
+  "internship",
+  "contract",
+  "freelance",
+] as const;
+export type EmploymentType = (typeof employmentTypes)[number];
+
+export const employmentTypeLabels: Record<EmploymentType, string> = {
+  full_time: "Full-time",
+  part_time: "Part-time",
+  internship: "Internship",
+  contract: "Contract",
+  freelance: "Freelance",
+};
+
+export const workplaceTypes = ["on_site", "hybrid", "remote"] as const;
+export type WorkplaceType = (typeof workplaceTypes)[number];
+
+export const workplaceLabels: Record<WorkplaceType, string> = {
+  on_site: "On-site",
+  hybrid: "Hybrid",
+  remote: "Remote",
+};
 
 export const experienceLevels = ["intern", "junior", "mid", "senior", "lead"] as const;
 export type ExperienceLevel = (typeof experienceLevels)[number];

@@ -19,6 +19,8 @@ export const stageColors: Record<ApplicationStage, string> = {
   shortlisted: "var(--chart-step-3)",
   interview: "var(--chart-step-4)",
   offered: "var(--chart-step-5)",
+  // Green is kept for the one outcome worth celebrating.
+  hired: "var(--chart-3)",
   rejected: "var(--chart-muted)",
 };
 

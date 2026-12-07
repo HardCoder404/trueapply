@@ -8,7 +8,14 @@ import { stageLabels } from "./stage-badge";
 
 type Event = Pick<typeof applicationEvents.$inferSelect, "toStage">;
 
-const steps = ["applied", "reviewed", "shortlisted", "interview", "offered"] as const;
+const steps = [
+  "applied",
+  "reviewed",
+  "shortlisted",
+  "interview",
+  "offered",
+  "hired",
+] as const;
 
 // How far the application got. A rejection keeps the steps it reached and
 // marks the next one as where it stopped.
@@ -26,6 +33,7 @@ const short: Record<(typeof steps)[number], string> = {
   shortlisted: "Shortlist",
   interview: "Interview",
   offered: "Offer",
+  hired: "Hired",
 };
 
 export function StageProgress({
@@ -40,17 +48,17 @@ export function StageProgress({
   const { reached, stopped } = stageReach(stage, events);
   const label = stopped ? "Not selected" : stageLabels[stage];
   // Green is kept for the one outcome worth celebrating.
-  const won = stage === "offered";
+  const won = stage === "offered" || stage === "hired";
 
   return (
     <ol
-      className={cn("grid min-w-0 grid-cols-5", className)}
+      className={cn("grid min-w-0 grid-cols-6", className)}
       aria-label={`${label}: step ${reached + 1} of ${steps.length}`}
     >
       {steps.map((step, index) => {
         const done =
-          index < reached || (index === reached && (stopped || step === "offered"));
-        const current = index === reached && !stopped && step !== "offered";
+          index < reached || (index === reached && (stopped || step === "hired"));
+        const current = index === reached && !stopped && step !== "hired";
         const halted = stopped && index === reached + 1;
         const lit = index <= reached;
         return (

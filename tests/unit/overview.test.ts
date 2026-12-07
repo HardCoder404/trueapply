@@ -32,9 +32,10 @@ describe("stageCounts", () => {
       "shortlisted",
       "interview",
       "offered",
+      "hired",
       "rejected",
     ]);
-    expect(counts.map((entry) => entry.count)).toEqual([1, 0, 0, 2, 0, 0]);
+    expect(counts.map((entry) => entry.count)).toEqual([1, 0, 0, 2, 0, 0, 0]);
   });
 
   it("is all zeros for an account with no applications", () => {

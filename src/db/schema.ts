@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -20,13 +21,19 @@ import {
   challengeDifficulties,
   challengeModes,
   challengeTypes,
+  companyKinds,
   companySizes,
+  employmentTypes,
   experienceLevels,
+  fundingStages,
   jobStatuses,
   noticePeriods,
   userRoles,
   workModes,
+  workplaceTypes,
 } from "@/lib/constants";
+
+export { employmentTypes, workplaceTypes };
 
 // A page a person adds to their profile beyond the fixed links.
 export type ProfileLink = { label: string; url: string };
@@ -34,14 +41,6 @@ export type ProfileLink = { label: string; url: string };
 // The background a seeker writes about themselves, LinkedIn style. None of it
 // is checked by the platform, so every page shows it as self-reported. Months
 // are "2024-06"; an end of null means it is still going.
-export const employmentTypes = [
-  "full_time",
-  "part_time",
-  "internship",
-  "contract",
-  "freelance",
-] as const;
-export const workplaceTypes = ["on_site", "hybrid", "remote"] as const;
 
 export type ExperienceEntry = {
   id: string;
@@ -95,6 +94,10 @@ export const challengeModeEnum = pgEnum("challenge_mode", challengeModes);
 export const experienceLevelEnum = pgEnum("experience_level", experienceLevels);
 export const noticePeriodEnum = pgEnum("notice_period", noticePeriods);
 export const workModeEnum = pgEnum("work_mode", workModes);
+export const companyKindEnum = pgEnum("company_kind", companyKinds);
+export const fundingStageEnum = pgEnum("funding_stage", fundingStages);
+export const employmentTypeEnum = pgEnum("employment_type", employmentTypes);
+export const workplaceEnum = pgEnum("workplace", workplaceTypes);
 export const submissionStatusEnum = pgEnum("submission_status", [
   "started",
   "submitted",
@@ -124,9 +127,17 @@ export const users = pgTable(
     // Copied from Clerk (primary email confirmed) so pages that never call
     // Clerk can still decide whether to show the verified tick.
     emailVerified: boolean("email_verified").default(false).notNull(),
+    // The company a recruiter hires for. Its creator owns it; colleagues on
+    // the same email domain join it and share its roles and applicants.
+    companyId: uuid("company_id").references((): AnyPgColumn => companies.id, {
+      onDelete: "set null",
+    }),
+    // What the recruiter does there: "Talent partner", "Founder".
+    jobTitle: text("job_title"),
     ...timestamps,
   },
   (table) => [
+    index("users_company_id_idx").on(table.companyId),
     uniqueIndex("users_clerk_id_idx").on(table.clerkId),
     uniqueIndex("users_email_idx").on(table.email),
     uniqueIndex("users_handle_idx").on(table.handle),
@@ -225,6 +236,25 @@ export const companies = pgTable(
     headquarters: text("headquarters"),
     foundedYear: integer("founded_year"),
     verified: boolean("verified").default(false).notNull(),
+    // The address of its public page, /companies/<slug>.
+    slug: text("slug"),
+    tagline: text("tagline"),
+    kind: companyKindEnum("kind"),
+    fundingStage: fundingStageEnum("funding_stage"),
+    linkedinUrl: text("linkedin_url"),
+    xUrl: text("x_url"),
+    // Other cities it has offices in, besides the headquarters.
+    offices: text("offices").array().default([]).notNull(),
+    benefits: text("benefits").array().default([]).notNull(),
+    techStack: text("tech_stack").array().default([]).notNull(),
+    values: jsonb("values").$type<CompanyNote[]>().default([]).notNull(),
+    // The rounds a candidate goes through, in order.
+    hiringProcess: jsonb("hiring_process").$type<CompanyNote[]>().default([]).notNull(),
+    // When the logo or cover was uploaded; the image itself is in
+    // company_images. Null: none, the logo falls back to the domain's.
+    logoUpdatedAt: timestamp("logo_updated_at", { withTimezone: true }),
+    coverUpdatedAt: timestamp("cover_updated_at", { withTimezone: true }),
+    // The recruiter who created it.
     userId: uuid("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
@@ -233,7 +263,26 @@ export const companies = pgTable(
   (table) => [
     index("companies_user_id_idx").on(table.userId),
     uniqueIndex("companies_domain_idx").on(table.domain),
+    uniqueIndex("companies_slug_idx").on(table.slug),
   ],
+);
+
+// A value the company lives by, or one round of its hiring process.
+export type CompanyNote = { title: string; detail: string | null };
+
+// A company's logo and cover, kept like a seeker's cover.
+export const companyImages = pgTable(
+  "company_images",
+  {
+    companyId: uuid("company_id")
+      .references(() => companies.id, { onDelete: "cascade" })
+      .notNull(),
+    kind: text("kind", { enum: ["logo", "cover"] }).notNull(),
+    mime: text("mime").notNull(),
+    data: text("data").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.companyId, table.kind] })],
 );
 
 export type RealitySignal = {
@@ -254,7 +303,15 @@ export const jobs = pgTable(
     salaryMin: integer("salary_min").notNull(),
     salaryMax: integer("salary_max").notNull(),
     location: text("location").notNull(),
+    // True when the workplace is remote; kept for the board's remote filter.
     remote: boolean("remote").default(false).notNull(),
+    workplace: workplaceEnum("workplace").default("on_site").notNull(),
+    employmentType: employmentTypeEnum("employment_type").default("full_time").notNull(),
+    // Years of experience asked for. Null max: no upper bound.
+    experienceMin: smallint("experience_min").default(0).notNull(),
+    experienceMax: smallint("experience_max"),
+    openings: smallint("openings").default(1).notNull(),
+    department: text("department"),
     skills: text("skills").array().default([]).notNull(),
     deadline: timestamp("deadline", { withTimezone: true }).notNull(),
     companyId: uuid("company_id")
@@ -700,8 +757,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     references: [seekerProfiles.userId],
   }),
   company: one(companies, {
-    fields: [users.id],
-    references: [companies.userId],
+    fields: [users.companyId],
+    references: [companies.id],
+    relationName: "members",
   }),
   submissions: many(submissions),
   skillScores: many(skillScores),
@@ -715,6 +773,7 @@ export const seekerProfilesRelations = relations(seekerProfiles, ({ one }) => ({
 
 export const companiesRelations = relations(companies, ({ one, many }) => ({
   owner: one(users, { fields: [companies.userId], references: [users.id] }),
+  members: many(users, { relationName: "members" }),
   jobs: many(jobs),
 }));
 

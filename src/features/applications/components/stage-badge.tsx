@@ -10,6 +10,7 @@ const variants = {
   shortlisted: "default",
   interview: "success",
   offered: "success",
+  hired: "success",
   rejected: "outline",
 } as const;
 
