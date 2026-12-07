@@ -1,8 +1,10 @@
 export const siteConfig = {
   name: "TrueApply",
   tagline: "True jobs. True skills. True hiring.",
+  // What the browser tab and search results show for the home page.
+  title: "TrueApply · Real jobs, real salaries",
   description:
-    "TrueApply is the trust layer between job seekers and recruiters. Candidates prove skills through real challenges, companies prove their roles are real, and AI keeps both sides honest.",
+    "Find jobs in India that show the salary up front, take short skill tests, and see where every application stands. Recruiters see who has actually done the work.",
   url: "https://trueapply.vercel.app",
   locale: "en_IN",
 } as const;

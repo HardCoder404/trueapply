@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   const verified = portfolio.skillScores.length;
   return {
-    title: `${portfolio.name} · verified skills`,
+    title: portfolio.name,
     description: `${portfolio.seekerProfile?.headline ?? "Job seeker"} with ${verified} verified skill${verified === 1 ? "" : "s"} on ${siteConfig.name}.`,
     alternates: { canonical: `/u/${portfolio.handle}` },
   };

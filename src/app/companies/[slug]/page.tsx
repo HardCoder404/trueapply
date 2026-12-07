@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: CompanyPageProps): Promise<Me
   if (!data) return { title: "Company not found" };
   const { company, roles } = data;
   return {
-    title: `${company.name}: jobs and how they hire`,
+    title: `${company.name} jobs`,
     description:
       company.tagline ??
       company.about?.slice(0, 160) ??

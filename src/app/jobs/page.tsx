@@ -12,7 +12,7 @@ import { jobFiltersSchema } from "@/features/jobs/schemas";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Open roles with a Reality Score",
+  title: "Jobs",
   description:
     "Every role on TrueApply shows its salary and a Reality Score, so you never apply into a black hole.",
   alternates: { canonical: "/jobs" },

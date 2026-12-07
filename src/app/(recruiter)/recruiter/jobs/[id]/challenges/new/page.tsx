@@ -11,7 +11,7 @@ import { BriefForm } from "@/features/talent/components/brief-form";
 import { BackLink, PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
-  title: "New brief",
+  title: "New challenge",
   robots: { index: false },
 };
 
