@@ -282,7 +282,9 @@ async function Submissions({ params }: Pick<SubmissionsPageProps, "params">) {
                         )}
                         {submission.runOutput && (
                           <div>
-                            <Eyebrow as="h3">Run output</Eyebrow>
+                            <Eyebrow as="h3">
+                              Run output, as the browser reported it
+                            </Eyebrow>
                             <pre className="mt-3 max-h-48 overflow-auto rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed whitespace-pre-wrap tabular-nums">
                               {submission.runOutput}
                             </pre>

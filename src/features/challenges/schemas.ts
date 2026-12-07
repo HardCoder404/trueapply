@@ -75,12 +75,14 @@ export const integritySchema = z.object({
   activeSeconds: z.number().int().min(0).max(100_000),
 });
 
+export const maxAnswerLength = 20_000;
+
 export const submissionSchema = z.object({
   answer: z
     .string()
     .trim()
     .min(20, "That is too short to grade. Write out your solution.")
-    .max(20000, "Keep it under 20,000 characters"),
+    .max(maxAnswerLength, "Keep it under 20,000 characters"),
   runOutput: z.string().max(4000).optional(),
 });
 

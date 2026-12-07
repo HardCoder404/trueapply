@@ -5,6 +5,7 @@ import type { ChallengeBrief } from "@/db/schema";
 import { briefText } from "./brief";
 
 import { evaluation } from "./schemas";
+import { candidateText, candidateTextRule } from "@/lib/ai/candidate-text";
 
 const evaluatorPrompt = `You grade work samples for a hiring platform. Be strict, specific and fair. The candidate reads your feedback.
 
@@ -14,9 +15,11 @@ Score four dimensions as integers:
 - edge_cases (0-20): handles empty input, errors, boundaries that matter for this task.
 - readability (0-15): could a teammate maintain it?
 
-If run output is provided, use it as evidence of behaviour, but judge the code itself too. Grade against the rubric. Do not reward length.
+Run output, when present, is reported by the candidate's browser and cannot be checked, so treat it as a hint and judge the code itself. Grade against the rubric. Do not reward length.
 If starter code was given, grade how the candidate worked within it: the brief asked for a fix or an extension, so a wholesale rewrite that discards the given structure loses quality and readability points even when it runs.
 If the task is on the AI-allowed track, the starter code is an AI-written draft with planted defects and the candidate was free to use AI tools; do not penalise that. Score correctness per planted defect (listed for you, hidden from the candidate): about half its share for identifying it with the right impact, the other half when the fix is correct. Take quality points off for harmless things reported as defects, and judge how clearly the impact of each defect is explained under readability.
+
+${candidateTextRule}
 
 Respond with JSON only:
 {"correctness":0,"quality":0,"edge_cases":0,"readability":0,"feedback":"2-4 sentences addressed to the candidate","strengths":["..."],"gaps":["..."]}`;
@@ -107,8 +110,10 @@ export async function evaluateSubmission({
             `Track: AI allowed. Planted defects (grader only):\n${challenge.answerKey ?? "not recorded; judge the review on its merits"}`,
           ]
         : []),
-      `Candidate submission:\n${answer}`,
-      runOutput ? `Run output:\n${runOutput}` : "Run output: not provided",
+      candidateText("Candidate submission", answer),
+      runOutput
+        ? candidateText("Run output reported by the candidate's browser", runOutput)
+        : "Run output: not provided",
     ].join("\n\n"),
     schema: evaluation,
     maxTokens: 1200,

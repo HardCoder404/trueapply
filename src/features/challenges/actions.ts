@@ -35,6 +35,7 @@ import {
   integritySchema,
   snapshotSchema,
   submissionSchema,
+  maxAnswerLength,
 } from "./schemas";
 import { defenseExpired } from "./authorship";
 import { attemptDeadline, closeAttempt, graceMs } from "./expiry";
@@ -187,7 +188,25 @@ export async function submitChallenge(
   // 0:00) or, failing that, the last autosave is what gets graded.
   if (Date.now() > attemptDeadline(submission, challenge) || text(formData, "timeUp")) {
     const late = Date.now() > attemptDeadline(submission, challenge) + graceMs;
-    await closeAttempt(submission, challenge, late ? null : text(formData, "answer"));
+    if (!late) {
+      // The same record a normal submit keeps: integrity signals and, past
+      // the strike limit, why the attempt ended.
+      const proctoring = submission.proctoring;
+      await getDb()
+        .update(submissions)
+        .set({
+          integrity: parseIntegrity(text(formData, "integrity")),
+          ...(proctoring && proctoring.strikes >= proctorStrikeLimit
+            ? { proctoring: { ...proctoring, endedForLeaving: true } }
+            : {}),
+        })
+        .where(and(eq(submissions.id, submission.id), eq(submissions.status, "started")));
+    }
+    await closeAttempt(
+      submission,
+      challenge,
+      late ? null : text(formData, "answer").slice(0, maxAnswerLength),
+    );
     revalidatePath("/seeker/dashboard");
     redirect(`/challenges/${challenge.id}`);
   }

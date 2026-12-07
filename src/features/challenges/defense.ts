@@ -5,6 +5,7 @@ import { briefText } from "./brief";
 
 import { defenseQuestionCount } from "./authorship";
 import { defenseGrading, defenseQuestions } from "./schemas";
+import { candidateText, candidateTextRule } from "@/lib/ai/candidate-text";
 
 const questionPrompt = `You interview a candidate about code they submitted a minute ago. Write exactly ${defenseQuestionCount} short questions that only someone who wrote and understood THIS submission can answer well.
 
@@ -15,6 +16,8 @@ Rules:
 - Ask why it is there, what would break without it, or what happens on a specific input. Never ask generic questions ("what does your code do", "how would you test it").
 - One sentence each, under 200 characters, answerable in two minutes of typing by the author.
 - If the submission is prose rather than code, ask about its specific claims and choices the same way.
+
+${candidateTextRule}
 
 Respond with JSON only:
 {"questions":["...","...","..."]}`;
@@ -29,6 +32,8 @@ Score each answer 0-100 for how accurately and specifically it explains THIS cod
 Do not reward length or polish. A short precise answer beats a long generic one.
 
 Then give "overall" (0-100): how convinced you are that the candidate wrote and understands the submission. "summary" is one sentence for the recruiter.
+
+${candidateTextRule}
 
 Respond with JSON only:
 {"answers":[{"score":0,"note":"one short sentence"}],"overall":0,"summary":"..."}`;
@@ -120,10 +125,10 @@ export async function gradeDefense({
     user: [
       `Task: ${challenge.title} (skill: ${challenge.skill})`,
       `Brief:\n${briefText(challenge).slice(0, 4000)}`,
-      `Submission:\n${code.slice(0, 12000)}`,
+      candidateText("Submission", code.slice(0, 12000)),
       ...questions.map(
         (question, index) =>
-          `Question ${index + 1}: ${question}\nAnswer ${index + 1}: ${answers[index]?.trim() || "(no answer)"}`,
+          `Question ${index + 1}: ${question}\n${candidateText(`Answer ${index + 1}`, answers[index]?.trim() || "(no answer)")}`,
       ),
     ].join("\n\n"),
     schema: defenseGrading,

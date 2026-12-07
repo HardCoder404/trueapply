@@ -48,7 +48,8 @@ export async function closeAttempt(
 ) {
   if (submission.status !== "started") return;
   const db = getDb();
-  const deadline = new Date(attemptDeadline(submission, challenge));
+  // Sent early at 0:00 by the page, the time is now; closed late, the deadline.
+  const deadline = new Date(Math.min(Date.now(), attemptDeadline(submission, challenge)));
 
   const saved = sent?.trim() ? sent : ((await lastSnapshot(submission.id))?.code ?? "");
   const worked =
