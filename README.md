@@ -89,5 +89,3 @@ src/
 ├── db/            Drizzle schema and Neon client
 └── lib/           shared helpers and constants
 ```
-
-See `ROADMAP.md` for phases and requirements.
