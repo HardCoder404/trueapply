@@ -7,6 +7,9 @@ import { sendEmail } from "@/lib/email/send";
 import { nudgeEmail } from "@/lib/email/templates";
 import { daysSince } from "@/lib/format";
 
+// Model calls and batches can run for minutes; this is Vercel's ceiling.
+export const maxDuration = 300;
+
 export function GET(request: Request) {
   return runCron("nudge-recruiters", request, async () => {
     const stale = await staleApplicationsForNudge();

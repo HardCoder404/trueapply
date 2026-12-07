@@ -12,21 +12,40 @@ let db: Database | undefined;
 // sockets after 4 s and speaks HTTP/1.1, so each page paid a fresh TLS
 // handshake and parallel queries each opened their own socket. One HTTP/2
 // connection kept warm between page views multiplexes them instead.
-const agent = new Agent({
-  allowH2: true,
-  // Idle sockets past a minute tend to be dropped silently by NATs, and the
-  // next request on one only fails after the TCP retry window (about 11 s).
-  // Recycle sooner and let TCP keepalives notice a dead peer early.
-  keepAliveTimeout: 60_000,
-  keepAliveMaxTimeout: 5 * 60_000,
-  connect: { keepAlive: true, keepAliveInitialDelay: 20_000 },
-  // A socket that died with the network (laptop sleep, Wi-Fi change) otherwise
-  // hangs a page for the TCP retry window; fail fast and let the next request
-  // reconnect instead.
-  connectTimeout: 10_000,
-  headersTimeout: 20_000,
-  bodyTimeout: 20_000,
-});
+function newAgent() {
+  return new Agent({
+    allowH2: true,
+    // Idle sockets past a minute tend to be dropped silently by NATs, and the
+    // next request on one only fails after the TCP retry window (about 11 s).
+    // Recycle sooner and let TCP keepalives notice a dead peer early.
+    keepAliveTimeout: 60_000,
+    keepAliveMaxTimeout: 5 * 60_000,
+    connect: { keepAlive: true, keepAliveInitialDelay: 20_000 },
+    // A socket that died with the network (laptop sleep, Wi-Fi change) otherwise
+    // hangs a page for the TCP retry window; fail fast and let the next request
+    // reconnect instead.
+    connectTimeout: 10_000,
+    headersTimeout: 20_000,
+    bodyTimeout: 20_000,
+  });
+}
+
+// After a quiet spell the kept socket may be dead without anyone noticing,
+// most of all on a serverless function that was frozen between requests. A
+// write on it would fail and cannot safely be sent twice, so a connection
+// idle this long is replaced before it is used.
+const idleLimitMs = 30_000;
+let agent = newAgent();
+let lastUsed = Date.now();
+
+function freshAgent() {
+  if (Date.now() - lastUsed > idleLimitMs) {
+    void agent.close().catch(() => {});
+    agent = newAgent();
+  }
+  lastUsed = Date.now();
+  return agent;
+}
 
 const transportCodes = new Set(["ETIMEDOUT", "ECONNRESET", "EPIPE", "UND_ERR_SOCKET"]);
 
@@ -81,8 +100,9 @@ export function getDb(): Database {
   const log = process.env.DB_LOG === "1";
   neonConfig.fetchFunction = async (url: string | URL, init?: RequestInit) => {
     const started = Date.now();
+    const dispatcher = freshAgent();
     const send = () =>
-      undiciFetch(url, { ...(init as Record<string, unknown>), dispatcher: agent });
+      undiciFetch(url, { ...(init as Record<string, unknown>), dispatcher });
     try {
       return await send();
     } catch (error) {

@@ -9,6 +9,8 @@ import { runCron } from "@/lib/cron";
 // An open role with no challenges cannot be applied to. Publishing no longer
 // lets one through, but an older role, or one whose set was switched off,
 // gets its challenges written here.
+export const maxDuration = 300;
+
 export function GET(request: Request) {
   return runCron("backfill-challenges", request, async () => {
     const db = getDb();
@@ -34,8 +36,12 @@ export function GET(request: Request) {
       )
       .limit(10);
 
+    // Each role can take a few minutes with retries, so stop starting new
+    // ones before the function's time runs out; the next run continues.
+    const startedAt = Date.now();
     let written = 0;
     for (const job of bare) {
+      if (Date.now() - startedAt > 150_000) break;
       if (await ensureChallenges(job)) {
         written += 1;
         revalidatePath(`/jobs/${job.slug}/challenges`);

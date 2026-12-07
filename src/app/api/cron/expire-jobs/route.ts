@@ -10,6 +10,9 @@ import { revalidateJobCache } from "@/features/jobs/cache";
 import { tellApplicantsRoleClosed } from "@/features/notifications/role-closed";
 import { runCron } from "@/lib/cron";
 
+// Model calls and batches can run for minutes; this is Vercel's ceiling.
+export const maxDuration = 300;
+
 export function GET(request: Request) {
   return runCron("expire-jobs", request, async () => {
     const archived = await getDb()

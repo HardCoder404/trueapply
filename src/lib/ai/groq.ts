@@ -29,21 +29,37 @@ export async function completeJson<T>({
 
   let problem = "Groq models are busy";
   for (const model of models) {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: maxTokens,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          max_tokens: maxTokens,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content: user },
+          ],
+        }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      // A slow or dropped answer from one model: try the other one.
+      if (
+        error instanceof Error &&
+        (error.name === "TimeoutError" || error.name === "TypeError")
+      ) {
+        problem = `Groq ${error.name === "TimeoutError" ? "timed out" : "could not be reached"}`;
+        continue;
+      }
+      throw error;
+    }
 
     if (response.status === 429 || response.status >= 500) continue;
     // 400 is mostly the model failing its own JSON mode: try the other one.

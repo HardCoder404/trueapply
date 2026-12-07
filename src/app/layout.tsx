@@ -14,6 +14,10 @@ const inter = Inter({
   display: "swap",
 });
 
+// Server actions run under their page's limit, and some wait on the model
+// (publishing a role, grading), so every page gets Vercel's full five minutes.
+export const maxDuration = 300;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {

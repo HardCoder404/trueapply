@@ -14,6 +14,9 @@ const bodySchema = z.object({
   message: z.string().trim().min(1).max(1000),
 });
 
+// Model calls and batches can run for minutes; this is Vercel's ceiling.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const { isAuthenticated } = await auth();
   const account = isAuthenticated ? await getCurrentUser() : null;

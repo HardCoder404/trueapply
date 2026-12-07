@@ -81,7 +81,9 @@ export async function closeAttempt(
 
 // Attempts whose clock ran out while nobody was on the page. Called by the
 // expiry cron; the challenge page closes its own on the next visit.
-export async function closeExpiredAttempts(now = Date.now()) {
+// Grading is a model call each, so the cron stops starting new ones once its
+// time budget is spent and leaves the rest for the next run.
+export async function closeExpiredAttempts(now = Date.now(), budgetMs = 200_000) {
   const rows = await getDb().query.submissions.findMany({
     where: (submission, { eq: equals }) => equals(submission.status, "started"),
     columns: { id: true, startedAt: true, status: true, challengeId: true },
@@ -90,6 +92,7 @@ export async function closeExpiredAttempts(now = Date.now()) {
 
   let closed = 0;
   for (const row of rows) {
+    if (Date.now() - now > budgetMs) break;
     const challenge = await getChallenge(row.challengeId);
     if (!challenge || now <= attemptDeadline(row, challenge) + graceMs) continue;
     await closeAttempt(row, challenge, null);
