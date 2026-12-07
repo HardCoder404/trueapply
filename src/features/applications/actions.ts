@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { revalidateBoard } from "@/features/jobs/cache";
@@ -13,7 +13,6 @@ import {
   applicationEvents,
   applications,
   challenges,
-  companies,
   jobs,
   users,
 } from "@/db/schema";
@@ -364,20 +363,4 @@ export async function requestLiveRound(
 
   revalidateApplicationPaths(job.id, job.slug);
   return { sent: true };
-}
-
-export async function markNudged(ids: string[]) {
-  if (!ids.length) return;
-  await getDb()
-    .update(applications)
-    .set({ nudgedAt: new Date() })
-    .where(inArray(applications.id, ids));
-}
-
-export async function recruiterForCompany(companyId: string) {
-  const company = await getDb().query.companies.findFirst({
-    where: and(eq(companies.id, companyId)),
-  });
-  if (!company) return null;
-  return getDb().query.users.findFirst({ where: eq(users.id, company.userId) });
 }

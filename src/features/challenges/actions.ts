@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNull, max, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -423,6 +423,9 @@ const frameSchema = z.object({
     .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/),
 });
 
+const frameCap = 1200;
+const snapshotCap = 500;
+
 // A webcam still from a proctored attempt.
 export async function recordFrame(input: {
   challengeId: string;
@@ -440,13 +443,15 @@ export async function recordFrame(input: {
   if (Date.now() > attemptDeadline(submission, challenge) + graceMs) return;
 
   // The page sends at most one every few seconds; anything faster is dropped.
-  const [last] = await getDb()
-    .select({ takenAt: proctorFrames.takenAt })
+  // Past a busy hour's worth the gap widens, and there is a hard ceiling, so
+  // a script cannot fill the database with one attempt.
+  const [stats] = await getDb()
+    .select({ total: count(), last: max(proctorFrames.takenAt) })
     .from(proctorFrames)
-    .where(eq(proctorFrames.submissionId, submission.id))
-    .orderBy(desc(proctorFrames.takenAt))
-    .limit(1);
-  if (last && Date.now() - last.takenAt.getTime() < 2000) return;
+    .where(eq(proctorFrames.submissionId, submission.id));
+  const gap = stats.total >= frameCap / 2 ? 30_000 : 2000;
+  if (stats.total >= frameCap) return;
+  if (stats.last && Date.now() - stats.last.getTime() < gap) return;
 
   await getDb().insert(proctorFrames).values({
     submissionId: submission.id,
@@ -495,13 +500,20 @@ export async function recordSnapshot(input: {
 
   // Nothing new to keep: the editor did not change, or a reload re-sent the
   // draft it had just restored.
+  // Leaving the page saves at once, but never more than every 2 seconds, and
+  // one attempt keeps at most a few hundred drafts.
   const last = await lastSnapshot(submission.id);
   if (
     last &&
     (last.code === parsed.data.code ||
-      (!parsed.data.leaving && Date.now() - last.takenAt.getTime() < 20_000))
+      Date.now() - last.takenAt.getTime() < (parsed.data.leaving ? 2000 : 20_000))
   )
     return;
+  const [{ total }] = await getDb()
+    .select({ total: count() })
+    .from(submissionSnapshots)
+    .where(eq(submissionSnapshots.submissionId, submission.id));
+  if (total >= snapshotCap) return;
 
   await getDb().insert(submissionSnapshots).values({
     submissionId: submission.id,

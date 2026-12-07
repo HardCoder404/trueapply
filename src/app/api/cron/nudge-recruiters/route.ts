@@ -1,4 +1,4 @@
-import { markNudged, recruiterForCompany } from "@/features/applications/actions";
+import { markNudged, recruiterForCompany } from "@/features/applications/cron";
 import { staleApplicationsForNudge } from "@/features/applications/queries";
 import { waitingNotice } from "@/features/notifications/messages";
 import { notifyTeam } from "@/features/notifications/notify";
