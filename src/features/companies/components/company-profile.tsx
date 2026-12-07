@@ -136,7 +136,10 @@ function GhostChips({ widths }: { widths: string[] }) {
       {widths.map((width, index) => (
         <li
           key={index}
-          className={cn("h-9 grow rounded-xl border border-dashed border-border max-sm:nth-[n+5]:hidden", width)}
+          className={cn(
+            "h-9 grow rounded-xl border border-dashed border-border max-sm:nth-[n+5]:hidden",
+            width,
+          )}
         />
       ))}
     </ul>
