@@ -18,6 +18,7 @@ import {
   users,
 } from "@/db/schema";
 import { getCurrentUser } from "@/features/auth/queries";
+import { emailCompany } from "@/features/companies/email";
 import { generateLiveChallenge } from "@/features/challenges/generator";
 import { getOpenJobBySlug } from "@/features/jobs/queries";
 import {
@@ -54,6 +55,12 @@ function text(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
 }
+
+type Recruiter = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>> & {
+  company: NonNullable<
+    NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>["company"]
+  >;
+};
 
 async function account(role: "seeker" | "recruiter") {
   const { isAuthenticated } = await auth();
@@ -123,6 +130,7 @@ export async function applyToJob(
         jobTitle: job.title,
         jobId: job.id,
         skillScore: score,
+        note: parsed.data.note,
       }),
     });
   }
@@ -143,13 +151,13 @@ export async function applyToJob(
 
 async function transition(
   applicationId: string,
-  companyId: string,
-  companyName: string,
+  recruiter: Recruiter,
   stage: z.infer<typeof stageChangeSchema>["stage"],
   reason: string,
-  actorId: string,
 ) {
-  const row = await getCompanyApplication(applicationId, companyId);
+  const companyName = recruiter.company.name;
+  const actorId = recruiter.id;
+  const row = await getCompanyApplication(applicationId, recruiter.company.id);
   if (!row || row.application.status === stage) return null;
 
   const now = new Date();
@@ -186,9 +194,13 @@ async function transition(
       ...stageChangedEmail({
         seekerName: seeker.name,
         jobTitle: row.jobTitle,
-        companyName,
+        company: emailCompany(recruiter.company),
+        from: row.application.status,
         stage,
         reason,
+        by: { name: recruiter.name, title: recruiter.jobTitle },
+        skillScore: row.application.skillScore,
+        appliedAt: row.application.appliedAt,
       }),
     });
   }
@@ -211,11 +223,9 @@ export async function moveStage(
 
   const row = await transition(
     parsed.data.applicationId,
-    recruiter.company.id,
-    recruiter.company.name,
+    recruiter as Recruiter,
     parsed.data.stage,
     parsed.data.reason,
-    recruiter.id,
   );
   if (!row) return { message: "That application is already at this stage." };
 
@@ -249,11 +259,9 @@ export async function bulkMoveStage(
   for (const id of parsed.data.ids) {
     const row = await transition(
       id,
-      recruiter.company.id,
-      recruiter.company.name,
+      recruiter as Recruiter,
       parsed.data.stage,
       parsed.data.reason,
-      recruiter.id,
     );
     if (row) {
       saved += 1;
@@ -346,8 +354,10 @@ export async function requestLiveRound(
       ...liveRoundEmail({
         seekerName: seeker.name,
         jobTitle: job.title,
-        companyName: recruiter.company.name,
+        company: emailCompany(recruiter.company),
         minutes: liveRoundMinutes,
+        challengeId: challenge.id,
+        by: { name: recruiter.name, title: recruiter.jobTitle },
       }),
     });
   }

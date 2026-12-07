@@ -24,6 +24,7 @@ import { getCandidate, getSeekerInvite } from "./queries";
 import { briefSchema, inviteSchema, respondSchema } from "./schemas";
 import { inviteNotice, inviteReplyNotice } from "@/features/notifications/messages";
 import { notifyTeam, notifyUser } from "@/features/notifications/notify";
+import { emailCompany } from "@/features/companies/email";
 
 export type InviteState = {
   errors?: Record<string, string[] | undefined>;
@@ -109,7 +110,9 @@ export async function sendInvite(
       to: seeker.email,
       ...inviteEmail({
         seekerName: seeker.name,
-        companyName: company.name,
+        company: emailCompany(company),
+        matchScore: match?.score ?? null,
+        by: { name: recruiter.name, title: recruiter.jobTitle },
         jobTitle: job.title,
         salary: formatSalaryRange(
           lakhsToInr(parsed.data.salaryMinLakhs),
