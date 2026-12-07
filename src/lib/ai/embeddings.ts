@@ -24,7 +24,9 @@ function loadEmbedder() {
     // Model files live in ./.models (git-ignored). `npm run build` warms it via
     // scripts/fetch-model.mjs and next.config.ts ships it with the server bundle,
     // so a cold start never downloads from the Hub. Override with TRANSFORMERS_CACHE_DIR.
-    env.cacheDir = process.env.TRANSFORMERS_CACHE_DIR ?? join(process.cwd(), ".models");
+    env.cacheDir = process.env.TRANSFORMERS_CACHE_DIR || join(process.cwd(), ".models");
+    // The server disk is read-only in production, so never try to download.
+    if (process.env.NODE_ENV === "production") env.allowRemoteModels = false;
     return pipeline("feature-extraction", modelId, { dtype: "q8" });
   })();
   return globals.__trueapplyEmbedder;

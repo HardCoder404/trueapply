@@ -9,10 +9,10 @@ export const siteConfig = {
 // Where the site is served. NEXT_PUBLIC_SITE_URL pins it; on Vercel it falls
 // back to the project's production address, whatever Vercel named it.
 const vercelHost =
-  process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ??
+  process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
   process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
+  process.env.NEXT_PUBLIC_SITE_URL ||
   (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
 
 export const userRoles = ["seeker", "recruiter"] as const;

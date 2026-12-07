@@ -86,7 +86,10 @@ const nextConfig: NextConfig = {
   // onnxruntime-node picks its native binary at runtime, which file tracing
   // cannot see; ship the Linux x64 one plus the warmed model files to Vercel.
   outputFileTracingIncludes: {
-    "/**": [".models/**", "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**"],
+    "/**": [
+      ".models/**",
+      "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/{onnxruntime_binding.node,libonnxruntime.so.1}",
+    ],
   },
   reactStrictMode: true,
   poweredByHeader: false,

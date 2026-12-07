@@ -45,6 +45,7 @@ import {
   siteUrl,
   workplaceLabels,
 } from "@/lib/constants";
+import { jsonLd } from "@/lib/json-ld";
 import {
   daysBetween,
   experienceRange,
@@ -290,7 +291,7 @@ async function JobDetail({ params }: Pick<JobPageProps, "params">) {
     <article className="space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd(job)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jobPostingJsonLd(job)) }}
       />
 
       <nav aria-label="Breadcrumb">
