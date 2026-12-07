@@ -169,7 +169,7 @@ function spotlight(email: Spotlight) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
     <tr><td style="padding:0 6px 18px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td style="font:800 19px/1 ${font};letter-spacing:-0.025em;color:${ink}">.${escape(siteConfig.name)}</td>
+        <td style="font:800 19px/1 ${font};letter-spacing:-0.025em;color:${ink}"><img src="${url("/brand/shield-96.png")}" width="24" height="24" alt="" style="display:inline-block;width:24px;height:24px;vertical-align:-5px;margin-right:7px;border:0" />${escape(siteConfig.name)}</td>
         <td align="right"><span style="display:inline-block;font:600 11px/1 ${font};letter-spacing:0.06em;text-transform:uppercase;color:${violet};background:#efecff;padding:6px 10px;border-radius:999px">${escape(email.tag)}</span></td>
       </tr></table>
     </td></tr>
