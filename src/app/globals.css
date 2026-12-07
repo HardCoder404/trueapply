@@ -355,6 +355,216 @@
   color: #0d0d14;
 }
 
+/* Entry intro (components/intro). Hidden unless the inline script sets
+   data-intro="play" on <html>, so it never shows without JavaScript. */
+.intro {
+  display: none;
+}
+html[data-intro="play"] .intro {
+  --fs: clamp(34px, 5.4vw, 80px);
+  --sh: calc(var(--fs) * 3.3);
+  --sw: calc(var(--sh) * 32 / 38);
+  --chip-x: min(calc(var(--fs) * 4.1), calc(50vw - max(52px, var(--fs) * 0.95) - 8px));
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.intro-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.intro-fx > *,
+.intro-wm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.intro-shield,
+.intro-ring,
+.intro-aura,
+.intro-rays {
+  translate: -50% calc(-50% - var(--fs) * 0.05);
+}
+.intro-shield {
+  width: var(--sw);
+  height: var(--sh);
+}
+.intro-shield svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.intro-half-l {
+  clip-path: inset(-10% 50% -10% -10%);
+}
+.intro-half-r {
+  clip-path: inset(-10% -10% -10% 50%);
+}
+.intro-top {
+  z-index: 1;
+}
+.intro-seam,
+.intro-tick {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.intro-seam {
+  stroke-width: 0.9;
+  filter: drop-shadow(0 0 1.5px #fff);
+}
+.intro-tick {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.85));
+}
+.intro-aura {
+  width: calc(var(--sw) * 2.6);
+  height: calc(var(--sh) * 1.5);
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgb(123 97 240 / 0.5), rgb(79 124 255 / 0.5));
+  mask: radial-gradient(closest-side, #000, transparent);
+  opacity: 0;
+}
+.intro-rays {
+  width: calc(var(--sh) * 2.3);
+  height: calc(var(--sh) * 2.3);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(123 97 240 / 0.15) 0 7deg,
+    transparent 7deg 18deg
+  );
+  mask: radial-gradient(closest-side, #000 25%, transparent);
+  opacity: 0;
+}
+.intro-ring {
+  width: var(--sw);
+  height: var(--sw);
+  border: calc(var(--fs) * 0.04) solid #8a6cf6;
+  border-radius: 50%;
+  opacity: 0;
+}
+.intro-ring-blue {
+  border-color: #7aa2ff;
+}
+.intro-spark {
+  top: calc(50% - var(--fs) * 0.05 + var(--sh) * var(--y));
+  width: calc(var(--fs) * var(--z));
+  height: calc(var(--fs) * var(--z));
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 calc(var(--fs) * var(--z) * 2) var(--c);
+  opacity: 0;
+}
+.intro-streak {
+  width: calc(var(--chip-x) - var(--fs) * 0.9);
+  height: calc(var(--fs) * 0.06);
+  border-radius: 9px;
+  opacity: 0;
+}
+.intro-streak-l {
+  left: calc(50% - var(--chip-x) + var(--fs) * 0.7);
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, #8a6cf6);
+}
+.intro-streak-r {
+  left: auto;
+  right: calc(50% - var(--chip-x) + var(--fs) * 0.7);
+  translate: 0 -50%;
+  transform-origin: 100% 50%;
+  background: linear-gradient(270deg, transparent, #4f7cff);
+}
+.intro-chip {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: max(5px, calc(var(--fs) * 0.1));
+  padding: max(4px, calc(var(--fs) * 0.08)) max(10px, calc(var(--fs) * 0.18))
+    max(4px, calc(var(--fs) * 0.08)) max(4px, calc(var(--fs) * 0.08));
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 calc(var(--fs) * 0.08) calc(var(--fs) * 0.3) rgb(13 13 20 / 0.12);
+  font-size: max(12px, calc(var(--fs) * 0.16));
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.intro-chip-l {
+  translate: calc(-50% - var(--chip-x)) -50%;
+  color: #6c5ce7;
+}
+.intro-chip-r {
+  translate: calc(-50% + var(--chip-x)) -50%;
+  color: #3559d6;
+}
+.intro-chip i {
+  display: grid;
+  place-items: center;
+  width: max(22px, calc(var(--fs) * 0.36));
+  height: max(22px, calc(var(--fs) * 0.36));
+  border-radius: 50%;
+  background: linear-gradient(100deg, #4f7cff, #8a6cf6 55%, #b06bf7);
+}
+.intro-chip-r i {
+  border-radius: 26%;
+  background: linear-gradient(135deg, #7aa2ff, #4f7cff 55%, #3559d6);
+}
+.intro-chip svg {
+  width: 60%;
+  height: 60%;
+}
+.intro-wm {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: var(--fs);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--foreground);
+  transform-origin: 0 0;
+}
+.intro-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.2em;
+  height: 0.2em;
+  margin-right: 0.045em;
+  border-radius: 50%;
+  background: var(--primary);
+  transform-origin: 50% 100%;
+}
+.intro-ch {
+  display: inline-block;
+}
+.intro-tag {
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  top: calc(100% + 0.95em);
+  font-size: max(12px, 0.235em);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
 @page {
   margin: 16mm;
 }

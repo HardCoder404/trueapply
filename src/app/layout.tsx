@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
+import { ShieldIntro } from "@/components/intro/shield-intro";
 import { clerkAppearance } from "@/features/auth/appearance";
 import { siteConfig } from "@/lib/constants";
 
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <ShieldIntro />
         <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
           {children}
         </ClerkProvider>

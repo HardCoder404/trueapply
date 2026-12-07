@@ -8,12 +8,18 @@ export function Wordmark({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label={`${siteConfig.name} home`}
+      data-wordmark
       className={cn(
-        "inline-flex items-center py-2.5 text-[1.3rem] leading-none font-bold tracking-tight",
+        "inline-flex items-baseline py-2.5 text-[1.3rem] leading-none font-bold tracking-tight",
         className,
       )}
     >
-      .{siteConfig.name}
+      <span
+        aria-hidden="true"
+        data-wordmark-dot
+        className="mr-[0.045em] inline-block size-[0.2em] shrink-0 rounded-full bg-primary"
+      />
+      {siteConfig.name}
     </Link>
   );
 }
