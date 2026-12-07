@@ -8,6 +8,7 @@ import {
   Gift,
   Globe,
   MapPin,
+  Plus,
   Rocket,
   Users,
   Wrench,
@@ -16,6 +17,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { VerifiedTick } from "@/components/layout/verified-tick";
+import { Button } from "@/components/ui/button";
 import { RealityBadge } from "@/features/jobs/components/reality-badge";
 import {
   companyKindLabels,
@@ -41,15 +43,103 @@ function Heading({ icon: Icon, children }: { icon: typeof Globe; children: React
   );
 }
 
-// What the owner sees where a section is still empty; visitors see nothing.
-function Missing({ children, href }: { children: ReactNode; href: string }) {
+// An empty section on the owner's own page: a faint outline of what will sit
+// there once it is filled in, and a button to fill it. The outline fills the
+// card, so a tall card beside it never leaves a blank hole.
+function EmptySection({
+  href,
+  text,
+  action,
+  children,
+}: {
+  href: string;
+  text: string;
+  action: string;
+  children: ReactNode;
+}) {
   return (
-    <Link
-      href={href}
-      className="mt-4 flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-border px-4 text-center text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-    >
-      {children}
-    </Link>
+    <div className="mt-5 flex flex-1 flex-col gap-5">
+      <div aria-hidden className="flex flex-1 flex-col">
+        {children}
+      </div>
+      <div className="flex flex-col items-start gap-3 rounded-2xl bg-secondary/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-pretty text-muted-foreground">{text}</p>
+        <Button asChild size="sm" className="shrink-0">
+          <Link href={href}>
+            <Plus data-icon="inline-start" />
+            {action}
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+const bar = "rounded-full bg-secondary";
+
+function GhostRounds() {
+  return (
+    <ol className="flex flex-1 flex-col justify-between gap-4">
+      {[
+        ["w-36", "w-3/5"],
+        ["w-44", "w-1/2"],
+        ["w-32", "w-2/3"],
+        ["w-40", "w-2/5"],
+      ].map(([title, detail], index) => (
+        <li key={index} className="flex gap-3.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-border text-sm font-semibold text-muted-foreground/60">
+            {index + 1}
+          </span>
+          <div className="flex-1 space-y-2 pt-1">
+            <div className={cn(bar, "h-3.5", title)} />
+            <div className={cn(bar, "h-2.5 opacity-70", detail)} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function GhostLines() {
+  return (
+    <div className="space-y-2.5">
+      {["w-full", "w-11/12", "w-4/5", "w-2/3"].map((width) => (
+        <div key={width} className={cn(bar, "h-3", width)} />
+      ))}
+    </div>
+  );
+}
+
+function GhostTiles({ count, tall = false }: { count: number; tall?: boolean }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {Array.from({ length: count }, (_, index) => (
+        <li
+          key={index}
+          className={cn(
+            "space-y-2 rounded-2xl border border-dashed border-border p-4",
+            tall && "space-y-2.5 p-5",
+          )}
+        >
+          <div className={cn(bar, "h-3.5 w-2/5")} />
+          <div className={cn(bar, "h-2.5 w-4/5 opacity-70")} />
+          {tall && <div className={cn(bar, "h-2.5 w-3/5 opacity-70")} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GhostChips({ widths }: { widths: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {widths.map((width, index) => (
+        <li
+          key={index}
+          className={cn("h-9 grow rounded-xl border border-dashed border-border max-sm:nth-[n+5]:hidden", width)}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -240,16 +330,20 @@ export function CompanyProfile({
 
       {/* Who they are, beside the facts at a glance. */}
       <section className="grid gap-4 lg:grid-cols-12">
-        <div className={cn(card, "lg:col-span-8")}>
+        <div className={cn(card, "flex flex-col lg:col-span-8")}>
           <Heading icon={Building2}>About {company.name}</Heading>
           {company.about ? (
             <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-foreground/80">
               {company.about}
             </p>
           ) : owner ? (
-            <Missing href={edit}>
-              Say what the company does, in two or three plain lines
-            </Missing>
+            <EmptySection
+              href={edit}
+              action="Write it"
+              text="Say what the company does, in two or three plain lines."
+            >
+              <GhostLines />
+            </EmptySection>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
               {company.name} has not written about itself yet.
@@ -277,7 +371,13 @@ export function CompanyProfile({
             </>
           ) : (
             owner && (
-              <Missing href={edit}>Add up to four values your team works by</Missing>
+              <EmptySection
+                href={edit}
+                action="Add values"
+                text="Up to four values your team works by."
+              >
+                <GhostTiles count={2} />
+              </EmptySection>
             )
           )}
         </div>
@@ -369,9 +469,13 @@ export function CompanyProfile({
             ))}
           </ul>
         ) : owner ? (
-          <Missing href="/recruiter/jobs/new">
-            Post a role and it shows up here the moment it opens
-          </Missing>
+          <EmptySection
+            href="/recruiter/jobs/new"
+            action="Post a role"
+            text="A role shows up here the moment it opens."
+          >
+            <GhostTiles count={2} tall />
+          </EmptySection>
         ) : (
           <p className="mt-4 rounded-2xl bg-secondary/70 p-5 text-sm text-muted-foreground">
             {company.name} has no roles open right now. Their past record stays above.
@@ -383,7 +487,7 @@ export function CompanyProfile({
       {/* How they hire, beside what they offer and who is hiring. */}
       <section className="grid gap-4 lg:grid-cols-12">
         {showProcess && (
-          <div className={cn(card, "lg:col-span-7")}>
+          <div className={cn(card, "flex flex-col lg:col-span-7")}>
             <Heading icon={ArrowRight}>How we hire</Heading>
             {company.hiringProcess.length ? (
               <ol className="mt-5 space-y-4">
@@ -404,10 +508,13 @@ export function CompanyProfile({
                 ))}
               </ol>
             ) : (
-              <Missing href={edit}>
-                List your rounds, from the first call to the offer, so candidates know
-                what is coming
-              </Missing>
+              <EmptySection
+                href={edit}
+                action="Add your rounds"
+                text="List each round, first call to offer, so candidates know what is coming."
+              >
+                <GhostRounds />
+              </EmptySection>
             )}
           </div>
         )}
@@ -421,7 +528,7 @@ export function CompanyProfile({
           )}
         >
           {showBenefits && (
-            <div className={card}>
+            <div className={cn(card, "flex flex-col")}>
               <Heading icon={Gift}>Benefits and perks</Heading>
               {company.benefits.length ? (
                 <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -439,7 +546,13 @@ export function CompanyProfile({
                   ))}
                 </ul>
               ) : (
-                <Missing href={edit}>Add the perks that come with a job here</Missing>
+                <EmptySection
+                  href={edit}
+                  action="Add perks"
+                  text="The perks that come with a job here."
+                >
+                  <GhostChips widths={["w-28", "w-36", "w-24", "w-32"]} />
+                </EmptySection>
               )}
             </div>
           )}
@@ -492,7 +605,15 @@ export function CompanyProfile({
               ))}
             </ul>
           ) : (
-            <Missing href={edit}>Name the languages and tools the team uses</Missing>
+            <EmptySection
+              href={edit}
+              action="Add your stack"
+              text="The languages and tools the team works in."
+            >
+              <GhostChips
+                widths={["w-24", "w-20", "w-28", "w-16", "w-24", "w-20", "w-28"]}
+              />
+            </EmptySection>
           )}
         </section>
       )}
