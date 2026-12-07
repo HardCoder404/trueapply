@@ -5,6 +5,7 @@ const day = 86_400_000;
 type Sample = {
   title: string;
   company: string;
+  logo: string;
   industry: string;
   size: string;
   location: string;
@@ -15,13 +16,14 @@ type Sample = {
   description: string;
 };
 
-// Made-up roles at made-up companies. The landing page shows them, marked as
+// Made-up roles at made-up companies, each with a logo drawn for it. The landing page shows them, marked as
 // examples, only while nobody has published a real role, so a first visitor
 // still sees what a listing on TrueApply looks like.
 const samples: Sample[] = [
   {
     title: "Frontend Engineer, React",
     company: "Lumen Ledger",
+    logo: "/landing/companies/lumen-ledger.svg",
     industry: "Fintech",
     size: "51-200",
     location: "Bengaluru",
@@ -35,6 +37,7 @@ const samples: Sample[] = [
   {
     title: "Backend Engineer, Node.js",
     company: "Tidepool Health",
+    logo: "/landing/companies/tidepool-health.svg",
     industry: "Healthcare",
     size: "11-50",
     location: "Remote, India",
@@ -48,6 +51,7 @@ const samples: Sample[] = [
   {
     title: "Data Analyst",
     company: "Brightdock",
+    logo: "/landing/companies/brightdock.svg",
     industry: "Logistics",
     size: "201-1000",
     location: "Pune",
@@ -85,6 +89,7 @@ export function sampleJobs(now = Date.now()): JobWithCompany[] {
         name: sample.company,
         domain: null,
         logoUpdatedAt: null,
+        logoSrc: sample.logo,
         verified: false,
         size: sample.size,
         industry: sample.industry,

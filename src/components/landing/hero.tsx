@@ -4,13 +4,9 @@ import { SearchFields } from "@/features/jobs/components/search-fields";
 
 import { HeroCards } from "./hero-cards";
 
-const avatars = [
-  { initials: "AR", tone: "from-[#6f8cff] to-[#3d5cff]" },
-  { initials: "PS", tone: "from-[#ffb36b] to-[#ff7a3d]" },
-  { initials: "MK", tone: "from-[#c47dff] to-[#8b4dff]" },
-  { initials: "SN", tone: "from-[#5fe3a1] to-[#1fb56f]" },
-  { initials: "RJ", tone: "from-[#ff9ad5] to-[#f0588f]" },
-];
+// Stock portraits (Unsplash licence), standing in for the people the line
+// below talks about.
+const avatars = [1, 2, 3, 4, 5].map((n) => `/landing/people/person-${n}.jpg`);
 
 export function Hero() {
   return (
@@ -59,14 +55,16 @@ export function Hero() {
 
         <div className="mt-10 flex flex-col items-center gap-3">
           <div className="flex -space-x-3">
-            {avatars.map((avatar) => (
-              <span
-                key={avatar.initials}
-                aria-hidden
-                className={`grid size-10 place-items-center rounded-full bg-gradient-to-br ${avatar.tone} text-xs font-bold text-white ring-[3px] ring-background`}
-              >
-                {avatar.initials}
-              </span>
+            {avatars.map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element -- small same-origin photos, already sized
+              <img
+                key={src}
+                src={src}
+                alt=""
+                width={40}
+                height={40}
+                className="size-10 rounded-full bg-muted object-cover ring-[3px] ring-background"
+              />
             ))}
           </div>
           <p className="text-sm text-foreground/80">

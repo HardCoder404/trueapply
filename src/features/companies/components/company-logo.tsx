@@ -9,6 +9,8 @@ type LogoCompany = {
   name: string;
   domain: string | null;
   logoUpdatedAt: Date | null;
+  // A logo shipped with the site, used by the landing page's example roles.
+  logoSrc?: string;
 };
 
 // The logo the company uploaded; failing that, its website's icon; failing
@@ -20,7 +22,8 @@ export function CompanyLogo({
   company: LogoCompany;
   className?: string;
 }) {
-  const uploaded = companyImageUrl(company.id, "logo", company.logoUpdatedAt);
+  const uploaded =
+    company.logoSrc ?? companyImageUrl(company.id, "logo", company.logoUpdatedAt);
   const box = cn("size-12 shrink-0 rounded-2xl", className);
 
   if (uploaded)
