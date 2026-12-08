@@ -40,4 +40,9 @@ export const clerkAppearance = {
     userButtonTrigger: "size-11! rounded-full",
     userButtonAvatarBox: "size-9",
   },
+  options: {
+    // The site runs on Clerk's development instance until it has its own
+    // domain; hide Clerk's "Development mode" strip from visitors.
+    unsafe_disableDevelopmentModeWarnings: true,
+  },
 } as const;
