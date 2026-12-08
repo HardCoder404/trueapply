@@ -4,6 +4,17 @@
 
 TrueApply is a hiring platform that puts a trust layer between job seekers and recruiters. Candidates prove skills through short, role-specific challenges, then explain their own code in a timed round so the score survives AI assistants; a resume link is optional. Companies can add an AI-allowed review task to a role, where the grade is about catching what an assistant got wrong, and ask finalists for a 15-minute live round. Companies prove their roles are real instead of ghosting applicants. AI scores both sides and keeps the pipeline transparent.
 
+**Live demo:** [trueapply-green.vercel.app](https://trueapply-green.vercel.app)
+
+![Landing page with job search](docs/screenshots/home.png)
+
+<p>
+<img src="docs/screenshots/job-reality-score.png" width="49%" alt="Job page with salary and the Reality Score breakdown"> <img src="docs/screenshots/challenges.png" width="49%" alt="Graded challenges for a role">
+</p>
+<p>
+<img src="docs/screenshots/seeker-dashboard.png" width="49%" alt="Seeker dashboard with verified score, authorship and applications"> <img src="docs/screenshots/career-coach.png" width="49%" alt="Career coach that answers from open roles and verified scores">
+</p>
+
 The interface follows the JobNest job-portal design (light, Inter, gradient pill buttons, gradient-ring cards, string-art wave decorations). The waves are crops of the artwork from that Figma file in `public/decor/waves`, shown at 40% opacity; everything else decorative is CSS or inline SVG.
 
 ## Stack
