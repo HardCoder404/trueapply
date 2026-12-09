@@ -8,8 +8,6 @@ TrueApply is a hiring platform that puts a trust layer between job seekers and r
 
 [![TrueApply in 48 seconds: why hiring is broken, job search with the Reality Score, a graded challenge and the recruiter view](docs/demo.gif)](docs/trueapply-ad.mp4)
 
-▶ [Open the 48-second video in full quality](docs/trueapply-ad.mp4)
-
 ![Landing page with job search](docs/screenshots/home.png)
 
 <p>
